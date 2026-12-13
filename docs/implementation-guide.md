@@ -15,7 +15,9 @@
 | 16–48 h | M2 candidate | Add event triggers, handoffs, approvals, four speech strategies, push and a client. Integrate UI at 34–38 h, verify at 38–46 h and deliver at 46–48 h. |
 | 48–72 h | Repairs if needed | Use for integration or environment issues. Retain the working build and failure evidence. Never release a failed build. |
 
-Targets assume one lead, five developers and one independent verifier with working dependencies, models and host. Overlapping windows allow parallel work and some tasks can start early. Re-estimate at hours 2 and 8. With fewer workers, preserve the entire weekly journey and defer advanced features. Deliver when the criteria pass without a fixed trial period.
+The original time windows assume seven workers. Treat them as historical estimates. Follow dependencies and verification results, prioritizing the complete weekly journey.
+
+Run one agent. A–F and Q identify responsibilities. For ordinary work, record reproducible automated checks covering the card’s completion criteria, including the revision, commands, exit codes, evidence and limitations. A passing run permits moving the card to `Done` without a second agent. W08 (demo), W14 (M1) and W21 (M2) must stay in `Review` until a human approves the tested build. W20 verifies the candidate and cannot authorize a release. Reopen affected cards if evidence becomes invalid.
 
 ## Start here as the lead
 
@@ -37,7 +39,7 @@ Use Python 3.9+ and GitHub CLI authenticated for this private project. Updates n
 
 1. **Claim.** Select a `Ready` card with a blank `Agent`. For each item in `Depends on`, verify its `Done` status and `Evidence` link. `Role` denotes the workstream. Enter the unique worker handle and branch in `Agent`. Move to `In Progress` and reread. Claims are not atomic. Escalate conflicts to the lead.
 2. **Update.** Append progress in English while preserving the title, task ID, dependencies and original checklist. Use `Backlog` for upstream waits and `Blocked` for actual obstacles. Record reason, impact and unblock conditions. Clear `Agent` when releasing a claim.
-3. **Verify.** Put a sanitized verification link in `Evidence` and move to `Review`. Move to `Done` after independent verification. If authorized conversion to a repository Issue occurred, close it as completed too. The script checks URL format and status. Reviewers must inspect the evidence.
+3. **Verify.** Put a sanitized verification link in `Evidence` and move to `Review`. Follow the ordinary and milestone gates above before moving to `Done`. If authorized conversion to a repository Issue occurred, close it as completed too. The script checks URL format and status. Reviewers must inspect the evidence.
 4. **Continue.** On completion the lead follows downstream links and manually promotes eligible unclaimed cards to `Ready`. On reopen recheck affected successors, preserve history and flag invalid evidence. Keep project drafts private unless authorized to convert them into public Issues.
 
 ## Assignment and integration

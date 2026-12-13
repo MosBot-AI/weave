@@ -15,7 +15,9 @@
 | 16–48 h | M2 candidate | Add event triggers, handoffs, approvals, four speech strategies, push and a client. Integrate UI at 34–38 h, verify at 38–46 h and deliver at 46–48 h. |
 | 48–72 h | Repairs if needed | Use for integration or environment issues. Retain the working build and failure evidence. Never release a failed build. |
 
-Targets assume one lead, five developers and one independent verifier with working dependencies, models and host. Overlapping windows allow parallel work and some tasks can start early. Re-estimate at hours 2 and 8. With fewer workers, preserve the entire weekly journey and defer advanced features. Deliver when the criteria pass without a fixed trial period.
+The original time windows assume seven workers. Treat them as historical estimates. Follow dependencies and verification results, prioritizing the complete weekly journey.
+
+Run one agent. A–F and Q identify responsibilities. For ordinary work, record reproducible automated checks covering the card’s completion criteria, including the revision, commands, exit codes, evidence and limitations. A passing run permits moving the card to `Done` without a second agent. W08 (demo), W14 (M1) and W21 (M2) must stay in `Review` until a human approves the tested build. W20 verifies the candidate and cannot authorize a release. Reopen affected cards if evidence becomes invalid.
 
 ## 1. Getting started and assigning work
 

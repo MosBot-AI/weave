@@ -33,7 +33,9 @@ Weave is a DeepSeek Harness (DSH) plugin. These rules apply throughout the repos
 
 - Use [Weave Implementation](https://github.com/orgs/MosBot-AI/projects/6/views/1) for live W01–W21 ownership and progress. Keep project updates in English. Use `python3 scripts/check_plan.py` for static checks and `python3 scripts/project_ready.py` for read-only live readiness. See the [implementation guide](docs/implementation-guide.md).
 - Claim only unowned Ready cards with verified dependencies. Record a unique agent handle and branch in Agent, move to In Progress and reread before editing. Coordinate competing claims through the lead. A local snapshot never establishes a claim.
-- Record progress and blockers on the card. Provide a sanitized Evidence URL and request independent Review. After verification, mark Done and reevaluate downstream cards. Never convert private drafts to public issues without authorization.
+- Record progress and blockers on the card. Provide a sanitized Evidence URL and reevaluate downstream cards after verified completion. Never convert private drafts to public issues without authorization.
+
+- Run one agent. A–F and Q identify responsibilities. For ordinary work, record reproducible automated checks covering the card’s completion criteria, including the revision, commands, exit codes, evidence and limitations. A passing run permits moving the card to `Done` without a second agent. W08 (demo), W14 (M1) and W21 (M2) must stay in `Review` until a human approves the tested build. W20 verifies the candidate and cannot authorize a release. Reopen affected cards if evidence becomes invalid.
 
 ## Before handing off
 

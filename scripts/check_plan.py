@@ -40,6 +40,8 @@ def read_plan(suffix, language, alternate):
     tests = index(data["tests"], "T", 23)
     rows = {}
     for key, task in tasks.items():
+        gate = "human" if key in {"W08", "W14", "W21"} else "automated"
+        require(task["acceptance"] == gate, f"{key}: invalid approval gate")
         start, end = task["window"]
         deps, scope = task["dependsOn"], task["scope"]
         require(type(start) is int and type(end) is int and 0 <= start < end,

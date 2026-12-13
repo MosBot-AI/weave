@@ -21,7 +21,8 @@
         "packages/core/src/contracts",
         "packages/weave",
         "scripts"
-      ]
+      ],
+      "acceptance": "automated"
     },
     {
       "id": "W02",
@@ -38,7 +39,8 @@
         "tests/clock",
         "tests/e2e/m1",
         "tests/recovery"
-      ]
+      ],
+      "acceptance": "automated"
     },
     {
       "id": "W03",
@@ -55,7 +57,8 @@
       "scope": [
         "packages/core/src/tasks",
         "packages/core/src/storage"
-      ]
+      ],
+      "acceptance": "automated"
     },
     {
       "id": "W04",
@@ -72,7 +75,8 @@
       "scope": [
         "packages/core/src/sources",
         "packages/core/src/research"
-      ]
+      ],
+      "acceptance": "automated"
     },
     {
       "id": "W05",
@@ -89,7 +93,8 @@
       "scope": [
         "packages/mobile-api/src/http",
         "packages/mobile-api/src/events"
-      ]
+      ],
+      "acceptance": "automated"
     },
     {
       "id": "W06",
@@ -107,7 +112,8 @@
         "packages/asr-core",
         "packages/asr-providers",
         "packages/input-corrector"
-      ]
+      ],
+      "acceptance": "automated"
     },
     {
       "id": "W07",
@@ -123,7 +129,8 @@
       "done": "Display text input, progress, stop, evidence cards and resume after refresh.",
       "scope": [
         "packages/ui/src/task"
-      ]
+      ],
+      "acceptance": "automated"
     },
     {
       "id": "W08",
@@ -143,7 +150,8 @@
       "done": "Exercise text, comparison, refresh, cancellation and restart. Separate simulations, real evidence and gaps.",
       "scope": [
         "tests/e2e/demo"
-      ]
+      ],
+      "acceptance": "human"
     },
     {
       "id": "W09",
@@ -160,7 +168,8 @@
       "scope": [
         "packages/core/src/memory",
         "packages/core/src/storage"
-      ]
+      ],
+      "acceptance": "automated"
     },
     {
       "id": "W10",
@@ -180,7 +189,8 @@
         "packages/core/src/skills",
         "packages/core/src/delivery",
         "packages/core/src/budgets"
-      ]
+      ],
+      "acceptance": "automated"
     },
     {
       "id": "W11",
@@ -198,7 +208,8 @@
       "scope": [
         "packages/mobile-api/src/auth",
         "packages/mobile-api/src/http"
-      ]
+      ],
+      "acceptance": "automated"
     },
     {
       "id": "W12",
@@ -217,7 +228,8 @@
       "done": "Wire browser recording, batch upload and confirmation, task switching, skill and weekly editors, inbox, offline indicator, settings, pairing and revocation.",
       "scope": [
         "packages/ui/src"
-      ]
+      ],
+      "acceptance": "automated"
     },
     {
       "id": "W13",
@@ -234,7 +246,8 @@
       "scope": [
         "packages/asr-core",
         "packages/asr-providers"
-      ]
+      ],
+      "acceptance": "automated"
     },
     {
       "id": "W14",
@@ -258,7 +271,8 @@
         "docs",
         "CHANGELOG.md",
         "CHANGELOG-zh.md"
-      ]
+      ],
+      "acceptance": "human"
     },
     {
       "id": "W15",
@@ -275,7 +289,8 @@
       "scope": [
         "packages/core/src/memory",
         "packages/core/src/storage"
-      ]
+      ],
+      "acceptance": "automated"
     },
     {
       "id": "W16",
@@ -295,7 +310,8 @@
         "packages/core/src/handoff",
         "packages/core/src/approvals",
         "packages/core/src/delivery"
-      ]
+      ],
+      "acceptance": "automated"
     },
     {
       "id": "W17",
@@ -313,7 +329,8 @@
       "scope": [
         "packages/mobile-api",
         "examples/client"
-      ]
+      ],
+      "acceptance": "automated"
     },
     {
       "id": "W18",
@@ -331,7 +348,8 @@
         "packages/asr-core",
         "packages/asr-providers",
         "packages/input-corrector"
-      ]
+      ],
+      "acceptance": "automated"
     },
     {
       "id": "W19",
@@ -351,7 +369,8 @@
       "done": "Connect goals, suggestions, activity, approvals, routines, settings, live captions and interruption. Show source status and history.",
       "scope": [
         "packages/ui"
-      ]
+      ],
+      "acceptance": "automated"
     },
     {
       "id": "W20",
@@ -373,7 +392,8 @@
       "scope": [
         "tests/e2e",
         "tests/recovery"
-      ]
+      ],
+      "acceptance": "automated"
     },
     {
       "id": "W21",
@@ -392,7 +412,8 @@
         "docs",
         "CHANGELOG.md",
         "CHANGELOG-zh.md"
-      ]
+      ],
+      "acceptance": "human"
     }
   ],
   "tests": [
