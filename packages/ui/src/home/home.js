@@ -39,7 +39,7 @@ for (const item of document.querySelectorAll('[data-icon]')) {
   svg.append(path)
   item.prepend(svg)
 }
-const labels = {chat:'个人助理', memory:'记忆', routines:'技能与例程', inbox:'收件箱', settings:'设置'}
+const labels = {chat:'主会话', memory:'记忆', routines:'技能与例程', inbox:'收件箱', settings:'设置'}
 const errors = {
   unknown_price:'缺少每次调用的费用上限，已停止调用。', cost_limit:'当天费用预留不足，请明天再试。',
   invalid_request:'请检查输入是否完整。', invalid_memory:'记忆内容或到期时间有误。', revision_conflict:'内容已被修改，请刷新后核对。',
@@ -48,6 +48,7 @@ const errors = {
   invalid_glossary:'每行请填写一组“识别词=正确写法”。', model_unavailable:'当前 DSH 未提供指定模型，请检查模型设置。',
   speech_busy:'语音识别正在忙，请稍后重试。', no_speech:'没有听清语音，请重新录制。',
   invalid_audio:'录音格式无效，请使用 60 秒以内的音频。', local_speech_unavailable:'本机识别服务不可用，音频未转发，请用文字输入。',
+  turn_not_found:'原消息已删除或无权访问，请移除引用。',quote_unavailable:'无法引用这条消息。',
   thread_busy:'请先等待回答或停止当前请求。', inactive_session:'登录已失效，请返回 DSH 重新登录。',
   memory_too_large:'附带的记忆内容过长，请精简或取消勾选。', already_muted:'本次已设为不投递。',
 }
@@ -109,15 +110,10 @@ async function execute(control, action) {
 
 function showView() {
   menu(false)
-  const [page, id] = location.hash.slice(1).split('/')
+  const [page] = location.hash.slice(1).split('/')
   current = Object.hasOwn(labels, page) ? page : 'chat'
-  thread = current === 'chat' ? id : undefined
+  if (current!=='chat') thread=undefined
   $('section-name').textContent = labels[current]
-  if (current==='chat' && $('prompt').dataset.thread !== (thread ?? '')) {
-    $('prompt').dataset.thread = thread ?? ''
-    $('prompt').value = ''
-    $('include-memory').checked = false
-  }
   for (const key in labels) $(key).hidden = key !== current
   for (const a of document.querySelectorAll('nav a')) {
     if (a.hash === '#' + current) a.setAttribute('aria-current','page')
@@ -128,16 +124,93 @@ function showView() {
   scrollTo(0,0)
 }
 
-function newChat() {
-  if (voice?.busy()) return notice('请先结束语音输入。')
-  $('prompt').value = ''
-  $('include-memory').checked = false
+// Drafts are scoped to a conversation in this tab. Only explicit references cross it.
+const drafts = new Map()
+const older = new Map()
+let draftKey, reference
+const keyFor = id => id ?? 'new'
+
+function chooseThread() {
+  if (!state?.mainThread || current!=='chat') return
+  const route = location.hash.slice(1).split('/')
+  const id = route[0]==='chat' ? route[1] : undefined
+  thread = id==='new' ? undefined : state.threads.some(t=>t.id===id) ? id : state.mainThread
+  const nextKey = keyFor(thread)
+  if (draftKey!==nextKey) {
+    if (draftKey) drafts.set(draftKey,{text:$('prompt').value,reference,pending,memory:$('include-memory').checked})
+    const saved=drafts.get(nextKey)
+    $('prompt').value=saved?.text ?? ''
+    $('include-memory').checked=Boolean(saved?.memory)
+    reference=saved?.reference
+    pending=saved?.pending
+    draftKey=nextKey
+  }
+  const primary=thread===state.mainThread
+  $('section-name').textContent=primary?'主会话':'旁聊'
+  $('back-main').hidden=primary
+  $('primary-link').setAttribute('aria-current',primary?'page':'false')
+  $('heading').textContent=primary?'今天想做点什么？':'单独聊一件事'
+  $('date').textContent=primary?'你的主会话 · 持续保留':'旁聊 · 不自动带入主会话'
+  $('erase').lastChild.textContent=primary?'清空记录':'删除旁聊'
+  $('prompt').placeholder=primary?'继续和 Weave 聊，或交办一件事…':'只在这段旁聊里讨论…'
+  drawReference()
+}
+
+function jump(path) {
+  if (voice.busy()) return notice('请先确认或撤销语音草稿。')
+  history.pushState(null,'',path)
   notice()
-  pending = null
-  location.hash = 'chat'
   showView()
+  refresh()
   $('prompt').focus()
 }
+
+function newChat() {
+  if (voice.busy()) return notice('请先处理语音草稿。')
+  if (draftKey==='new' && ($('prompt').value || reference)) {
+    if (!confirm('丢弃这段未发送的旁聊草稿？')) return
+    $('prompt').value=''
+    reference=pending=null
+  }
+  jump('#chat/new')
+}
+
+function drawReference() {
+  const card=$('reference')
+  card.hidden=!reference
+  card.replaceChildren()
+  if (!reference) return
+  card.append(el('span',(reference.role==='user'?'引用你的消息':'引用 Weave')+' · '+reference.text.slice(0,180)),
+    button('查看',()=>inspect(reference.id,reference.role),'plain'),
+    button('移除',()=>{reference=null;drawReference()},'plain'))
+}
+
+async function inspect(turnId,role) {
+  const turn=await request('/assistant/locate',{turn:turnId})
+  const source=turn.thread===state.mainThread?'主会话':'旁聊'
+  modal(source+' · '+(role==='user'?'你的消息':'Weave 的回答'),
+    el('p',time(new Date(turn.created))),el('div',role==='user'?turn.prompt:turn.reply,'strip'))
+}
+
+function cite(turn,role,target) {
+  if (voice.busy()) return notice('请先处理语音草稿。')
+  const text=role==='user'?turn.prompt:turn.reply
+  if (text.length>8000) return notice('这条消息超过 8000 字，请复制需要的部分。')
+  if (target) jump(target)
+  if (reference && reference.id!==turn.id && !confirm('替换当前草稿中的引用？')) return
+  reference={id:turn.id,role,text}
+  drawReference()
+  $('prompt').focus()
+}
+
+function messageActions(turn,role) {
+  const actions=el('div','','message-actions')
+  actions.append(button('引用',()=>cite(turn,role)))
+  if (thread===state.mainThread) actions.append(button('从这里旁聊',()=>cite(turn,role,'#chat/new')))
+  else actions.append(button('带回主会话',()=>cite(turn,role,'#chat')))
+  return actions
+}
+
 $('mobile-new').onclick = $('new-chat').onclick = newChat
 window.addEventListener('hashchange', () => { notice(); showView(); refresh() })
 for (const b of document.querySelectorAll('[data-template]')) b.onclick = () => {
@@ -147,9 +220,14 @@ for (const b of document.querySelectorAll('[data-template]')) b.onclick = () => 
 }
 
 function renderChat() {
-  const active = state.turns.filter(t => t.thread === thread)
-  $('welcome').hidden = $('ideas').hidden = Boolean(active.length)
-  $('conversation').hidden = !active.length
+  if (current!=='chat' || !state.mainThread) return
+  const recent=state.turns.filter(t=>t.thread===thread)
+  const cached=older.get(thread) ?? []
+  const byId=new Map([...cached,...recent].map(t=>[t.id,t]))
+  const active=[...byId.values()]
+  const info=state.threads.find(t=>t.id===thread)
+  $('welcome').hidden = $('ideas').hidden = Boolean(active.length || info)
+  $('conversation').hidden = !active.length && !info
   const running = active.find(t => t.status === 'running')
   $('send').hidden = !!running
   $('stop-chat').hidden = !running
@@ -158,19 +236,40 @@ function renderChat() {
     await request('/assistant/stop',{id:running.id})
     await refresh()
   })
-  if (!active.length) return
-  $('subject').textContent = active[0].prompt
+  if (!active.length && !info) {
+    $('messages').replaceChildren()
+    $('messages').dataset.thread=''
+    return
+  }
+  $('subject').textContent = thread===state.mainThread?'我和 Weave':info?.title ?? active[0].prompt
   const messages = $('messages')
   const nearEnd = document.documentElement.scrollHeight - scrollY - innerHeight < 130
   const changedThread = messages.dataset.thread !== thread
   messages.dataset.thread = thread
   messages.replaceChildren()
+  if (info?.count > active.length) {
+    const target=thread
+    const more=button('加载之前的消息',async()=>{
+      const page=await request('/assistant/history',{thread:target,before:active[0]?.id})
+      older.set(target,[...page.turns,...active])
+      if (thread===target) renderChat()
+    },'plain earlier')
+    messages.append(more)
+    if (!active.length) more.click()
+  }
   for (const turn of active) {
-    messages.append(el('div',turn.prompt,'message user'))
+    const user=el('div','','message user')
+    if (turn.quote) {
+      if (turn.quote.excerpt) {
+        user.append(button('↳ '+turn.quote.excerpt,()=>inspect(turn.quote.id,turn.quote.role),'quoted'))
+      } else user.append(el('small','引用的原消息已删除','quoted'))
+    }
+    user.append(el('div',turn.prompt),messageActions(turn,'user'))
+    messages.append(user)
     const text = {running: turn.reply || '正在思考…',completed:turn.reply,cancelled:'已停止。',interrupted:'服务重启，本次回答已中断。',failed:'本次回答未完成。请检查 DSH 的 OpenCode Go 模型配置后重试。'}[turn.status]
     const response = el('div',text,'message reply')
     if (turn.status === 'completed') {
-      const row = el('div')
+      const row = messageActions(turn,'assistant')
       row.append(button('复制',async () => { await navigator.clipboard.writeText(turn.reply); notice('已复制') }),
         button('记住这段',() => {
           editNote({ text:turn.reply.slice(0,2000),kind:'fact' })
@@ -189,15 +288,19 @@ $('disclose').onclick = () => {
   const notes = state?.memory.filter(m => m.kind !== 'hypothesis').map(m => m.text) ?? []
   const preferences = [state?.persona?.text, ...notes].filter(Boolean)
   modal('发送哪些内容？',
-    el('p','点击发送时，DSH 会将本条文字和本对话最近最多 6 轮上下文发送到 OpenCode Go 的 DeepSeek V4.1 Flash。不会自动读取其他对话、文件或资料对比。'),
+    el('p','点击发送时，DSH 会将本条文字和本对话最近最多 24 轮上下文（按长度截断）以及本次明确选择的一条原消息发送到 OpenCode Go 的 DeepSeek V4.1 Flash。不会自动读取其他对话、文件或资料对比。'),
     el('p','录音只在本机识别。回复仅生成文字，不会替你执行外部操作。'),
     el('div',$('include-memory').checked && preferences.length ? '本次附带的偏好和记忆：\n'+preferences.join('\n') : '本次不附带偏好或记忆。','strip'))
 }
 $('erase').onclick = () => execute($('erase'),async () => {
-  if (thread && confirm('删除本机保存的这段对话？已发送到服务商的内容不受影响。')) {
+  if (thread && confirm(thread===state.mainThread?'清空主会话消息？主会话本身会保留。已发送到模型的内容不受影响。':'删除这段旁聊？对它的引用将失效。')) {
     await request('/assistant/clear',{id:thread})
-    newChat()
+    older.clear()
+    drafts.delete(thread)
+    reference=pending=null
+    $('prompt').value=''
     await refresh()
+    jump('#chat')
   }
 })
 
@@ -212,19 +315,23 @@ $('compose').onsubmit = event => {
   if (!state || $('send').disabled || $('send').hidden || voice.busy()) return
   const text = $('prompt').value.trim()
   if (!text) return
-  const body = {text, thread, route:state.model.route, useMemory:$('include-memory').checked}
+  if (current!=='chat' || !state.mainThread) return
+  const body = {text, thread, side:!thread, route:state.model.route, useMemory:$('include-memory').checked,
+    quote:reference ? {id:reference.id,role:reference.role} : undefined}
   if (pending?.body !== JSON.stringify(body)) pending = { body:JSON.stringify(body), key:crypto.randomUUID() }
   execute($('send'), async () => {
     const target = thread
     $('prompt').readOnly = true
     try {
       const result = await request('/assistant',body,pending.key)
-      pending = null
-      if (current === 'chat' && thread === target) {
-        $('prompt').value = ''
-        if (!target) location.hash = 'chat/' + result.id
+      drafts.delete(keyFor(target))
+      if (draftKey===keyFor(target)) {
+        pending=reference=null
+        $('prompt').value=''
+        drawReference()
       }
       await refresh()
+      if (!target && current==='chat' && !thread) jump('#chat/'+result.id)
     } finally { $('prompt').readOnly = false }
   })
 }
@@ -306,6 +413,7 @@ function permissions() {
   $('memory-label').hidden=$('terms-form').hidden=!has('memory')
   $('mic').hidden=$('upload').hidden=!has('speech')
   $('add-skill').hidden=!has('manage')
+  if (!has('chat')) $('back-main').hidden=true
   for (const item of document.querySelectorAll('#routines .actions')) item.hidden=!has('manage')
   const blocked = { chat:'chat',memory:'memory',routines:'reports',inbox:'reports' }[current]
   $('limited').hidden=!blocked || has(blocked)
@@ -321,18 +429,16 @@ function permissions() {
 }
 
 function render() {
-  const seen = new Set()
+  chooseThread()
   $('recent').replaceChildren()
-  for (const turn of [...state.turns].reverse()) {
-    if (seen.has(turn.thread)) continue
-    seen.add(turn.thread)
-    const first = state.turns.find(t => t.thread === turn.thread)
-    const a = el('a',first.prompt)
-    a.href = '#chat/'+turn.thread
-    if (thread === turn.thread) a.setAttribute('aria-current','page')
+  for (const branch of state.threads) {
+    if (branch.id===state.mainThread) continue
+    const a = el('a',branch.title)
+    a.href = '#chat/'+branch.id
+    if (thread === branch.id) a.setAttribute('aria-current','page')
     $('recent').append(a)
   }
-  if (!seen.size) $('recent').append(el('p','还没有对话'))
+  if (!$('recent').children.length) $('recent').append(el('p','还没有旁聊'))
   renderChat()
   renderNotes()
   weekly.render(state)
@@ -353,6 +459,7 @@ async function refresh() {
     const data = await request('/home')
     if (seq !== serial) return
     const changed = JSON.stringify(state) !== JSON.stringify(data)
+    if (state && (data.turns.length < state.turns.length || data.threads.length < state.threads.length)) older.clear()
     state = data
     const wasOffline = $('online').dataset.live === 'false'
     lastSync = Date.now()
@@ -366,6 +473,7 @@ async function refresh() {
     $('online').dataset.live = 'false'
     if (error.status === 401 || error.status === 403) {
       state = null
+      drafts.clear(); older.clear(); reference=pending=null
       for (const key in labels) $(key).hidden = true
       $('recent').replaceChildren()
       $('modal').close()

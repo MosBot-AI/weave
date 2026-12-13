@@ -7,7 +7,7 @@ import json
 from pathlib import Path
 import subprocess
 import sys
-from urllib.parse import urlsplit
+import re
 
 
 MANIFEST = Path(__file__).resolve().parents[1] / "docs" / "implementation-tasks.json"
@@ -119,13 +119,29 @@ def read_cards(tasks, rows):
     return cards
 
 
-def has_evidence(value):
-    parts = urlsplit(value)
-    return (parts.scheme in {"http", "https"} and parts.hostname
-            and not any(ch.isspace() for ch in value))
+COMMIT = re.compile(r"https://github\.com/MosBot-AI/weave/commit/([0-9a-f]{40})")
 
 
-def evaluate(tasks, cards):
+def published_commits(cards):
+    """Resolve all evidence objects against the intended repository in one API request."""
+    shas = sorted({m[1] for fields, _, _ in cards.values()
+                   if (m := COMMIT.fullmatch(fields.get("Evidence", "")))})
+    if not shas:
+        return set()
+    selections = " ".join(f'c{i}:object(oid:"{sha}"){{__typename oid}}' for i, sha in enumerate(shas))
+    query = 'query{repository(owner:"MosBot-AI",name:"weave"){' + selections + '}}'
+    response = subprocess.run(["gh", "api", "graphql", "--hostname", "github.com", "-f", "query=" + query],
+                              capture_output=True, text=True, timeout=60)
+    if response.returncode:
+        raise ValueError("Could not verify evidence SHAs on GitHub.")
+    body = json.loads(response.stdout)
+    if body.get("errors"):
+        raise ValueError("Incomplete evidence response.")
+    nodes = body["data"]["repository"]
+    return {node["oid"] for node in nodes.values() if node and node["__typename"] == "Commit"}
+
+
+def evaluate(tasks, cards, published):
     graph = {key: task["dependsOn"] for key, task in tasks.items()}
     verified, ready, warnings = set(), [], []
     for key in TopologicalSorter(graph).static_order():
@@ -136,8 +152,9 @@ def evaluate(tasks, cards):
         waiting = [dep for dep in graph[key] if dep not in verified]
         reason = None
         if status == "Done":
-            if not has_evidence(fields.get("Evidence", "")):
-                reason = "Done without an Evidence URL"
+            match = COMMIT.fullmatch(fields.get("Evidence", ""))
+            if not match or match[1] not in published:
+                reason = "Done without a verified Weave commit URL"
             elif issue and (content["state"] != "CLOSED" or content["stateReason"] != "COMPLETED"):
                 reason = "Done requires an issue closed as completed"
             elif waiting:
@@ -169,7 +186,8 @@ def main():
         tasks = {row["id"]: row for row in rows}
         if len(tasks) != len(rows) or not tasks:
             raise ValueError("Invalid task manifest.")
-        ready, warnings = evaluate(tasks, read_cards(tasks, items()))
+        cards = read_cards(tasks, items())
+        ready, warnings = evaluate(tasks, cards, published_commits(cards))
     except (OSError, subprocess.TimeoutExpired, ValueError, KeyError, TypeError, AttributeError) as exc:
         parser.error(f"Cannot verify project: {exc}")
     for warning in warnings:

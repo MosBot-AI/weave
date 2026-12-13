@@ -57,7 +57,7 @@ def accept(home, env, browser, opts):
         page.click('#save-note')
         expect(page.locator('#notes')).to_contain_text('回答使用短句')
         page.click('#new-chat')
-        page.wait_for_url('**/#chat')
+        page.wait_for_url('**/#chat/new')
         if opts.audio:
             for _ in range(50):
                 if state()['speech'] in ('ready','standby'):

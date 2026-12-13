@@ -250,6 +250,30 @@
       "acceptance": "automated"
     },
     {
+      "id": "W22",
+      "owner": "F",
+      "dependsOn": [
+        "W03",
+        "W05",
+        "W09",
+        "W12"
+      ],
+      "window": [
+        16,
+        20
+      ],
+      "title": "Persistent main conversation, side chats and quotes",
+      "done": "Keep one main thread per owner. Support explicit side chats, message quotes, selected returns and navigation back to the primary conversation.",
+      "scope": [
+        "packages/core/src/assistant",
+        "packages/weave/src/assistant.ts",
+        "packages/ui/src/home",
+        "tests/assistant",
+        "tests/e2e/demo"
+      ],
+      "acceptance": "automated"
+    },
+    {
       "id": "W14",
       "owner": "A",
       "dependsOn": [
@@ -257,10 +281,11 @@
         "W09",
         "W10",
         "W11",
-        "W12"
+        "W12",
+        "W22"
       ],
       "window": [
-        16,
+        20,
         24
       ],
       "title": "M1 integration",
@@ -577,6 +602,13 @@
       "task": "W14",
       "title": "Standalone archive",
       "pass": "Supply one main .tgz with SHA-256. Install on a clean host without checkout or workspace links. Load UI and migrations. Verify disable, reload, uninstall and data retention."
+    },
+    {
+      "id": "T24",
+      "gate": "M1",
+      "task": "W22",
+      "title": "Conversation continuity",
+      "pass": "Resume the same main thread after refresh, restart and device changes. Side chats stay isolated. Only explicit quotes cross threads. Locate originals and invalidate deleted sources."
     }
   ]
 }

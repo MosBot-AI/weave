@@ -250,6 +250,30 @@
       "acceptance": "automated"
     },
     {
+      "id": "W22",
+      "owner": "F",
+      "dependsOn": [
+        "W03",
+        "W05",
+        "W09",
+        "W12"
+      ],
+      "window": [
+        16,
+        20
+      ],
+      "title": "常驻主会话、旁聊与引用",
+      "done": "每位主人只有一条固定主会话。显式开启旁聊，可引用原消息、带回所选结论并返回主线。",
+      "scope": [
+        "packages/core/src/assistant",
+        "packages/weave/src/assistant.ts",
+        "packages/ui/src/home",
+        "tests/assistant",
+        "tests/e2e/demo"
+      ],
+      "acceptance": "automated"
+    },
+    {
       "id": "W14",
       "owner": "A",
       "dependsOn": [
@@ -257,10 +281,11 @@
         "W09",
         "W10",
         "W11",
-        "W12"
+        "W12",
+        "W22"
       ],
       "window": [
-        16,
+        20,
         24
       ],
       "title": "M1 集成与交付",
@@ -577,6 +602,13 @@
       "task": "W14",
       "title": "独立安装包",
       "pass": "仅交付带 SHA-256 的主包 .tgz，在无仓库、无软链接的干净宿主安装，加载 UI 和迁移，验证禁用、重载、卸载与数据保留。"
+    },
+    {
+      "id": "T24",
+      "gate": "M1",
+      "task": "W22",
+      "title": "主线连续性",
+      "pass": "跨刷新、重启和设备回到同一主会话。旁聊不打断主线，仅明确选择的消息可跨会话引用。引用可定位，删除来源后失效。"
     }
   ]
 }
