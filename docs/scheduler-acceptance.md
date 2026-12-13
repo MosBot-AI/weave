@@ -55,3 +55,14 @@ macOS arm64, Node 26.15.0, pnpm 10.34.5, DSH 0.3.0-rc.1, Chrome, Python Playwrig
   python3 -Bu tests/e2e/demo/threads.py
 )
 ```
+
+## W14 acceptance run · 2026-12-13
+
+**Hold M1 beta. Keep W14 in Review.** The local preview can be used with manual checks. The first real microphone preview missed the draft-only restriction. The second flagged it as uncertain. Neither preview establishes reliable recognition of that instruction.
+
+Tested [d24123b](https://github.com/MosBot-AI/weave/commit/d24123b9e0ff0001c8072c044f5efe22d7427c62) on the macOS arm64 environment above. The local and remote M1 commits matched. Reused the beta.5 archive pinned above. No rebuild of the archive. The nine Python scripts in the reproduction section, `python3 scripts/check_plan.py`, `pnpm typecheck`, `pnpm test` (85/85), `pnpm probe` (200/404/200) and `pnpm test:audio` all exited 0.
+
+- **T01, T03–T06, T14–T21, T23, T24** passed within the test boundaries in the table. A real DSH wake with the page closed delivered one updated report. Recovery preserved the same unread receipt and the final stream revision matched the snapshot. The authorized OpenCode Go run used three synthetic messages in an isolated profile.
+- **T02, T13** used a real desktop microphone in a separate visible Chrome window with local SenseVoice. In a blank profile, click Speak, say “早八点……不，晚上八点，只拟稿”, stop and inspect the hints before editing. Both attempts showed 20:00 and disabled Send. Only the second asked whether the user meant draft only. Editing the confirmed second draft disabled Send and reopened confirmation. The test window closed during another recording attempt. That attempt had no result and the profile contained zero chat turns. The automated synthetic check passed, including renewed confirmation after changes to time, negation and recipient. Retest the missing restriction with a real microphone after correction.
+- **T22** passed the browser disconnect and reconnect check. The unsent draft survived and the monitored browser and Node connections recorded zero non-loopback attempts. A separate fault injection exposed a readiness issue. Delay `/weave/compare/app.js` during page load and click Start comparison before the handler attaches. The button was enabled, the draft remained and no task was created. Blocking that request reproduced the navigation timeout (diagnostic exit 1 after six seconds). The original intermittent timeout remains unexplained. Disable submission until ready and show a retry option when loading fails.
+- **Limits** remain for physical phones, lock screens, network changes, system-wide disconnection, production push, cloud speech, external memory and third-party delivery. No release approval.
