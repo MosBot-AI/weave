@@ -1,5 +1,7 @@
 # Weave
 
+[M2 本机预览交付与回滚](docs/m2-handoff-zh.md)
+
 [主会话、旁聊与引用](docs/main-conversation-zh.md)
 
 [English](README.md) · [文档](docs/README-zh.md) · [语音核对与慢加载复测](docs/preview-retest-zh.md)

@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+Local candidate [0.2.0-rc.1](docs/m2-handoff.md) awaits W21 human review. It uses the exact W20-tested archive. No public release.
+
 ### Added
 
 - Added optional local Whisper Large v3 Turbo (GGUF) for files, the microphone and incremental captions. Configure a verified model file on the host and switch back to SenseVoice in Settings. No automatic model downloads or cloud fallback.

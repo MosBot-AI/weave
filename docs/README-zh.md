@@ -1,5 +1,7 @@
 # Weave 文档
 
+[M2 本机预览交付与回滚](m2-handoff-zh.md)
+
 [W20 跨模块验收](m2-acceptance-zh.md)
 
 [本机语音模型与复测](local-speech-zh.md)

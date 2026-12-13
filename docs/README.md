@@ -1,5 +1,7 @@
 # Weave documentation
 
+[M2 local preview and rollback](m2-handoff.md)
+
 [W20 cross-module acceptance](m2-acceptance.md)
 
 [Local speech models and retest](local-speech.md)

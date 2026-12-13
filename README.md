@@ -1,5 +1,7 @@
 # Weave
 
+[M2 local preview and rollback](docs/m2-handoff.md)
+
 [Main conversation, side chats and quotes](docs/main-conversation.md)
 
 [简体中文](README-zh.md) · [Documentation](docs/README.md) · [Voice review and slow-load retest](docs/preview-retest.md)
