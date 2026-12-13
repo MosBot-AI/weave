@@ -1,0 +1,262 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>Weave 产品与技术评审 ｜ Muse · Dots · Grok Bot</title><style>
+
+:root{--paper:#f6f6f0;--ink:#172d2b;--dim:#546664;--green:#006c59;--line:#cfd9d2;--card:#fffefa;--mint:#d9f1e6;--rust:#a14026;--pop:#f9b58e;--mono:ui-monospace,"SFMono-Regular",Consolas,monospace}
+*{box-sizing:border-box} body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.82 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;overflow-wrap:anywhere}
+main,.bar,.hero{width:min(1112px,90vw);margin:auto}a{color:var(--green);text-underline-offset:4px}p{margin:.45em 0 1em}strong,b{font-weight:650}h1,h2,h3,h4{line-height:1.35;margin:0 0 .55em;font-weight:650;letter-spacing:-.025em}h2{font-size:clamp(26px,3.2vw,38px)}h3{font-size:clamp(19px,2.2vw,24px);margin-top:1.8em}h4{font-size:18px}small,.note{font-size:14px;color:var(--dim)}code,.mono,time{font-family:var(--mono);font-size:.91em;letter-spacing:-.02em}code{background:#ecf0e9;color:#164b43;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere}
+header{background:#102f2d;color:#fffbed} .bar{padding:25px 0;border-bottom:1px solid #ffffff38;display:flex;justify-content:space-between;align-items:center}.logo{font-size:25px;font-weight:700;letter-spacing:-.04em;display:flex;align-items:center;gap:10px}.bar time{color:#c7dfd6;font-size:13px}.hero{display:grid;grid-template-columns:1.45fr 1fr;align-items:center;gap:30px;padding:58px 0 64px}.hero p{max-width:630px;color:#c6deda;font-size:17px;margin-bottom:0}.tag{font:600 12px/1.7 var(--mono);letter-spacing:1.5px;color:var(--green);margin-bottom:13px}.hero .tag{color:#acdacb}.hero h1{font-size:clamp(33px,4.25vw,55px);letter-spacing:-.042em;line-height:1.28;margin-bottom:20px}.hero h1 span{color:#acdfc9}
+.memo{border:1px solid #57837c;background:#173f3b;box-shadow:0 14px 30px #001c1828;border-radius:16px;padding:24px 26px}.memo p{font-size:15px;margin:8px 0 0;color:#c7e0d9}.memo strong{font-size:20px}.memo .tag{color:var(--pop)}.memo .mt{border-top:1px solid #ffffff38;display:flex;flex-wrap:wrap;gap:10px 20px;padding-top:15px;margin-top:20px;font-size:13px;color:#c3eddc}
+nav{background:#fffefaed;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;backdrop-filter:blur(12px)}nav div{display:flex;gap:24px;max-width:min(1112px,90vw);margin:auto;overflow:auto;scrollbar-width:thin}nav a{padding:15px 0;color:var(--ink);text-decoration:none;font-weight:600;font-size:14px;flex:none}nav a:hover,a:hover{color:var(--rust)}main>section{padding:52px 0;border-bottom:1px solid var(--line);scroll-margin-top:48px}.lead{font-size:18px;max-width:910px;color:#394f4c}.grid{display:grid;gap:16px;grid-template-columns:repeat(2,minmax(0,1fr));margin:24px 0}.three{grid-template-columns:repeat(3,minmax(0,1fr))}.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 23px}.card p{font-size:15px;margin-bottom:5px}.card ul{font-size:15px;margin-bottom:0}.card h3{margin:0 0 .5em;font-size:21px}.card h4{margin-bottom:9px}.card .tag{letter-spacing:.5px;font-size:12px}.box{padding:20px 24px;border-radius:4px 12px 12px 4px;border-left:4px solid var(--green);background:#e3efe6;margin:22px 0}.box b{color:var(--green)}.risk{border-color:#b54d2c;background:#f9e7dc}.risk b,.hot{color:var(--rust)}
+ul,ol{padding-left:1.35em;margin-top:10px}li+li{margin-top:7px}.cite{font:600 11px/1.25 var(--mono);border:1px solid #bdd9cd;color:#11614e;white-space:nowrap;display:inline-block;padding:2px 4px;border-radius:4px;margin:0 0 0 4px;vertical-align:2px;text-decoration:none}.cite:hover{background:white}
+table{width:100%;border-collapse:collapse;font-size:15px;line-height:1.7;margin:18px 0 26px;text-align:left}th,td{border-bottom:1px solid var(--line);vertical-align:top;padding:14px 13px}th{background:#e2eae3;color:#34534b;font-size:13px}td:first-child{font-weight:600;width:21%;color:#1d4840}td small{display:block;font-weight:400;line-height:1.65;margin-top:6px}td:last-child{padding-right:8px}td:nth-child(2):not(:last-child){width:37%}.wider td:first-child{width:27%}
+.chip{font:650 12px var(--mono);padding:4px 6px;background:var(--mint);color:var(--green);border-radius:4px;display:inline-block;margin:0 6px 5px 0}.chip.p0{background:#f8e1d4;color:var(--rust)} .chip.p2{background:#e1e6f0;color:#354f72}.sub{font-size:13px;font-weight:500;color:var(--dim)}.demo{padding:28px;background:var(--card);border:1px solid #b2cbc1;border-radius:16px;margin-top:24px}.demo h3{margin-top:0}.options{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;margin:20px 0}button{font:inherit;font-weight:600;line-height:1.5;font-size:15px;background:transparent;border:1px solid #96aaa3;color:var(--green);border-radius:30px;padding:9px 16px;cursor:pointer}button[aria-pressed=true]{background:#15554b;border-color:#15554b;color:white}label{display:flex;align-items:center;font-size:14px;gap:5px;cursor:pointer}input{accent-color:var(--green);width:18px;height:18px}.demo-body{display:grid;grid-template-columns:1.18fr 1fr;gap:24px;align-items:start}.evt{border-top:1px solid var(--line);padding:10px 0;display:grid;grid-template-columns:54px 1fr;gap:4px 12px;font-size:14px}.evt time{color:var(--dim);padding-top:3px}.evt span{color:var(--green);font-size:13px;grid-column:2}.result{background:#133e38;border-radius:12px;padding:24px;color:#fff}.result p{margin-bottom:0;color:#c2e1d7;font-size:15px}.result b{font:500 47px/1.25 var(--mono);color:#b0ebcb;letter-spacing:-.04em}.result h4{margin-top:1em}.result .tag{color:#b8d7cf}.result .foot{font-size:13px;color:#efd0b0;border-top:1px solid #ffffff38;padding-top:14px;margin-top:18px}
+details{margin:12px 0;border-top:1px solid var(--line);padding:13px 0}summary{font-weight:600;cursor:pointer}details[open] summary{margin-bottom:12px}.refs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 20px}.refs a{font-size:14px;text-decoration:none;display:flex;align-items:baseline;gap:6px}.refs b{width:37px;flex:none;font:600 12px var(--mono);color:var(--dim)}footer{padding:24px 0 60px;color:var(--dim);font-size:13px}footer div{display:flex;justify-content:space-between;gap:20px}mark{background:#f8d6bb;color:var(--ink);padding:0 3px} .accent{color:var(--green)}
+@media(max-width:900px){.three{grid-template-columns:1fr}.hero{grid-template-columns:1fr 0.9fr;gap:20px}.demo-body{grid-template-columns:1fr}.memo{padding:18px}.card{padding:19px}.demo{padding:21px}}
+@media(max-width:740px){body{font-size:15px}main,.hero,.bar,nav div{width:90vw}.hero,.grid,.refs{grid-template-columns:1fr}.hero{padding:33px 0;gap:24px}.hero p,.lead{font-size:16px}.bar{padding:16px 0}.bar time{font-size:11px}main>section{padding:36px 0}.box{padding:15px 16px}nav div{gap:18px}nav a{font-size:13px;padding:13px 0}table,tbody,td,tr{display:block;width:100%!important}thead{display:none}tr{border-top:1px solid #bccac3;padding:15px 0}td{border:0;padding:4px 0!important}td:first-child{font-size:17px}td small{margin:2px 0}td:not(:first-child)::before{content:attr(data-label);display:block;font-size:12px;letter-spacing:.04em;color:var(--dim);font-weight:600;margin-bottom:1px}.options{gap:10px 6px}.options button{font-size:13px;padding:8px 10px}.demo{padding:16px}.result{padding:18px}footer div{display:block}}
+@media print{nav,button,label,.options{display:none!important}body{font-size:10.5pt;line-height:1.55;background:white}header,.memo,.result{background:white!important;color:#173931!important}header *,.result *{color:#173931!important}.hero,main,.bar{width:100%}.hero{padding:18px 0}.hero h1{font-size:29px}.card,table,tr,.box,.demo,.result{break-inside:avoid}table{break-inside:auto;font-size:10pt}h2,h3,h4{break-after:avoid}main>section{padding:25px 0}.grid{display:block}.card{margin:9px 0}a{text-decoration:none}details>div{display:grid!important}*{box-shadow:none!important}}
+
+nav div{align-items:center}h2{letter-spacing:-.025em}.memo .mt{font-weight:500}.hero .tag{letter-spacing:1px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:24px}.stats div{border-top:2px solid var(--green);padding:12px 2px}.stats b{display:block;font:500 32px/1.5 var(--mono);color:var(--green)}.stats span{font-size:15px}.memo .tag{letter-spacing:1px}.brand{font:700 12px/1.4 var(--mono);color:#c0e9d6}.sample{display:inline-block;margin:5px 0 2px;background:#e3efe6;padding:2px 10px;font-size:13px;color:var(--green);border-radius:9px}.result b{font:600 24px/1.45 -apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif}.result h4{color:#f7d6be}.card .tag{margin:0 0 12px}.card p:last-child{margin-bottom:0}.evt{grid-template-columns:75px 1fr}.event-list{align-content:start}.role{color:var(--green);font-weight:650}
+@media(max-width:740px){.stats{gap:9px}.stats b{font-size:22px}.stats span{font-size:13px}.evt{grid-template-columns:62px 1fr}.hero h1{font-size:34px}}
+.meta { display:flex;align-items:center;gap:16px;color:#c7dfd6;font-size:13px }
+.meta a { color:#b9f4dd;text-decoration:none;border:1px solid #85b4a7;border-radius:6px;padding:3px 10px }
+.meta a:hover { background:#285550 }
+nav div { scrollbar-width:thin }
+nav a:focus-visible,button:focus-visible,input:focus-visible,a:focus-visible { outline:3px solid var(--rust);outline-offset:3px }
+.meta a:focus-visible { outline-color:var(--pop) }
+html[lang="en"] .hero h1 { font-size:clamp(35px,4vw,52px);line-height:1.14 }
+html[lang="en"] .evt {grid-template-columns:64px 1fr}
+#compare td { width:27% }
+#compare td:first-child { width:19% }
+.options { margin:16px 0 }
+.options button { min-height:44px }
+.options label { min-height:32px }
+.options label:has(:disabled) { color:var(--dim);cursor:default }
+.options label:has(:disabled) input { opacity:.5 }
+#routine-controls { padding:12px 0;border-block:1px solid var(--line) }
+#routine-controls[hidden] { display:none }
+#events .evt { grid-template-columns:28px 1fr }
+.evt .step { grid-column:1;color:var(--dim);font:13px/2 var(--mono) }
+#sources a { text-decoration-thickness:1px }
+@media(max-width:740px) {
+ .meta { flex-direction:column-reverse;align-items:flex-end;gap:6px;font-size:11px }
+ .meta a { padding:4px 10px;font-size:13px }
+ .bar { gap:8px }
+ .hero { gap:28px }
+ .options button { flex:1 0 43% }
+ .stats b { font-size:clamp(19px,5vw,24px) }
+}
+</style></head><body id="top">
+<header><div class="bar"><span class="logo"><svg aria-hidden="true" width="37" height="28" viewBox="0 0 38 28" fill="none" stroke-linecap="round" stroke-width="4"><path stroke="#abebd0" d="M3 5L12 23 21 5 29 23 36 8"/><path stroke="#ffb58c" d="M3 20L10 7 18 22 27 5 35 21"/></svg>Weave</span><div class="meta"><span>设计评审 · <time datetime="2026-12-13">2026.12.13</time></span><a href="design-review.html" lang="en" hreflang="en">English</a></div></div>
+<div class="hero"><div><div class="tag">产品方案 ・ MUSE / DOTS / GROK BOT</div><h1>“这次做得对，<br><span>以后就照这个来。”</span></h1><p>在手机上交办，电脑上的宿主运行时就能继续处理。结果满意了，可以保存做法、约定执行时间，随时看进度、改规则。</p></div>
+<aside class="memo"><div class="tag">每周五 20:00 ・ 示例</div><strong>交期延长了一周，报价没变。</strong><p>两份材料指向同一批产品。我把这次的变化、上周的记录和两期出处放在一起。还需要盯库存吗？</p><div class="mt"><span>查看两期原文</span><span>只跟交期</span><span>跳过本周</span></div></aside></div></header>
+<nav aria-label="目录"><div><a href="#decision">方向</a><a href="#compare">产品对比</a><a href="#grok">Grok Bot</a><a href="#demo">交互演示</a><a href="#design">用户体验</a><a href="#tech">技术决策</a><a href="#delivery">交付计划</a><a href="#sources">参考资料</a></div></nav>
+<main>
+<section id="decision"><div class="tag">01 / 产品方向</div><h2>让一件做好的事，变成一种可复用的做法</h2><p class="lead">M1 从一次交办开始，一直验证到下一期报告按约定送进本人私有收件箱。还要检查中途改口、跳过一周和暂停例程能否生效。</p><div class="grid three">
+<article class="card"><div class="tag">MUSE / 组织</div><h3>我在关心什么</h3><p>每个目标都有自己的视图和资料。用户无需在很多条旧聊天之间来回寻找进度。<a href="https://muse.ai/blog/how-we-designed-muse" target="_blank" rel="noopener noreferrer" class="cite" title="Muse 的主对话、Goals 与 Ideas">M1</a><a href="https://about.fb.com/news/2026/11/introducing-spaces-customize-muse-app/" target="_blank" rel="noopener noreferrer" class="cite" title="Muse 的个性化空间">M2</a></p></article>
+<article class="card"><div class="tag">DOTS / 跟进</div><h3>它现在在做什么</h3><p>主动读资料，展示正在进行的任务、等待用户的决定和最近结果，允许随时暂停。<a href="https://help.openai.com/en/articles/20001530-getting-started-with-your-dot" target="_blank" rel="noopener noreferrer" class="cite" title="Dots 的任务、Activity 和暂停">D1</a><a href="https://help.openai.com/en/articles/20001529-dots-privacy-security-and-safety-faqs" target="_blank" rel="noopener noreferrer" class="cite" title="Dots 的主动研究、隐私与记忆">D2</a></p></article>
+<article class="card"><div class="tag">GROK BOT / 复用</div><h3>下次还要教一遍吗</h3><p>把本次做法保存为技能，再指定触发条件。需要协作时明确交给谁，给用户看见交接结果。<a href="https://docs.grok.com/grok-bot/overview" target="_blank" rel="noopener noreferrer" class="cite" title="Grok Bot 的语音、分工与协作">G1</a><a href="https://docs.grok.com/grok-bot/skills-routines-and-automations" target="_blank" rel="noopener noreferrer" class="cite" title="Grok Bot 的技能、例程与试跑">G2</a><a href="https://docs.grok.com/grok-bot/chat-and-collaboration" target="_blank" rel="noopener noreferrer" class="cite" title="Grok Bot 的交接与电话接管">G4</a></p></article>
+</div><div class="box"><b>成功交付后的关键按钮</b><br>“以后照这次做”会打开一份可编辑的做法，列明数据来源、判断标准、输出格式和停止条件。可以只存技能，也可以明确约定每周执行。每次运行前都要重新检查当前权限。</div><div class="stats"><div><b>8 h</b><span>文字交办演示</span></div><div><b>24 h</b><span>M1 可安装内测版</span></div><div><b>48 h</b><span>M2 功能集成候选版</span></div></div><p class="note">按 7 个 Agent 并行估算。项目尚未开工，实际交付以验收证据为准。 <a href="implementation-plan-zh.md">实施方案</a> · <a href="implementation-guide-zh.md">开工指南</a></p></section>
+<section id="compare"><div class="tag">02 / 三款个人助理</div><h2>同一个问题，三种不同的产品选择</h2><p class="lead">以下按产品各自官方说明整理。不同地区、账户和版本可用的能力可能有差异。</p><table><thead><tr><th scope="col">用户的问题</th><th scope="col">Meta Muse</th><th scope="col">OpenAI Dots</th><th scope="col">Grok Bot</th></tr></thead><tbody>
+<tr><td data-label="用户的问题">我说完就能走吗？</td><td data-label="Meta Muse">一条主对话可以持续补充要求，目标按时间与事件推进。<a href="https://muse.ai/blog/how-we-designed-muse" target="_blank" rel="noopener noreferrer" class="cite" title="Muse 的主对话、Goals 与 Ideas">M1</a></td><td data-label="OpenAI Dots">能在对话之间继续跟进，Activity 展示任务进展与时间线。<a href="https://help.openai.com/en/articles/20001530-getting-started-with-your-dot" target="_blank" rel="noopener noreferrer" class="cite" title="Dots 的任务、Activity 和暂停">D1</a></td><td data-label="Grok Bot">支持语音交办，多个 Bot 可以在持续运行的环境中分工。<a href="https://docs.grok.com/grok-bot/overview" target="_blank" rel="noopener noreferrer" class="cite" title="Grok Bot 的语音、分工与协作">G1</a></td></tr>
+<tr><td data-label="用户的问题">忙的时候怎么少打扰？</td><td data-label="Meta Muse">有意义的新变化或需要用户输入时才提示，建议与目标分开。<a href="https://muse.ai/blog/how-we-designed-muse" target="_blank" rel="noopener noreferrer" class="cite" title="Muse 的主对话、Goals 与 Ideas">M1</a></td><td data-label="OpenAI Dots">主动研究限于授权来源和私人笔记，后续动作沿用各自授权规则。<a href="https://help.openai.com/en/articles/20001529-dots-privacy-security-and-safety-faqs" target="_blank" rel="noopener noreferrer" class="cite" title="Dots 的主动研究、隐私与记忆">D2</a></td><td data-label="Grok Bot">主动检查没有值得提出的事项时保持安静，可给出可接受或忽略的例程建议。<a href="https://docs.grok.com/grok-bot/initiative" target="_blank" rel="noopener noreferrer" class="cite" title="Grok Bot 的主动建议与事件触发">G3</a></td></tr>
+<tr><td data-label="用户的问题">如何记住我的做法？</td><td data-label="Meta Muse">可编辑人格和记忆，并用自然语言构建个性化空间。<a href="https://about.fb.com/news/2026/11/introducing-spaces-customize-muse-app/" target="_blank" rel="noopener noreferrer" class="cite" title="Muse 的个性化空间">M2</a><a href="https://www.meta.com/help/superintelligence/2225571704857152/" target="_blank" rel="noopener noreferrer" class="cite" title="Muse 的记忆与人格管理">M3</a></td><td data-label="OpenAI Dots">可接收记忆与近期对话上下文，支持持续任务。自身记忆目前有单条管理限制。<a href="https://help.openai.com/en/articles/20001530-getting-started-with-your-dot" target="_blank" rel="noopener noreferrer" class="cite" title="Dots 的任务、Activity 和暂停">D1</a><a href="https://help.openai.com/en/articles/20001529-dots-privacy-security-and-safety-faqs" target="_blank" rel="noopener noreferrer" class="cite" title="Dots 的主动研究、隐私与记忆">D2</a></td><td data-label="Grok Bot">Skill 保存方法，Routine 指定何时运行。可以从已完成工作提取，操作示范按可用范围开放。<a href="https://docs.grok.com/grok-bot/skills-routines-and-automations" target="_blank" rel="noopener noreferrer" class="cite" title="Grok Bot 的技能、例程与试跑">G2</a></td></tr>
+<tr><td data-label="用户的问题">我想中途改变主意</td><td data-label="Meta Muse">继续在对话中修改目标。授权可绑定目的、目标端和时限。<a href="https://muse.ai/blog/how-we-designed-muse" target="_blank" rel="noopener noreferrer" class="cite" title="Muse 的主对话、Goals 与 Ideas">M1</a><a href="https://muse.ai/blog/security-and-safety-for-ai-agents-our-approach-with-muse" target="_blank" rel="noopener noreferrer" class="cite" title="Muse 的动作授权">M4</a></td><td data-label="OpenAI Dots">可查看、暂停、恢复定时任务，调整任务方向。<a href="https://help.openai.com/en/articles/20001530-getting-started-with-your-dot" target="_blank" rel="noopener noreferrer" class="cite" title="Dots 的任务、Activity 和暂停">D1</a><a href="https://openai.com/index/bringing-dots-to-more-people-in-chatgpt/" target="_blank" rel="noopener noreferrer" class="cite" title="Dots 的持续跟进与工作展示">D3</a></td><td data-label="Grok Bot">可修改或停用例程，查看执行记录。处理具体动作时可批准、拒绝或请求草稿。<a href="https://docs.grok.com/grok-bot/skills-routines-and-automations" target="_blank" rel="noopener noreferrer" class="cite" title="Grok Bot 的技能、例程与试跑">G2</a><a href="https://docs.grok.com/grok-bot/approvals-security-and-privacy" target="_blank" rel="noopener noreferrer" class="cite" title="Grok Bot 的审批与草稿规则">G5</a></td></tr>
+<tr><td data-label="用户的问题">能替我对外办事吗？</td><td data-label="Meta Muse">特定用户可委托致电美国商户，拨打前确认，结束后提供摘要。<a href="https://www.meta.com/help/superintelligence/1355022073359111/" target="_blank" rel="noopener noreferrer" class="cite" title="Muse 的商户电话范围">M5</a></td><td data-label="OpenAI Dots">可使用连接应用和自己的云端电脑处理受托事项，重要动作受审批规则约束。<a href="https://help.openai.com/en/articles/20001529-dots-privacy-security-and-safety-faqs" target="_blank" rel="noopener noreferrer" class="cite" title="Dots 的主动研究、隐私与记忆">D2</a><a href="https://openai.com/index/bringing-dots-to-more-people-in-chatgpt/" target="_blank" rel="noopener noreferrer" class="cite" title="Dots 的持续跟进与工作展示">D3</a></td><td data-label="Grok Bot">可通过应用或电脑办理工作。美国区的商户电话支持查看转写，在出现接管选项时本人可加入。<a href="https://docs.grok.com/grok-bot/chat-and-collaboration" target="_blank" rel="noopener noreferrer" class="cite" title="Grok Bot 的交接与电话接管">G4</a><a href="https://docs.grok.com/grok-bot/computer-and-apps" target="_blank" rel="noopener noreferrer" class="cite" title="Grok Bot 的共享电脑与用户接管">G7</a></td></tr>
+</tbody></table><h3>Weave 采用的原则</h3><p>一个主助理负责对话和最终交付，多个目标各自保存状态。技能写明怎么做，例程规定什么时候做，权限决定能做什么。修改触发时间不改变授权范围，保存一次成功的做法也不继承本次批准。</p></section>
+<section id="grok"><div class="tag">03 / GROK BOT</div><h2>先看成果，再决定教它什么</h2><p class="lead">用户看到第一份结果，才知道哪些步骤值得保留。先让他指出哪里做对了、下次哪一步要改，再保存做法。<a href="https://docs.grok.com/grok-bot/skills-routines-and-automations" target="_blank" rel="noopener noreferrer" class="cite" title="Grok Bot 的技能、例程与试跑">G2</a></p><div class="grid">
+<article class="card"><h3>方法和触发条件分开</h3><p>一份比较资料的技能可以用于手动查一次、每周定期汇总，或等新材料到达时再做。复用同一方法，分别设置输出位置和触发方式。<a href="https://docs.grok.com/grok-bot/skills-routines-and-automations" target="_blank" rel="noopener noreferrer" class="cite" title="Grok Bot 的技能、例程与试跑">G2</a></p><p class="note">Weave 应让用户先检查它究竟学会了什么，方法变动后可以回退到之前的版本。</p></article>
+<article class="card"><h3>让“建议”停在建议这一步</h3><p>Grok Bot 可以建议一条例程。某些只汇报结果的现有定时任务可改用事件触发，改变后通知用户。<a href="https://docs.grok.com/grok-bot/initiative" target="_blank" rel="noopener noreferrer" class="cite" title="Grok Bot 的主动建议与事件触发">G3</a></p><p class="note">Weave 在 M2 引入事件触发。切换前先显示新频率与新范围，经用户确认后才停用旧触发方式并切换。</p></article>
+<article class="card"><h3>分工时只交接一个明确结果</h3><p>Bot 间可异步交办。官方建议每个阶段有一个主责方。其共享电脑中的文件和登录状态需要特别留意。<a href="https://docs.grok.com/grok-bot/chat-and-collaboration" target="_blank" rel="noopener noreferrer" class="cite" title="Grok Bot 的交接与电话接管">G4</a><a href="https://docs.grok.com/grok-bot/computer-and-apps" target="_blank" rel="noopener noreferrer" class="cite" title="Grok Bot 的共享电脑与用户接管">G7</a></p><p class="note">Weave 先把收集、撰写、复核的输入和产物标清。只向下一角色提供本步所需内容，用户只收到一份最终报告。</p></article>
+<article class="card"><h3>测试运行也可能真的做事</h3><p>Grok Bot 官方明确，例程的 Test 可能真的访问网站、改动文件和调用工具。后台触发的审批卡与主动对话请求的过期规则也不同。<a href="https://docs.grok.com/grok-bot/skills-routines-and-automations" target="_blank" rel="noopener noreferrer" class="cite" title="Grok Bot 的技能、例程与试跑">G2</a><a href="https://docs.grok.com/grok-bot/approvals-security-and-privacy" target="_blank" rel="noopener noreferrer" class="cite" title="Grok Bot 的审批与草稿规则">G5</a></p><p class="note">Weave 将“只预演”和“实际运行一次”分开。预演只使用已有资料，审批卡说明不回答会怎样。</p></article>
+</div><div class="box"><b>从 12 月更新记录提取的三个验收点</b><br>12 月 9 日至 11 日的 Grok Bot 记录涉及等待协作者结束、避免新规则处理旧邮件和保存前检查依赖。Weave 应等待所有必要结果，建立启用基线，并在缺少连接时提示原因。<a href="https://grok.com/product/bot/changelog" target="_blank" rel="noopener noreferrer" class="cite" title="Grok Bot 产品更新记录">G6</a></div></section>
+<section id="demo"><div class="tag">04 / 离线交互示例</div><h2>下周五会发生什么？</h2><p class="lead">“看看这两期 AI 硬件资料的交期和报价有什么变化，只给我看。” 切换四种处理方式，比较单次交办、保存做法、AI 建议和用户明确安排的例程。</p><div class="demo"><h3>我的硬件周报</h3><span class="sample">合成数据 ・ 无外部请求</span><div class="options" role="group" aria-label="任务处理方式"><button type="button" data-mode="once" aria-pressed="true">只做一次</button><button type="button" data-mode="skill" aria-pressed="false">只保存做法</button><button type="button" data-mode="suggestion" aria-pressed="false">AI 建议每周执行</button><button type="button" data-mode="routine" aria-pressed="false">我已要求每周五执行</button></div><div class="options" role="group" id="routine-controls" hidden aria-label="例程控制"><label><input type="radio" name="control" value="run" id="run" checked>本周照常执行</label><label><input type="radio" name="control" value="skip" id="skip">只跳过本周</label><label><input type="radio" name="control" value="pause" id="pause">暂停至手动恢复</label></div><div class="options"><label><input type="checkbox" id="offline">缺少本期原文</label><label><input type="checkbox" id="same">交期没有变化</label><label><input type="checkbox" id="restricted">来源连接断开</label></div><div class="demo-body"><div id="events" class="event-list"><div class="evt"><span class="step">01</span>收集<span>两期各一份原文</span></div><div class="evt"><span class="step">02</span>比较<span>上期 6 周，本期 7 周</span></div><div class="evt"><span class="step">03</span>复核<span>报价不变，附两期依据</span></div><div class="evt"><span class="step">04</span>交付<span>本次报告仅本人可见</span></div></div><div class="result" aria-live="polite" aria-atomic="true"><div class="tag">WEAVE / 任务详情</div><b id="state">交期延长 1 周</b><h4 id="action">只交付本次结果</h4><p id="desc">可以在结果中查看两期原文。本次不保存做法，也不新增例程。</p><p class="foot" id="next">下次执行 · 未安排</p></div></div><noscript>请启用 JavaScript 以切换其他场景。</noscript></div><p class="note">每周模式模拟已有例程，基于经授权的只读来源和成功结果保存的可编辑技能，每周五北京时间 20:00 运行。本期资料缺失时显示缺口。来源断开时暂停自动执行，重新核实后才能继续。暂停例程不影响手动查询。</p></section>
+<section id="design"><div class="tag">05 / 用户体验</div><h2>六种日常体验</h2><div class="grid">
+<article class="card"><div class="tag">01 / M1</div><h3>打断后还能接回去</h3><p>整理周报时临时插一句“提醒我下午取快递”。短事独立处理，报告继续运行。回来后看见“刚才做到哪一步”和最近结果。</p></article>
+<article class="card"><div class="tag">02 / M1</div><h3>只改听错的那个词</h3><p>把“今天，不，明天下午三点”呈现成一个可点选的时间字段。原意有争议时保留其余内容，发送给谁、发不发和何时发分别确认。</p></article>
+<article class="card"><div class="tag">03 / M1</div><h3>今天它为什么没找我</h3><p>一眼分清没有变化、已经暂停、来源断开、主机离线。用户能看见上次检查与下次计划，无法确认的时段清楚列出。</p></article>
+<article class="card"><div class="tag">04 / M1</div><h3>把满意的成果教给它</h3><p>编辑比较标准，去掉单次细节，再约定每周执行。可以只跳过一次，也可以暂停。M2 增加预演和事件触发。</p></article>
+<article class="card"><div class="tag">05 / M2</div><h3>个人目标页</h3><p>说“把交期、价格、待查问题放在一起”。Weave 用受控组件固定一页，串起目标、证据、下一步与暂停入口，无需翻聊天。</p></article>
+<article class="card"><div class="tag">06 / M2</div><h3>只收一份结果，随时查看分工</h3><p>资料收集、结论撰写和复核按步骤交接，等齐必要结果。只有结论矛盾、权限不足、信息缺失或确实需要决定时才打扰用户。</p></article>
+</div><p class="note">这六项都是 Weave 的设计提议。这里的 M1、M2 表示里程碑，产品对比中的来源标记指向厂商资料。</p></section>
+<section id="tech"><div class="tag">06 / 技术决策</div><h2>把容易出错的假设变成验收条件</h2><p class="lead">运行底座为 DeepSeek Harness（DSH）。每项能力启用前先在选定版本验证。详见<a href="runtime-contracts-zh.md">运行时契约</a>。</p><table><thead><tr><th scope="col">范围</th><th scope="col">风险</th><th scope="col">决策与检查</th></tr></thead><tbody>
+<tr><td data-label="范围">宿主适配</td><td data-label="风险">升级后具体服务名和钩子行为可能变化。</td><td data-label="决策与检查">W01 锁定实际测试的 DSH 版本，验证启停、语音入口、设备身份和事件读回。缺能力时说明原因，禁用对应入口。</td></tr>
+<tr><td data-label="范围">后台工作</td><td data-label="风险">宿主收到唤醒请求后，工作未必完成，用户也未必收到结果。</td><td data-label="决策与检查">从宿主唤醒追踪到任务、执行、产物和私有收件回执。分别测试关闭浏览器、退出桌面端、休眠和重启，展示未覆盖时段。</td></tr>
+<tr><td data-label="范围">重复运行</td><td data-label="风险">19:59 改动规则后，周五 20:00 可能有两个回调。</td><td data-label="决策与检查">跨版本保留 <code>occurrence_id</code>，用事务领取唯一时段，忽略旧回调。重启后验证仅有一份结果。跳过本次执行和仅取消本次待发送交付分别处理。</td></tr>
+<tr><td data-label="范围">数据去向</td><td data-label="风险">录音在本地识别，文字仍可能被发往云端。</td><td data-label="决策与检查">录音、转写、纠错上下文、词典、记忆、模型请求与通知分别控制。中断本地识别时保留草稿，阻止未经授权的切换，测量离线流量。</td></tr>
+<tr><td data-label="范围">识别质量</td><td data-label="风险">供应商可能不提供置信度，分数尺度也可能不同。</td><td data-label="决策与检查">缺分按未知处理。把同一批声音给不同策略测试，分开报告关键字段准确率、延迟和成本。</td></tr>
+<tr><td data-label="范围">自动纠错</td><td data-label="风险">“这个月先<span class="hot">别</span>发给项目组”删一个字就会反转原意。</td><td data-label="决策与检查">否定、动作、对象、时间、金额、单位必须单独校验。纠错确认和批准外部操作分开。</td></tr>
+<tr><td data-label="范围">记忆与备份</td><td data-label="风险">旧索引和备份可能让已删除记忆、已撤销设备或旧待发动作复活。</td><td data-label="决策与检查">以权威修订为准。删除时先禁止召回。隔离恢复，应用最新删除和撤权记录，再重建索引并重新配对。状态不明的内容先隔离，如实说明残留副本。</td></tr>
+<tr><td data-label="范围">动作审批</td><td data-label="风险">用户可能批准了旧版本内容。</td><td data-label="决策与检查">展示账号、对象、正文、附件、期限和影响。修改后旧审批失效，结果未知时先查回执。</td></tr>
+<tr><td data-label="范围">手机控制</td><td data-label="风险">会话身份无法代表用户对其他目标、技能和成果的访问权。</td><td data-label="决策与检查">远程麦克风入口验证 HTTPS/WSS 和可信证书。按资源检查权限，撤销时关闭活动连接。M1 实测配对、设置和撤权。</td></tr>
+<tr><td data-label="范围">弱网与重传</td><td data-label="风险">会话序号无法单独解决音频重传和跨端编辑冲突。</td><td data-label="决策与检查">语句、音频帧、业务事件和草稿各用独立标识。迟到字幕不能覆盖用户编辑，重复提交只建立一个任务。</td></tr>
+<tr><td data-label="范围">交互速度</td><td data-label="风险">按串行预算，静音 0.7 秒、精转 6 秒和纠错 3 秒可合计 9.7 秒。这是估算。</td><td data-label="决策与检查">分别测首字幕、可确认文字和最终响应。给整段流程设总时限，超时保留可编辑的最新草稿。</td></tr>
+<tr><td data-label="范围">语音边界</td><td data-label="风险">用户容易把实时字幕理解成双向通话。</td><td data-label="决策与检查">分开验收语音输入、实时对讲、外部代拨。电话代办另有对象、授权、披露与接管要求。M1、M2 均不含实时通话。</td></tr>
+<tr><td data-label="范围">模型与费用</td><td data-label="风险">并行模型和重试可能同时使用同一笔剩余额度。</td><td data-label="决策与检查">记录各角色所用模型。每次调用前预留费用和 Token。限制并发、时长和重试次数。额度用尽时暂停，只导出脱敏诊断。</td></tr>
+<tr><td data-label="范围">集成与交付</td><td data-label="风险">工作区构建通过仍可能遗漏依赖包。</td><td data-label="决策与检查">先冻结契约，预留手机界面联调时间。脱离源码目录，用独立 <code>.tgz</code> 安装 <code>dsh-plugin-weave</code>，验证禁用、重载和卸载。</td></tr>
+</tbody></table></section>
+<section id="delivery"><div class="tag">07 / 交付计划</div><h2>用验收证据决定交付等级</h2><p class="lead">W01–W21 共 21 个任务，T01–T23 共 23 个验收用例。总控维护公共契约和集成。五条开发线分别做任务与记忆、主动工作、手机网关、语音纠错和客户端。独立验证 Agent 从开工就准备失败场景。各开发线的时间窗口可以重叠。</p><table><thead><tr><th scope="col">时间窗口</th><th scope="col">可交付内容</th><th scope="col">推进条件</th></tr></thead><tbody>
+<tr><td data-label="时间窗口">0–2 h<small>工程骨架</small></td><td data-label="可交付内容">锁定宿主与工具链，七包能构建。交付共享契约、样例、可控时钟和能力探测结果。</td><td data-label="推进条件">W01–W02 用宿主适配层隔离差异，缺乏证据时标明未知。</td></tr>
+<tr><td data-label="时间窗口">2–8 h<small>文字演示</small></td><td data-label="可交付内容">手机尺寸网页提交文字，比较两份合成资料，展示带出处的差异卡。测试刷新、取消和重启。</td><td data-label="推进条件">W03–W07 目标在第 6 小时完成。预留 6–8 小时窗口供 W08 验收，标明模拟路径。</td></tr>
+<tr><td data-label="时间窗口">6–16 h<small>每周交办</small></td><td data-label="可交付内容">接入真实只读资料、本地语音、可编辑技能、每周唤醒、设置、配对和撤权。支持换设备继续工作。</td><td data-label="推进条件">与演示并行。W11 完成后 W12 接通客户端。识别受阻时保留文字功能并列明缺口。</td></tr>
+<tr><td data-label="时间窗口">16–24 h<small>M1 内测版</small></td><td data-label="可交付内容">W14 验证干净安装、周报送达本人私有收件箱、跳过与暂停、记忆、隐私、重启、恢复和卸载。</td><td data-label="推进条件">必须通过 T01–T06 和 T14–T23。缺前置条件时只交付明确标注缺口的预览包。</td></tr>
+<tr><td data-label="时间窗口">16–38 h<small>M2 功能集成</small></td><td data-label="可交付内容">补齐四种语音编排、实时字幕、事件触发、交接、审批、活动、推送、设置、接口文档和可运行的 SDK 样例。</td><td data-label="推进条件">W17 和 W18 等待 W13。W15–W18 完成后，W19 在第 34–38 小时联调。</td></tr>
+<tr><td data-label="时间窗口">38–48 h<small>M2 候选版</small></td><td data-label="可交付内容">W20 复测 M1，增加 T07–T12 并演练回滚。W21 核验同一已测产物，交付双语说明。</td><td data-label="推进条件">T13 按实际设备和服务逐项记录。未验证的能力须禁用。重新打包要复验。</td></tr>
+<tr><td data-label="时间窗口">48–72 h<small>按需复验</small></td><td data-label="可交付内容">解决版本冲突、真实设备或服务差异、集成失败。重跑受影响用例和主流程。</td><td data-label="推进条件">无故障就不占用此窗口。保留失败证据和最新已验证版本。时间到不自动发布。</td></tr>
+</tbody></table><div class="box"><b>日历逻辑可用模拟时间验证</b><br>回放按周调度、时区、错过触发和授权到期。真实宿主唤醒、安装、重启、转写和设备撤权分别记录。模拟跨周不能证明主机连续运行。</div><p>首版看四项结果。交办后是否需要追问，用户认可的做法能否下次重用，过期和重复提醒有多少，未经授权的动作能否被阻止。没有实测结果时保留未验证状态。</p></section>
+<section id="sources"><div class="tag">08 / 参考资料</div><h2>三款产品的公开资料</h2><p class="lead">产品资料整理于 2026 年 12 月 13 日，链接来自厂商发布、帮助中心和设计说明。交互演示使用合成样例，排期为工程估算。本页没有宣称产品或宿主已通过实机验收。</p><details open><summary>Meta Muse</summary><div class="refs">
+<a href="https://muse.ai/blog/how-we-designed-muse" target="_blank" rel="noopener noreferrer"><b>M1</b>Muse 的主对话、Goals 与 Ideas ↗</a>
+<a href="https://about.fb.com/news/2026/11/introducing-spaces-customize-muse-app/" target="_blank" rel="noopener noreferrer"><b>M2</b>Muse 的个性化空间 ↗</a>
+<a href="https://www.meta.com/help/superintelligence/2225571704857152/" target="_blank" rel="noopener noreferrer"><b>M3</b>Muse 的记忆与人格管理 ↗</a>
+<a href="https://muse.ai/blog/security-and-safety-for-ai-agents-our-approach-with-muse" target="_blank" rel="noopener noreferrer"><b>M4</b>Muse 的动作授权 ↗</a>
+<a href="https://www.meta.com/help/superintelligence/1355022073359111/" target="_blank" rel="noopener noreferrer"><b>M5</b>Muse 的商户电话范围 ↗</a>
+</div></details>
+<details open><summary>OpenAI Dots</summary><div class="refs">
+<a href="https://help.openai.com/en/articles/20001530-getting-started-with-your-dot" target="_blank" rel="noopener noreferrer"><b>D1</b>Dots 的任务、Activity 和暂停 ↗</a>
+<a href="https://help.openai.com/en/articles/20001529-dots-privacy-security-and-safety-faqs" target="_blank" rel="noopener noreferrer"><b>D2</b>Dots 的主动研究、隐私与记忆 ↗</a>
+<a href="https://openai.com/index/bringing-dots-to-more-people-in-chatgpt/" target="_blank" rel="noopener noreferrer"><b>D3</b>Dots 的持续跟进与工作展示 ↗</a>
+</div></details>
+<details open><summary>Grok Bot</summary><div class="refs">
+<a href="https://docs.grok.com/grok-bot/overview" target="_blank" rel="noopener noreferrer"><b>G1</b>Grok Bot 的语音、分工与协作 ↗</a>
+<a href="https://docs.grok.com/grok-bot/skills-routines-and-automations" target="_blank" rel="noopener noreferrer"><b>G2</b>Grok Bot 的技能、例程与试跑 ↗</a>
+<a href="https://docs.grok.com/grok-bot/initiative" target="_blank" rel="noopener noreferrer"><b>G3</b>Grok Bot 的主动建议与事件触发 ↗</a>
+<a href="https://docs.grok.com/grok-bot/chat-and-collaboration" target="_blank" rel="noopener noreferrer"><b>G4</b>Grok Bot 的交接与电话接管 ↗</a>
+<a href="https://docs.grok.com/grok-bot/approvals-security-and-privacy" target="_blank" rel="noopener noreferrer"><b>G5</b>Grok Bot 的审批与草稿规则 ↗</a>
+<a href="https://grok.com/product/bot/changelog" target="_blank" rel="noopener noreferrer"><b>G6</b>Grok Bot 产品更新记录 ↗</a>
+<a href="https://docs.grok.com/grok-bot/computer-and-apps" target="_blank" rel="noopener noreferrer"><b>G7</b>Grok Bot 的共享电脑与用户接管 ↗</a>
+</div></details></section>
+<footer><div><span><a href="implementation-plan-zh.md">实施方案</a> · <a href="implementation-guide-zh.md">开工指南</a></span><a href="#top">回到顶部 ↑</a></div></footer></main>
+<script>
+(() => {
+  const copy = {
+    "labels": [
+      "收集",
+      "比较",
+      "复核",
+      "交付"
+    ],
+    "normal": [
+      "两期各一份原文",
+      "上期 6 周，本期 7 周",
+      "报价不变，附两期依据"
+    ],
+    "unchanged": "上期 6 周，本期 6 周",
+    "same": "交期和报价均未变化",
+    "changed": "交期延长 1 周",
+    "due": "下次执行 · ",
+    "none": "未安排",
+    "next": "下周五 20:00，北京时间",
+    "paused": [
+      "例程已暂停",
+      "恢复前不再自动运行",
+      "保留时间设置和历史记录。恢复时展示下次执行时间，过期报告不补发。",
+      "等待恢复"
+    ],
+    "skip": [
+      "已跳过本周五",
+      "每周执行的约定仍然有效",
+      "仅跳过本次执行，不补发本期报告。"
+    ],
+    "stopped": [
+      "未读取资料",
+      "未执行比较",
+      "未生成报告",
+      "未交付"
+    ],
+    "restricted": [
+      "来源不可用",
+      "检查连接与权限",
+      "没有读取数据。请先恢复连接并核实授权范围，再继续。"
+    ],
+    "missing": [
+      "仅有上期一份原文",
+      "缺少本期证据，不比较",
+      "上次结果标为历史",
+      "未生成新结论"
+    ],
+    "gap": "缺少本期原文",
+    "manual": "补充资料后手动重试",
+    "noSkill": "本次材料不全，未保存新技能",
+    "noNew": "不会自动重试。成功产出报告后才能提取新做法。",
+    "gapRoutine": "在本人私有收件箱标记资料缺口",
+    "gapDetail": "不推断本期变化。已有例程保留下周五的执行计划。",
+    "once": [
+      "只交付本次结果",
+      "可以在结果中查看两期原文。本次不保存做法，也不新增例程。"
+    ],
+    "skill": [
+      "已保存可编辑的技能",
+      "保留比较字段、来源要求和结果格式。去掉临时授权、单次日期和联系人。"
+    ],
+    "suggestion": [
+      "建议每周执行，尚未启用",
+      "用户可以接受或忽略建议。只有用户明确要求或确认后，才会创建例程。"
+    ],
+    "routine": [
+      "已送达本人私有收件箱",
+      "用户明确要求每周交付。每次先核实权限，再复用保存的做法。只有临时的重要变化才额外提醒。"
+    ],
+    "delivered": "本次报告仅本人可见",
+    "saved": "本人收到本次报告，做法已保存",
+    "proposed": "本人收到本次报告，建议未生效",
+    "weekly": "每周一份报告，仅本人可见"
+  };
+
+  function model(mode, {offline, same, restricted, control}) {
+    const weekly = mode === 'routine';
+    const output = (steps, [state, action, desc, next = copy.none]) => ({
+      rows: steps.map((step, i) => [copy.labels[i], step]), state, action, desc, next
+    });
+    if (weekly && control === 'pause') return output(copy.stopped, copy.paused);
+    if (weekly && control === 'skip') return output(copy.stopped, [...copy.skip, copy.next]);
+    if (restricted) return output(copy.stopped, copy.restricted);
+    if (offline) {
+      return output(copy.missing, weekly
+        ? [copy.gap, copy.gapRoutine, copy.gapDetail, copy.next]
+        : [copy.gap, mode === 'skill' ? copy.noSkill : copy.manual, copy.noNew]);
+    }
+    const steps = [...copy.normal];
+    if (same) steps[1] = copy.unchanged;
+    steps.push({once: copy.delivered, skill: copy.saved, suggestion: copy.proposed, routine: copy.weekly}[mode]);
+    return output(steps, [same ? copy.same : copy.changed, ...copy[mode], weekly ? copy.next : copy.none]);
+  }
+
+  const el = id => document.getElementById(id);
+  const buttons = [...document.querySelectorAll('button[data-mode]')];
+  const controls = [...document.querySelectorAll('input[name="control"]')];
+  let mode = 'once';
+
+  function render() {
+    const weekly = mode === 'routine';
+    const control = controls.find(r => r.checked).value;
+    const inactive = weekly && control !== 'run';
+    const restricted = el('restricted').checked;
+    const offline = el('offline').checked;
+    el('routine-controls').hidden = !weekly;
+    el('restricted').disabled = inactive;
+    el('offline').disabled = restricted || inactive;
+    el('same').disabled = restricted || offline || inactive;
+    const value = model(mode, {offline, same: el('same').checked, restricted, control});
+    el('events').replaceChildren(...value.rows.map(([label, body], i) => {
+      const row = document.createElement('div');
+      const number = document.createElement('span');
+      const message = document.createElement('span');
+      row.className = 'evt';
+      number.className = 'step';
+      number.textContent = String(i + 1).padStart(2, '0');
+      message.textContent = body;
+      row.append(number, label, message);
+      return row;
+    }));
+    for (const key of ['state', 'action', 'desc']) el(key).textContent = value[key];
+    el('next').textContent = copy.due + value.next;
+    buttons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.mode === mode)));
+  }
+
+  buttons.forEach(button => button.addEventListener('click', () => {
+    mode = button.dataset.mode;
+    render();
+  }));
+  document.querySelectorAll('.demo input').forEach(input => input.addEventListener('change', render));
+  render();
+})();
+</script></body></html>

@@ -1,0 +1,561 @@
+{
+  "version": 1,
+  "language": "zh-CN",
+  "alternate": "implementation-tasks.json",
+  "tasks": [
+    {
+      "id": "W01",
+      "owner": "A",
+      "dependsOn": [],
+      "window": [
+        0,
+        2
+      ],
+      "title": "工程与宿主探测",
+      "done": "构建七包，锁定工具链和 DSH，输出探测记录、状态契约、配置 Schema、样例、打包与测试命令。",
+      "scope": [
+        "pnpm-workspace.yaml",
+        "pnpm-lock.yaml",
+        "package.json",
+        "packages/*/package.json",
+        "packages/core/src/contracts",
+        "packages/weave",
+        "scripts"
+      ]
+    },
+    {
+      "id": "W02",
+      "owner": "Q",
+      "dependsOn": [],
+      "window": [
+        0,
+        2
+      ],
+      "title": "独立测试基线",
+      "done": "准备两期材料、重复事件、冲突指令、改口录音、虚拟时钟、崩溃和丢回执开关，建立 M1 及 T13 测试骨架。",
+      "scope": [
+        "tests/fixtures",
+        "tests/clock",
+        "tests/e2e/m1",
+        "tests/recovery"
+      ]
+    },
+    {
+      "id": "W03",
+      "owner": "B",
+      "dependsOn": [
+        "W01"
+      ],
+      "window": [
+        2,
+        6
+      ],
+      "title": "任务与产物",
+      "done": "迁移 SQLite，原子提交草稿，分离任务、执行和交付状态，持久化引用、重试与取消，重启不串任务。",
+      "scope": [
+        "packages/core/src/tasks",
+        "packages/core/src/storage"
+      ]
+    },
+    {
+      "id": "W04",
+      "owner": "C",
+      "dependsOn": [
+        "W01"
+      ],
+      "window": [
+        2,
+        6
+      ],
+      "title": "一次研究",
+      "done": "实现只读来源接口和两期比较，去重、保留反证与原文定位，缺材料不推断。",
+      "scope": [
+        "packages/core/src/sources",
+        "packages/core/src/research"
+      ]
+    },
+    {
+      "id": "W05",
+      "owner": "D",
+      "dependsOn": [
+        "W01"
+      ],
+      "window": [
+        2,
+        6
+      ],
+      "title": "移动读写",
+      "done": "隔离环境提交草稿，按 ID 查询、停止和订阅任务，支持快照重连及版本冲突。",
+      "scope": [
+        "packages/mobile-api/src/http",
+        "packages/mobile-api/src/events"
+      ]
+    },
+    {
+      "id": "W06",
+      "owner": "E",
+      "dependsOn": [
+        "W01"
+      ],
+      "window": [
+        2,
+        6
+      ],
+      "title": "本地整段转写",
+      "done": "实现整段解码与 PCM16 转换，接通本地识别，显示原文、词典和关键字段差异，允许改词和取消，失败不转云。",
+      "scope": [
+        "packages/asr-core",
+        "packages/asr-providers",
+        "packages/input-corrector"
+      ]
+    },
+    {
+      "id": "W07",
+      "owner": "F",
+      "dependsOn": [
+        "W01"
+      ],
+      "window": [
+        2,
+        6
+      ],
+      "title": "手机单页",
+      "done": "呈现文字输入、进度、停止、证据卡和刷新续看。",
+      "scope": [
+        "packages/ui/src/task"
+      ]
+    },
+    {
+      "id": "W08",
+      "owner": "Q",
+      "dependsOn": [
+        "W02",
+        "W03",
+        "W04",
+        "W05",
+        "W07"
+      ],
+      "window": [
+        6,
+        8
+      ],
+      "title": "演示联调",
+      "done": "跑通文字交办、差异卡、刷新、取消与重启，分列模拟、真实证据和缺口。",
+      "scope": [
+        "tests/e2e/demo"
+      ]
+    },
+    {
+      "id": "W09",
+      "owner": "B",
+      "dependsOn": [
+        "W03"
+      ],
+      "window": [
+        6,
+        14
+      ],
+      "title": "记忆与恢复",
+      "done": "实现人格和分域记忆、修订、过期、遗忘、索引重建、备份与隔离恢复。",
+      "scope": [
+        "packages/core/src/memory",
+        "packages/core/src/storage"
+      ]
+    },
+    {
+      "id": "W10",
+      "owner": "C",
+      "dependsOn": [
+        "W03",
+        "W04"
+      ],
+      "window": [
+        6,
+        14
+      ],
+      "title": "最小周例程",
+      "done": "接真实只读来源和 DSH 唤醒，保存可编辑技能，按周执行、私有投递、限额、改期、跳过一次及暂停恢复。",
+      "scope": [
+        "packages/core/src/routines",
+        "packages/core/src/skills",
+        "packages/core/src/delivery",
+        "packages/core/src/budgets"
+      ]
+    },
+    {
+      "id": "W11",
+      "owner": "D",
+      "dependsOn": [
+        "W05",
+        "W06"
+      ],
+      "window": [
+        6,
+        10
+      ],
+      "title": "设备与权限",
+      "done": "在可信 HTTPS 下配对、轮换、在线吊销和限制资源，提供真实整段转写、技能、例程、收件箱和设备管理接口。",
+      "scope": [
+        "packages/mobile-api/src/auth",
+        "packages/mobile-api/src/http"
+      ]
+    },
+    {
+      "id": "W12",
+      "owner": "F",
+      "dependsOn": [
+        "W05",
+        "W06",
+        "W07",
+        "W11"
+      ],
+      "window": [
+        10,
+        16
+      ],
+      "title": "首版操作入口",
+      "done": "接入浏览器录音、整段上传和确认、任务切换、技能与周例程编辑、收件箱、离线提示、设置、配对和撤权页面。",
+      "scope": [
+        "packages/ui/src"
+      ]
+    },
+    {
+      "id": "W13",
+      "owner": "E",
+      "dependsOn": [
+        "W06"
+      ],
+      "window": [
+        6,
+        22
+      ],
+      "title": "实时输入",
+      "done": "新增流式编码转换、VAD、流式和扩展批量适配，补帧、背压、确认及取消契约通过测试。",
+      "scope": [
+        "packages/asr-core",
+        "packages/asr-providers"
+      ]
+    },
+    {
+      "id": "W14",
+      "owner": "A",
+      "dependsOn": [
+        "W08",
+        "W09",
+        "W10",
+        "W11",
+        "W12"
+      ],
+      "window": [
+        16,
+        24
+      ],
+      "title": "M1 集成与交付",
+      "done": "用独立安装包在干净 DSH 验证周报、恢复、隐私和卸载。Q 复核全部 M1 条件及适用的 T13 环境后才能标记内测。",
+      "scope": [
+        "packages/weave",
+        "scripts/pack",
+        "docs",
+        "CHANGELOG.md",
+        "CHANGELOG-zh.md"
+      ]
+    },
+    {
+      "id": "W15",
+      "owner": "B",
+      "dependsOn": [
+        "W09"
+      ],
+      "window": [
+        16,
+        32
+      ],
+      "title": "检索与迁移",
+      "done": "全文检索、可选向量和外部记忆适配、可编辑导出、冲突处理与恢复验证。",
+      "scope": [
+        "packages/core/src/memory",
+        "packages/core/src/storage"
+      ]
+    },
+    {
+      "id": "W16",
+      "owner": "C",
+      "dependsOn": [
+        "W10"
+      ],
+      "window": [
+        16,
+        32
+      ],
+      "title": "高级例程与交接",
+      "done": "实现事件基线、技能回退、预演与实跑、分工汇总、审批、停止和未知回执核对。",
+      "scope": [
+        "packages/core/src/routines",
+        "packages/core/src/skills",
+        "packages/core/src/handoff",
+        "packages/core/src/approvals",
+        "packages/core/src/delivery"
+      ]
+    },
+    {
+      "id": "W17",
+      "owner": "D",
+      "dependsOn": [
+        "W11",
+        "W13"
+      ],
+      "window": [
+        22,
+        34
+      ],
+      "title": "接口与推送",
+      "done": "接入真实音频流、WS、推送、审批与交接接口，生成 OpenAPI、事件文档和可编译客户端。",
+      "scope": [
+        "packages/mobile-api",
+        "examples/client"
+      ]
+    },
+    {
+      "id": "W18",
+      "owner": "E",
+      "dependsOn": [
+        "W13"
+      ],
+      "window": [
+        22,
+        34
+      ],
+      "title": "语音编排",
+      "done": "主备、路由、级联、并行分别可用，验证隐私、超时、费用及纠错质量。",
+      "scope": [
+        "packages/asr-core",
+        "packages/asr-providers",
+        "packages/input-corrector"
+      ]
+    },
+    {
+      "id": "W19",
+      "owner": "F",
+      "dependsOn": [
+        "W12",
+        "W15",
+        "W16",
+        "W17",
+        "W18"
+      ],
+      "window": [
+        34,
+        38
+      ],
+      "title": "工作台最终联调",
+      "done": "接通目标、建议、活动、审批、例程、设置、实时字幕和中断，展示来源状态与历史。",
+      "scope": [
+        "packages/ui"
+      ]
+    },
+    {
+      "id": "W20",
+      "owner": "Q",
+      "dependsOn": [
+        "W14",
+        "W15",
+        "W16",
+        "W17",
+        "W18",
+        "W19"
+      ],
+      "window": [
+        38,
+        46
+      ],
+      "title": "跨模块复验",
+      "done": "在同一候选构建重跑 M1 和 M2，演练升级回滚、丢回执与断网，逐项记录真机和在线服务证据。",
+      "scope": [
+        "tests/e2e",
+        "tests/recovery"
+      ]
+    },
+    {
+      "id": "W21",
+      "owner": "A",
+      "dependsOn": [
+        "W20"
+      ],
+      "window": [
+        46,
+        48
+      ],
+      "title": "M2 交付",
+      "done": "核对同一已测包的版本和校验值，交付双语说明、能力状态、限制与恢复步骤，重打包须复验。",
+      "scope": [
+        "packages/weave",
+        "docs",
+        "CHANGELOG.md",
+        "CHANGELOG-zh.md"
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "id": "T01",
+      "gate": "M1",
+      "task": "W08",
+      "title": "文字交办",
+      "pass": "两期材料生成带出处的变化卡。相同提交仅建一个任务，刷新及重启后可打开，取消后不再继续。"
+    },
+    {
+      "id": "T02",
+      "gate": "M1",
+      "task": "W12",
+      "title": "语音纠错",
+      "pass": "真实本地转写“早八点……不，晚上八点，只拟稿”，显示 20:00 和仅草稿。否定、数字和对象改变必须重新确认。"
+    },
+    {
+      "id": "T03",
+      "gate": "M1",
+      "task": "W10",
+      "title": "真实唤醒",
+      "pass": "关闭页面后由真实 DSH 唤醒并读取授权来源，验证执行与投递。回放跨日、改期、取消和重复触发。"
+    },
+    {
+      "id": "T04",
+      "gate": "M1",
+      "task": "W11",
+      "title": "设备与重连",
+      "pass": "一次性码不可复用，越权读取被拒。撤权即时关闭活跃流，旧令牌、刷新、快照和重连均不能读。"
+    },
+    {
+      "id": "T05",
+      "gate": "M1",
+      "task": "W09",
+      "title": "记忆一致性",
+      "pass": "纠正偏好后新会话只读新版，删除后重启、重建索引仍不能召回。"
+    },
+    {
+      "id": "T06",
+      "gate": "M1",
+      "task": "W14",
+      "title": "安装与隐私",
+      "pass": "空白配置加载、禁用、重启、卸载再安装，不残留监听或定时器。私密模式识别失败不上传。"
+    },
+    {
+      "id": "T07",
+      "gate": "M2",
+      "task": "W16",
+      "title": "高级例程",
+      "pass": "缺来源阻止启用，预演无外部调用。确认切换触发方式后不处理历史事件、不重复运行，技能版本可回退。"
+    },
+    {
+      "id": "T08",
+      "gate": "M2",
+      "task": "W16",
+      "title": "交接与审批",
+      "pass": "等待必要交接后仅汇总一次。资料不能授权，拒绝、过期、改稿使旧审批失效。模拟丢回执，受控发送最多一次。"
+    },
+    {
+      "id": "T09",
+      "gate": "M2",
+      "task": "W18",
+      "title": "四种语音策略",
+      "pass": "分别跑四种策略，覆盖断流、迟到、取消、超时和缺分。不得跨许可范围或覆盖用户修改。"
+    },
+    {
+      "id": "T10",
+      "gate": "M2",
+      "task": "W17",
+      "title": "开放接口",
+      "pass": "编译客户端并完成配对、提交、订阅、重连和游标失效后的快照恢复。推送无敏感正文。"
+    },
+    {
+      "id": "T11",
+      "gate": "M2",
+      "task": "W19",
+      "title": "工作台与恢复",
+      "pass": "切换活动与建议，暂停例程并调整语音。Q 注入升级失败，恢复后界面一致且旧动作不自动重发。"
+    },
+    {
+      "id": "T12",
+      "gate": "M2",
+      "task": "W15",
+      "title": "外接记忆",
+      "pass": "收窄授权后旧索引不可越权，服务中断和导入冲突不覆盖新版，使用替代实现跑同一契约。"
+    },
+    {
+      "id": "T13",
+      "gate": "conditional",
+      "task": "W20",
+      "title": "真机与在线服务",
+      "pass": "逐项实测承诺的真机录音、锁屏、换网、推送、云识别、外部记忆和真实交付。缺设备或授权标未验证，禁用对应未验证路径。"
+    },
+    {
+      "id": "T14",
+      "gate": "M1",
+      "task": "W14",
+      "title": "完整周报",
+      "pass": "交办、纠正、保存技能、绑定周五 20:00、复用新版资料，私有收件箱仅一份新报告。跳过本周不影响下周，暂停后不再触发，恢复展示下次时间。"
+    },
+    {
+      "id": "T15",
+      "gate": "M1",
+      "task": "W03",
+      "title": "执行中重启",
+      "pass": "在唤醒后、写入产物后和投递确认前分别终止进程，重启后同一时段只有一个逻辑执行和一份结果。"
+    },
+    {
+      "id": "T16",
+      "gate": "M1",
+      "task": "W10",
+      "title": "临近执行修改",
+      "pass": "19:59 修改 20:00 周报，旧回调与新回调乱序重放，只有有效版本可交付一次。跳过后再修改也不复活。"
+    },
+    {
+      "id": "T17",
+      "gate": "M1",
+      "task": "W12",
+      "title": "插入短任务",
+      "pass": "周报运行时交办另一件事，两项可独立查看和取消，恢复周报时上下文、证据和进度不串联。"
+    },
+    {
+      "id": "T18",
+      "gate": "M1",
+      "task": "W11",
+      "title": "跨端并改",
+      "pass": "两个客户端基于同一修订编辑。只接受一个写入，另一端收到 409 和最新授权版本，重新确认后才能覆盖。"
+    },
+    {
+      "id": "T19",
+      "gate": "M1",
+      "task": "W10",
+      "title": "停机恢复",
+      "pass": "跨过多个计划点再启动，列出未覆盖区间。默认跳过，选补最新也最多一次，暂停和主动跳过不补。"
+    },
+    {
+      "id": "T20",
+      "gate": "M1",
+      "task": "W10",
+      "title": "资源超限",
+      "pass": "逐项耗尽金额、Token、并发、时限及重试预算，验证限制、说明、解除条件和并发预留，重启不清零日用量。"
+    },
+    {
+      "id": "T21",
+      "gate": "M1",
+      "task": "W09",
+      "title": "旧备份恢复",
+      "pass": "备份后撤销设备、遗忘记忆、取消动作，再恢复旧备份。旧授权、旧记忆和待发动作不可复活，缺最新撤销记录时保持隔离。"
+    },
+    {
+      "id": "T22",
+      "gate": "M1",
+      "task": "W14",
+      "title": "断网与私密模式",
+      "pass": "预置本地资源，断网跑本地录音转写、草稿和历史查询。记录出站尝试，未授权外联为零。缺本地模型明确阻塞。"
+    },
+    {
+      "id": "T23",
+      "gate": "M1",
+      "task": "W14",
+      "title": "独立安装包",
+      "pass": "仅交付带 SHA-256 的主包 .tgz，在无仓库、无软链接的干净宿主安装，加载 UI 和迁移，验证禁用、重载、卸载与数据保留。"
+    }
+  ]
+}

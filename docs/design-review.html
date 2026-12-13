@@ -1,0 +1,262 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>Weave product and engineering review ｜ Muse · Dots · Grok Bot</title><style>
+
+:root{--paper:#f6f6f0;--ink:#172d2b;--dim:#546664;--green:#006c59;--line:#cfd9d2;--card:#fffefa;--mint:#d9f1e6;--rust:#a14026;--pop:#f9b58e;--mono:ui-monospace,"SFMono-Regular",Consolas,monospace}
+*{box-sizing:border-box} body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.82 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;overflow-wrap:anywhere}
+main,.bar,.hero{width:min(1112px,90vw);margin:auto}a{color:var(--green);text-underline-offset:4px}p{margin:.45em 0 1em}strong,b{font-weight:650}h1,h2,h3,h4{line-height:1.35;margin:0 0 .55em;font-weight:650;letter-spacing:-.025em}h2{font-size:clamp(26px,3.2vw,38px)}h3{font-size:clamp(19px,2.2vw,24px);margin-top:1.8em}h4{font-size:18px}small,.note{font-size:14px;color:var(--dim)}code,.mono,time{font-family:var(--mono);font-size:.91em;letter-spacing:-.02em}code{background:#ecf0e9;color:#164b43;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere}
+header{background:#102f2d;color:#fffbed} .bar{padding:25px 0;border-bottom:1px solid #ffffff38;display:flex;justify-content:space-between;align-items:center}.logo{font-size:25px;font-weight:700;letter-spacing:-.04em;display:flex;align-items:center;gap:10px}.bar time{color:#c7dfd6;font-size:13px}.hero{display:grid;grid-template-columns:1.45fr 1fr;align-items:center;gap:30px;padding:58px 0 64px}.hero p{max-width:630px;color:#c6deda;font-size:17px;margin-bottom:0}.tag{font:600 12px/1.7 var(--mono);letter-spacing:1.5px;color:var(--green);margin-bottom:13px}.hero .tag{color:#acdacb}.hero h1{font-size:clamp(33px,4.25vw,55px);letter-spacing:-.042em;line-height:1.28;margin-bottom:20px}.hero h1 span{color:#acdfc9}
+.memo{border:1px solid #57837c;background:#173f3b;box-shadow:0 14px 30px #001c1828;border-radius:16px;padding:24px 26px}.memo p{font-size:15px;margin:8px 0 0;color:#c7e0d9}.memo strong{font-size:20px}.memo .tag{color:var(--pop)}.memo .mt{border-top:1px solid #ffffff38;display:flex;flex-wrap:wrap;gap:10px 20px;padding-top:15px;margin-top:20px;font-size:13px;color:#c3eddc}
+nav{background:#fffefaed;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;backdrop-filter:blur(12px)}nav div{display:flex;gap:24px;max-width:min(1112px,90vw);margin:auto;overflow:auto;scrollbar-width:thin}nav a{padding:15px 0;color:var(--ink);text-decoration:none;font-weight:600;font-size:14px;flex:none}nav a:hover,a:hover{color:var(--rust)}main>section{padding:52px 0;border-bottom:1px solid var(--line);scroll-margin-top:48px}.lead{font-size:18px;max-width:910px;color:#394f4c}.grid{display:grid;gap:16px;grid-template-columns:repeat(2,minmax(0,1fr));margin:24px 0}.three{grid-template-columns:repeat(3,minmax(0,1fr))}.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 23px}.card p{font-size:15px;margin-bottom:5px}.card ul{font-size:15px;margin-bottom:0}.card h3{margin:0 0 .5em;font-size:21px}.card h4{margin-bottom:9px}.card .tag{letter-spacing:.5px;font-size:12px}.box{padding:20px 24px;border-radius:4px 12px 12px 4px;border-left:4px solid var(--green);background:#e3efe6;margin:22px 0}.box b{color:var(--green)}.risk{border-color:#b54d2c;background:#f9e7dc}.risk b,.hot{color:var(--rust)}
+ul,ol{padding-left:1.35em;margin-top:10px}li+li{margin-top:7px}.cite{font:600 11px/1.25 var(--mono);border:1px solid #bdd9cd;color:#11614e;white-space:nowrap;display:inline-block;padding:2px 4px;border-radius:4px;margin:0 0 0 4px;vertical-align:2px;text-decoration:none}.cite:hover{background:white}
+table{width:100%;border-collapse:collapse;font-size:15px;line-height:1.7;margin:18px 0 26px;text-align:left}th,td{border-bottom:1px solid var(--line);vertical-align:top;padding:14px 13px}th{background:#e2eae3;color:#34534b;font-size:13px}td:first-child{font-weight:600;width:21%;color:#1d4840}td small{display:block;font-weight:400;line-height:1.65;margin-top:6px}td:last-child{padding-right:8px}td:nth-child(2):not(:last-child){width:37%}.wider td:first-child{width:27%}
+.chip{font:650 12px var(--mono);padding:4px 6px;background:var(--mint);color:var(--green);border-radius:4px;display:inline-block;margin:0 6px 5px 0}.chip.p0{background:#f8e1d4;color:var(--rust)} .chip.p2{background:#e1e6f0;color:#354f72}.sub{font-size:13px;font-weight:500;color:var(--dim)}.demo{padding:28px;background:var(--card);border:1px solid #b2cbc1;border-radius:16px;margin-top:24px}.demo h3{margin-top:0}.options{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;margin:20px 0}button{font:inherit;font-weight:600;line-height:1.5;font-size:15px;background:transparent;border:1px solid #96aaa3;color:var(--green);border-radius:30px;padding:9px 16px;cursor:pointer}button[aria-pressed=true]{background:#15554b;border-color:#15554b;color:white}label{display:flex;align-items:center;font-size:14px;gap:5px;cursor:pointer}input{accent-color:var(--green);width:18px;height:18px}.demo-body{display:grid;grid-template-columns:1.18fr 1fr;gap:24px;align-items:start}.evt{border-top:1px solid var(--line);padding:10px 0;display:grid;grid-template-columns:54px 1fr;gap:4px 12px;font-size:14px}.evt time{color:var(--dim);padding-top:3px}.evt span{color:var(--green);font-size:13px;grid-column:2}.result{background:#133e38;border-radius:12px;padding:24px;color:#fff}.result p{margin-bottom:0;color:#c2e1d7;font-size:15px}.result b{font:500 47px/1.25 var(--mono);color:#b0ebcb;letter-spacing:-.04em}.result h4{margin-top:1em}.result .tag{color:#b8d7cf}.result .foot{font-size:13px;color:#efd0b0;border-top:1px solid #ffffff38;padding-top:14px;margin-top:18px}
+details{margin:12px 0;border-top:1px solid var(--line);padding:13px 0}summary{font-weight:600;cursor:pointer}details[open] summary{margin-bottom:12px}.refs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 20px}.refs a{font-size:14px;text-decoration:none;display:flex;align-items:baseline;gap:6px}.refs b{width:37px;flex:none;font:600 12px var(--mono);color:var(--dim)}footer{padding:24px 0 60px;color:var(--dim);font-size:13px}footer div{display:flex;justify-content:space-between;gap:20px}mark{background:#f8d6bb;color:var(--ink);padding:0 3px} .accent{color:var(--green)}
+@media(max-width:900px){.three{grid-template-columns:1fr}.hero{grid-template-columns:1fr 0.9fr;gap:20px}.demo-body{grid-template-columns:1fr}.memo{padding:18px}.card{padding:19px}.demo{padding:21px}}
+@media(max-width:740px){body{font-size:15px}main,.hero,.bar,nav div{width:90vw}.hero,.grid,.refs{grid-template-columns:1fr}.hero{padding:33px 0;gap:24px}.hero p,.lead{font-size:16px}.bar{padding:16px 0}.bar time{font-size:11px}main>section{padding:36px 0}.box{padding:15px 16px}nav div{gap:18px}nav a{font-size:13px;padding:13px 0}table,tbody,td,tr{display:block;width:100%!important}thead{display:none}tr{border-top:1px solid #bccac3;padding:15px 0}td{border:0;padding:4px 0!important}td:first-child{font-size:17px}td small{margin:2px 0}td:not(:first-child)::before{content:attr(data-label);display:block;font-size:12px;letter-spacing:.04em;color:var(--dim);font-weight:600;margin-bottom:1px}.options{gap:10px 6px}.options button{font-size:13px;padding:8px 10px}.demo{padding:16px}.result{padding:18px}footer div{display:block}}
+@media print{nav,button,label,.options{display:none!important}body{font-size:10.5pt;line-height:1.55;background:white}header,.memo,.result{background:white!important;color:#173931!important}header *,.result *{color:#173931!important}.hero,main,.bar{width:100%}.hero{padding:18px 0}.hero h1{font-size:29px}.card,table,tr,.box,.demo,.result{break-inside:avoid}table{break-inside:auto;font-size:10pt}h2,h3,h4{break-after:avoid}main>section{padding:25px 0}.grid{display:block}.card{margin:9px 0}a{text-decoration:none}details>div{display:grid!important}*{box-shadow:none!important}}
+
+nav div{align-items:center}h2{letter-spacing:-.025em}.memo .mt{font-weight:500}.hero .tag{letter-spacing:1px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:24px}.stats div{border-top:2px solid var(--green);padding:12px 2px}.stats b{display:block;font:500 32px/1.5 var(--mono);color:var(--green)}.stats span{font-size:15px}.memo .tag{letter-spacing:1px}.brand{font:700 12px/1.4 var(--mono);color:#c0e9d6}.sample{display:inline-block;margin:5px 0 2px;background:#e3efe6;padding:2px 10px;font-size:13px;color:var(--green);border-radius:9px}.result b{font:600 24px/1.45 -apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif}.result h4{color:#f7d6be}.card .tag{margin:0 0 12px}.card p:last-child{margin-bottom:0}.evt{grid-template-columns:75px 1fr}.event-list{align-content:start}.role{color:var(--green);font-weight:650}
+@media(max-width:740px){.stats{gap:9px}.stats b{font-size:22px}.stats span{font-size:13px}.evt{grid-template-columns:62px 1fr}.hero h1{font-size:34px}}
+.meta { display:flex;align-items:center;gap:16px;color:#c7dfd6;font-size:13px }
+.meta a { color:#b9f4dd;text-decoration:none;border:1px solid #85b4a7;border-radius:6px;padding:3px 10px }
+.meta a:hover { background:#285550 }
+nav div { scrollbar-width:thin }
+nav a:focus-visible,button:focus-visible,input:focus-visible,a:focus-visible { outline:3px solid var(--rust);outline-offset:3px }
+.meta a:focus-visible { outline-color:var(--pop) }
+html[lang="en"] .hero h1 { font-size:clamp(35px,4vw,52px);line-height:1.14 }
+html[lang="en"] .evt {grid-template-columns:64px 1fr}
+#compare td { width:27% }
+#compare td:first-child { width:19% }
+.options { margin:16px 0 }
+.options button { min-height:44px }
+.options label { min-height:32px }
+.options label:has(:disabled) { color:var(--dim);cursor:default }
+.options label:has(:disabled) input { opacity:.5 }
+#routine-controls { padding:12px 0;border-block:1px solid var(--line) }
+#routine-controls[hidden] { display:none }
+#events .evt { grid-template-columns:28px 1fr }
+.evt .step { grid-column:1;color:var(--dim);font:13px/2 var(--mono) }
+#sources a { text-decoration-thickness:1px }
+@media(max-width:740px) {
+ .meta { flex-direction:column-reverse;align-items:flex-end;gap:6px;font-size:11px }
+ .meta a { padding:4px 10px;font-size:13px }
+ .bar { gap:8px }
+ .hero { gap:28px }
+ .options button { flex:1 0 43% }
+ .stats b { font-size:clamp(19px,5vw,24px) }
+}
+</style></head><body id="top">
+<header><div class="bar"><span class="logo"><svg aria-hidden="true" width="37" height="28" viewBox="0 0 38 28" fill="none" stroke-linecap="round" stroke-width="4"><path stroke="#abebd0" d="M3 5L12 23 21 5 29 23 36 8"/><path stroke="#ffb58c" d="M3 20L10 7 18 22 27 5 35 21"/></svg>Weave</span><div class="meta"><span>Design review · <time datetime="2026-12-13">2026.12.13</time></span><a href="design-review-zh.html" lang="zh-CN" hreflang="zh-CN">简体中文</a></div></div>
+<div class="hero"><div><div class="tag">PRODUCT PLAN ・ MUSE / DOTS / GROK BOT</div><h1>“That’s right.<br><span>Do it this way next time.”</span></h1><p>Tell Weave what you need from your phone. Your computer does the work while the host is running. Once you like a result, you can save the method, choose a schedule and check what happened.</p></div>
+<aside class="memo"><div class="tag">FRIDAYS AT 20:00 ・ EXAMPLE</div><strong>Lead time rose by a week. Prices held.</strong><p>Both reports cover the same batch. I put the change next to last week’s figures and linked both sources. Should I also track inventory?</p><div class="mt"><span>View both sources</span><span>Track lead time only</span><span>Skip this week</span></div></aside></div></header>
+<nav aria-label="Contents"><div><a href="#decision">Direction</a><a href="#compare">Comparison</a><a href="#grok">Grok Bot</a><a href="#demo">Try it</a><a href="#design">Experience</a><a href="#tech">Engineering</a><a href="#delivery">Milestones</a><a href="#sources">Sources</a></div></nav>
+<main>
+<section id="decision"><div class="tag">01 / PRODUCT DIRECTION</div><h2>From one good report to a weekly habit</h2><p class="lead">The M1 test starts with one request and ends after the next scheduled report lands in the owner’s private inbox. It also checks what happens when the owner changes the instructions, skips a week or pauses the routine.</p><div class="grid three">
+<article class="card"><div class="tag">MUSE / ORGANIZE</div><h3>What matters to me?</h3><p>Each goal has its own view and evidence, so progress stays visible across conversations.<a href="https://muse.ai/blog/how-we-designed-muse" target="_blank" rel="noopener noreferrer" class="cite" title="Main conversation, Goals and Ideas">M1</a><a href="https://about.fb.com/news/2026/11/introducing-spaces-customize-muse-app/" target="_blank" rel="noopener noreferrer" class="cite" title="Custom spaces in Muse">M2</a></p></article>
+<article class="card"><div class="tag">DOTS / FOLLOW UP</div><h3>What is happening now?</h3><p>Show work in progress, pending decisions and recent results. Let the owner pause work at any time.<a href="https://help.openai.com/en/articles/20001530-getting-started-with-your-dot" target="_blank" rel="noopener noreferrer" class="cite" title="Tasks, Activity and pausing">D1</a><a href="https://help.openai.com/en/articles/20001529-dots-privacy-security-and-safety-faqs" target="_blank" rel="noopener noreferrer" class="cite" title="Proactive research, privacy and memory">D2</a></p></article>
+<article class="card"><div class="tag">GROK BOT / REUSE</div><h3>Must I teach it again?</h3><p>Save the method as a skill. Pick a trigger separately. When roles collaborate, show the owner and result of each step.<a href="https://docs.grok.com/grok-bot/overview" target="_blank" rel="noopener noreferrer" class="cite" title="Voice, roles and collaboration">G1</a><a href="https://docs.grok.com/grok-bot/skills-routines-and-automations" target="_blank" rel="noopener noreferrer" class="cite" title="Skills, routines and test runs">G2</a><a href="https://docs.grok.com/grok-bot/chat-and-collaboration" target="_blank" rel="noopener noreferrer" class="cite" title="Handoffs and joining calls">G4</a></p></article>
+</div><div class="box"><b>One button after a successful delivery</b><br>“Do this again” opens an editable summary of sources, comparison rules, output format and stop conditions. Save the skill alone or explicitly request a weekly routine. Both require a separate check of current permissions before each run.</div><div class="stats"><div><b>8 h</b><span>Text demo</span></div><div><b>24 h</b><span>M1 installable beta</span></div><div><b>48 h</b><span>M2 integration candidate</span></div></div><p class="note">These estimates assume seven agents. Delivery depends on test evidence. Implementation has not started. <a href="implementation-plan.md">Implementation plan</a> · <a href="implementation-guide.md">Implementation guide</a></p></section>
+<section id="compare"><div class="tag">02 / PRODUCT COMPARISON</div><h2>Three approaches to everyday requests</h2><p class="lead">This table summarizes the vendors’ own descriptions. Availability may vary by region, account and version.</p><table><thead><tr><th scope="col">User question</th><th scope="col">Meta Muse</th><th scope="col">OpenAI Dots</th><th scope="col">Grok Bot</th></tr></thead><tbody>
+<tr><td data-label="User question">Can I leave it running?</td><td data-label="Meta Muse">The main conversation accepts new instructions. Goals can advance on a schedule or in response to events.<a href="https://muse.ai/blog/how-we-designed-muse" target="_blank" rel="noopener noreferrer" class="cite" title="Main conversation, Goals and Ideas">M1</a></td><td data-label="OpenAI Dots">Work continues between conversations. Activity shows progress and a timeline.<a href="https://help.openai.com/en/articles/20001530-getting-started-with-your-dot" target="_blank" rel="noopener noreferrer" class="cite" title="Tasks, Activity and pausing">D1</a></td><td data-label="Grok Bot">Voice requests can go to several bots in an environment that stays available.<a href="https://docs.grok.com/grok-bot/overview" target="_blank" rel="noopener noreferrer" class="cite" title="Voice, roles and collaboration">G1</a></td></tr>
+<tr><td data-label="User question">How can I limit interruptions?</td><td data-label="Meta Muse">Ideas stay separate from goals. Important changes or decisions prompt a notification.<a href="https://muse.ai/blog/how-we-designed-muse" target="_blank" rel="noopener noreferrer" class="cite" title="Main conversation, Goals and Ideas">M1</a></td><td data-label="OpenAI Dots">Proactive research uses authorized sources and private notes. Follow-up actions have their own permission rules.<a href="https://help.openai.com/en/articles/20001529-dots-privacy-security-and-safety-faqs" target="_blank" rel="noopener noreferrer" class="cite" title="Proactive research, privacy and memory">D2</a></td><td data-label="Grok Bot">Checks can stay quiet when nothing merits attention. Suggested routines can be accepted or ignored.<a href="https://docs.grok.com/grok-bot/initiative" target="_blank" rel="noopener noreferrer" class="cite" title="Suggestions and event triggers">G3</a></td></tr>
+<tr><td data-label="User question">How does it learn my method?</td><td data-label="Meta Muse">Editable personality, memory and natural-language customization of spaces.<a href="https://about.fb.com/news/2026/11/introducing-spaces-customize-muse-app/" target="_blank" rel="noopener noreferrer" class="cite" title="Custom spaces in Muse">M2</a><a href="https://www.meta.com/help/superintelligence/2225571704857152/" target="_blank" rel="noopener noreferrer" class="cite" title="Memory and personality settings">M3</a></td><td data-label="OpenAI Dots">Recent conversations and memory can inform ongoing work. Individual memory controls have limits.<a href="https://help.openai.com/en/articles/20001530-getting-started-with-your-dot" target="_blank" rel="noopener noreferrer" class="cite" title="Tasks, Activity and pausing">D1</a><a href="https://help.openai.com/en/articles/20001529-dots-privacy-security-and-safety-faqs" target="_blank" rel="noopener noreferrer" class="cite" title="Proactive research, privacy and memory">D2</a></td><td data-label="Grok Bot">Skills hold methods. Routines set timing. Completed work can become a skill, with demonstrations available in some contexts.<a href="https://docs.grok.com/grok-bot/skills-routines-and-automations" target="_blank" rel="noopener noreferrer" class="cite" title="Skills, routines and test runs">G2</a></td></tr>
+<tr><td data-label="User question">Can I change my mind?</td><td data-label="Meta Muse">Update goals in chat. Permissions can specify purpose, destination and expiration.<a href="https://muse.ai/blog/how-we-designed-muse" target="_blank" rel="noopener noreferrer" class="cite" title="Main conversation, Goals and Ideas">M1</a><a href="https://muse.ai/blog/security-and-safety-for-ai-agents-our-approach-with-muse" target="_blank" rel="noopener noreferrer" class="cite" title="Action permissions and safeguards">M4</a></td><td data-label="OpenAI Dots">Inspect, pause, resume and redirect scheduled work.<a href="https://help.openai.com/en/articles/20001530-getting-started-with-your-dot" target="_blank" rel="noopener noreferrer" class="cite" title="Tasks, Activity and pausing">D1</a><a href="https://openai.com/index/bringing-dots-to-more-people-in-chatgpt/" target="_blank" rel="noopener noreferrer" class="cite" title="Ongoing work and visibility">D3</a></td><td data-label="Grok Bot">Edit or disable routines, inspect past runs and approve, reject or request a draft for a particular action.<a href="https://docs.grok.com/grok-bot/skills-routines-and-automations" target="_blank" rel="noopener noreferrer" class="cite" title="Skills, routines and test runs">G2</a><a href="https://docs.grok.com/grok-bot/approvals-security-and-privacy" target="_blank" rel="noopener noreferrer" class="cite" title="Approval and draft policies">G5</a></td></tr>
+<tr><td data-label="User question">Can it act on my behalf?</td><td data-label="Meta Muse">Some users can request calls to US businesses, confirm before dialing and receive a summary.<a href="https://www.meta.com/help/superintelligence/1355022073359111/" target="_blank" rel="noopener noreferrer" class="cite" title="Limits on business calls">M5</a></td><td data-label="OpenAI Dots">Connected apps and a cloud computer can handle assigned tasks. Important actions follow approval rules.<a href="https://help.openai.com/en/articles/20001529-dots-privacy-security-and-safety-faqs" target="_blank" rel="noopener noreferrer" class="cite" title="Proactive research, privacy and memory">D2</a><a href="https://openai.com/index/bringing-dots-to-more-people-in-chatgpt/" target="_blank" rel="noopener noreferrer" class="cite" title="Ongoing work and visibility">D3</a></td><td data-label="Grok Bot">Apps and computers can complete tasks. For supported US business calls the user can view a transcript and join when offered.<a href="https://docs.grok.com/grok-bot/chat-and-collaboration" target="_blank" rel="noopener noreferrer" class="cite" title="Handoffs and joining calls">G4</a><a href="https://docs.grok.com/grok-bot/computer-and-apps" target="_blank" rel="noopener noreferrer" class="cite" title="Shared computers and user takeover">G7</a></td></tr>
+</tbody></table><h3>What carries over to Weave</h3><p>One assistant owns the conversation and final delivery. Goals retain separate histories. A skill describes how, a routine says when and permissions determine what is allowed. Changing the time keeps the same scope. A saved skill never inherits a one-time approval.</p></section>
+<section id="grok"><div class="tag">03 / GROK BOT</div><h2>Teach a method after seeing a useful result</h2><p class="lead">It is easier to pick reusable steps after seeing the first report. Let the user correct it and choose what to keep before introducing automation.<a href="https://docs.grok.com/grok-bot/skills-routines-and-automations" target="_blank" rel="noopener noreferrer" class="cite" title="Skills, routines and test runs">G2</a></p><div class="grid">
+<article class="card"><h3>Separate methods and triggers</h3><p>A comparison skill can run manually, on a schedule or when new material arrives. Each routine has its own destination and trigger.<a href="https://docs.grok.com/grok-bot/skills-routines-and-automations" target="_blank" rel="noopener noreferrer" class="cite" title="Skills, routines and test runs">G2</a></p><p class="note">Weave lets the user inspect what was saved and revert to an earlier version.</p></article>
+<article class="card"><h3>Keep suggestions optional</h3><p>Grok Bot can suggest a routine. Some report-only schedules can switch to event triggers with a notice.<a href="https://docs.grok.com/grok-bot/initiative" target="_blank" rel="noopener noreferrer" class="cite" title="Suggestions and event triggers">G3</a></p><p class="note">Weave introduces event triggers in M2. Show the new frequency and scope, then replace the old trigger only after confirmation.</p></article>
+<article class="card"><h3>Give each stage one owner</h3><p>Bots can hand off work asynchronously. Assign one owner per stage and account for shared files and sign-ins on a common computer.<a href="https://docs.grok.com/grok-bot/chat-and-collaboration" target="_blank" rel="noopener noreferrer" class="cite" title="Handoffs and joining calls">G4</a><a href="https://docs.grok.com/grok-bot/computer-and-apps" target="_blank" rel="noopener noreferrer" class="cite" title="Shared computers and user takeover">G7</a></p><p class="note">Weave records inputs and outputs for collection, writing and review. Each role receives only what it needs, and the owner receives one report.</p></article>
+<article class="card"><h3>Distinguish a preview from a live test</h3><p>A test run can visit websites, change files and invoke tools. Background approval requests and live chat requests can have different expiration rules.<a href="https://docs.grok.com/grok-bot/skills-routines-and-automations" target="_blank" rel="noopener noreferrer" class="cite" title="Skills, routines and test runs">G2</a><a href="https://docs.grok.com/grok-bot/approvals-security-and-privacy" target="_blank" rel="noopener noreferrer" class="cite" title="Approval and draft policies">G5</a></p><p class="note">Weave separates “Preview” from “Run once.” Preview uses existing material only. Each approval states what happens if the user does nothing.</p></article>
+</div><div class="box"><b>Three checks from the December changelog</b><br>The December 9–11 entries cover waiting for collaborators, ignoring old messages when enabling a rule and checking dependencies before saving. Weave should collect all required results, start with a baseline and surface missing connections.<a href="https://grok.com/product/bot/changelog" target="_blank" rel="noopener noreferrer" class="cite" title="Grok Bot changelog">G6</a></div></section>
+<section id="demo"><div class="tag">04 / OFFLINE DEMO</div><h2>What will happen next Friday?</h2><p class="lead">“Compare lead times and prices in these AI hardware reports. Keep the result private.” Try a one-off request, a saved method, an AI suggestion or a weekly routine explicitly requested by the owner.</p><div class="demo"><h3>My hardware report</h3><span class="sample">Synthetic data ・ Offline only</span><div class="options" role="group" aria-label="Request type"><button type="button" data-mode="once" aria-pressed="true">Run once</button><button type="button" data-mode="skill" aria-pressed="false">Save skill only</button><button type="button" data-mode="suggestion" aria-pressed="false">AI suggests weekly</button><button type="button" data-mode="routine" aria-pressed="false">I asked for Fridays</button></div><div class="options" role="group" id="routine-controls" hidden aria-label="Routine controls"><label><input type="radio" name="control" value="run" id="run" checked>Run this Friday</label><label><input type="radio" name="control" value="skip" id="skip">Skip this Friday</label><label><input type="radio" name="control" value="pause" id="pause">Pause until resumed</label></div><div class="options"><label><input type="checkbox" id="offline">Current report missing</label><label><input type="checkbox" id="same">Lead time unchanged</label><label><input type="checkbox" id="restricted">Source disconnected</label></div><div class="demo-body"><div id="events" class="event-list"><div class="evt"><span class="step">01</span>Collect<span>One source for each period</span></div><div class="evt"><span class="step">02</span>Compare<span>6 weeks last time, 7 weeks now</span></div><div class="evt"><span class="step">03</span>Review<span>Same price, both sources linked</span></div><div class="evt"><span class="step">04</span>Deliver<span>One private report for this request</span></div></div><div class="result" aria-live="polite" aria-atomic="true"><div class="tag">WEAVE / TASK DETAILS</div><b id="state">Lead time rose by a week</b><h4 id="action">This report only</h4><p id="desc">Open both sources in the result. No method or recurring schedule is saved.</p><p class="foot" id="next">Next run · None scheduled</p></div></div><noscript>Enable JavaScript to try other scenarios.</noscript></div><p class="note">The weekly example assumes a previously approved read-only source, an editable skill saved from a successful run and a Friday 20:00 schedule in Asia/Shanghai. A missing report leaves a gap. Losing the connection prevents further automatic work until the source is verified. Pausing only affects scheduled work.</p></section>
+<section id="design"><div class="tag">05 / EXPERIENCE</div><h2>Six moments that matter</h2><div class="grid">
+<article class="card"><div class="tag">01 / M1</div><h3>Pick up where you left off</h3><p>Ask for a parcel reminder while the weekly report runs. Each task keeps its own history. Come back to the exact step and latest result.</p></article>
+<article class="card"><div class="tag">02 / M1</div><h3>Correct a single word</h3><p>Turn “today, no, tomorrow at three” into an editable time. Keep the rest intact. Check the action, recipient and timing independently.</p></article>
+<article class="card"><div class="tag">03 / M1</div><h3>Understand a quiet day</h3><p>Show when nothing changed, when a routine was paused and when the source or host was offline. Include the last check, uncovered period and next slot.</p></article>
+<article class="card"><div class="tag">04 / M1</div><h3>Reuse a good result</h3><p>Edit the comparison rules, remove one-time details and choose a weekly schedule. Skip one occurrence or pause. M2 adds previews and event triggers.</p></article>
+<article class="card"><div class="tag">05 / M2</div><h3>Pin a personal goal view</h3><p>Group lead time, prices and open questions. Controlled components connect evidence, next steps and the pause button in one place.</p></article>
+<article class="card"><div class="tag">06 / M2</div><h3>See the work behind a single result</h3><p>Track collection, writing and review. Wait for every required step. Ask only about conflicting conclusions, access problems, missing data or a real decision.</p></article>
+</div><p class="note">These are proposed Weave experiences. M1 and M2 here mean milestones. Source badges in the comparison link to vendor materials.</p></section>
+<section id="tech"><div class="tag">06 / ENGINEERING</div><h2>How we will test the design</h2><p class="lead">The host is DeepSeek Harness (DSH). Verify behavior in the selected version before enabling a feature. See the <a href="runtime-contracts.md">runtime contracts</a>.</p><table><thead><tr><th scope="col">Area</th><th scope="col">Risk</th><th scope="col">Decision and test</th></tr></thead><tbody>
+<tr><td data-label="Area">Host adapter</td><td data-label="Risk">An upgrade can change service names or hooks.</td><td data-label="Decision and test">W01 pins the tested DSH version. Probe lifecycle, voice entry, device identity and event replay. Explain and disable missing capabilities.</td></tr>
+<tr><td data-label="Area">Background work</td><td data-label="Risk">Accepting a wake proves neither completion nor delivery.</td><td data-label="Decision and test">Trace the host wake through task, run, artifact and private receipt. Test closing the browser, desktop exit, sleep and restart independently. Show uncovered intervals.</td></tr>
+<tr><td data-label="Area">Duplicate runs</td><td data-label="Risk">A 19:59 edit can leave two callbacks for Friday at 20:00.</td><td data-label="Decision and test">Keep <code>occurrence_id</code> across revisions. Atomically claim one slot, ignore stale callbacks, verify a single result after restart. Skipping work and withholding a pending delivery are separate actions.</td></tr>
+<tr><td data-label="Area">Data destinations</td><td data-label="Risk">A local speech model can still pass text to a cloud service.</td><td data-label="Decision and test">Control recording, transcription, correction context, glossary, memory, model calls and notifications separately. Disconnect local ASR. Keep the draft, block unauthorized fallback and measure offline traffic.</td></tr>
+<tr><td data-label="Area">Speech quality</td><td data-label="Risk">A provider may omit confidence or use a different scale.</td><td data-label="Decision and test">Treat missing scores as unknown. Reuse the same samples. Report key field accuracy, latency and cost per strategy.</td></tr>
+<tr><td data-label="Area">Correction</td><td data-label="Risk">Removing “<span class="hot">never</span>” can reverse a request.</td><td data-label="Decision and test">Check negation, action, recipient, time, amount and unit individually. Confirming a draft grants no external action.</td></tr>
+<tr><td data-label="Area">Memory and backup</td><td data-label="Risk">An older index or backup may revive a deleted memory, paired device or pending action.</td><td data-label="Decision and test">Use authoritative revisions. Block recall immediately. Restore in isolation, apply the latest deletion and revocation journal, rebuild indexes and require fresh pairing. Quarantine uncertain data. Document any remaining copies.</td></tr>
+<tr><td data-label="Area">Approvals</td><td data-label="Risk">An approval could refer to an older action.</td><td data-label="Decision and test">Show account, destination, body, attachments, expiry and impact. Invalidate approval on edits. If the result is unknown, check the receipt before any retry.</td></tr>
+<tr><td data-label="Area">Mobile access</td><td data-label="Risk">A session alone cannot authorize other goals, skills or artifacts.</td><td data-label="Decision and test">Verify HTTPS/WSS and trusted certificates for remote microphones. Authorize each resource. Revoke active connections. Exercise pairing, settings and revocation in M1.</td></tr>
+<tr><td data-label="Area">Reconnects</td><td data-label="Risk">A session number cannot identify audio retries or conflicting edits.</td><td data-label="Decision and test">Separate utterance, frame, event and draft IDs. Ignore late captions after editing. Retrying the same commit must produce one task.</td></tr>
+<tr><td data-label="Area">Latency</td><td data-label="Risk">A serial 0.7 s silence, 6 s refinement and 3 s correction could total 9.7 s. This is an estimate.</td><td data-label="Decision and test">Measure time to first caption, editable text and response separately. Set an overall deadline and retain the latest editable draft on timeout.</td></tr>
+<tr><td data-label="Area">Voice boundaries</td><td data-label="Risk">Live captions can be mistaken for a two-way call.</td><td data-label="Decision and test">Verify voice input, live conversation and third-party calls separately. Calls would need recipient consent checks, disclosure rules and takeover. Live calling stays outside M1 and M2.</td></tr>
+<tr><td data-label="Area">Model and cost limits</td><td data-label="Risk">Parallel models and retries can use the same remaining allowance.</td><td data-label="Decision and test">Record model routing by role. Reserve cost and tokens before each call. Limit concurrency, duration and retries. Pause on exhaustion and export only redacted diagnostics.</td></tr>
+<tr><td data-label="Area">Integration</td><td data-label="Risk">A workspace build can hide missing packages.</td><td data-label="Decision and test">Freeze contracts first. Reserve time to integrate the mobile UI. Install <code>dsh-plugin-weave</code> from a standalone <code>.tgz</code> outside the checkout, disable, reload and uninstall.</td></tr>
+</tbody></table></section>
+<section id="delivery"><div class="tag">07 / DELIVERY</div><h2>Milestones depend on evidence</h2><p class="lead">W01–W21 cover 21 tasks. T01–T23 define 23 acceptance cases. The integration lead owns shared contracts. Five developers cover task state and memory, proactive work, mobile APIs, speech and the client. An independent verifier prepares failure cases from day one. Windows overlap across workstreams.</p><table><thead><tr><th scope="col">Window</th><th scope="col">Deliverable</th><th scope="col">Conditions</th></tr></thead><tbody>
+<tr><td data-label="Window">0–2 h<small>Foundation</small></td><td data-label="Deliverable">Build seven packages. Pin the host and toolchain. Publish shared contracts, fixtures, a controllable clock and probe results.</td><td data-label="Conditions">W01–W02 isolate host differences behind an adapter. Record unknowns.</td></tr>
+<tr><td data-label="Window">2–8 h<small>Text demo</small></td><td data-label="Deliverable">Compare two synthetic reports and cite both from a phone-sized browser. Reload, cancel and restart.</td><td data-label="Conditions">W03–W07 target hour 6. Reserve hours 6–8 for W08 verification. Label simulations explicitly.</td></tr>
+<tr><td data-label="Window">6–16 h<small>Weekly work</small></td><td data-label="Deliverable">Connect real read-only material, local speech, editable skills, weekly wake, settings, pairing and revocation. Let the owner continue on another device.</td><td data-label="Conditions">Work overlaps the demo. W12 connects the client after W11. If speech is blocked, keep text usable and report the gap.</td></tr>
+<tr><td data-label="Window">16–24 h<small>M1 beta</small></td><td data-label="Deliverable">W14 tests a clean installation, weekly delivery to the private inbox, skip and pause, memory, privacy, restart, recovery and removal.</td><td data-label="Conditions">Require T01–T06 and T14–T23. Missing prerequisites limit the build to a labeled preview.</td></tr>
+<tr><td data-label="Window">16–38 h<small>M2 integration</small></td><td data-label="Deliverable">Add four ASR strategies, live captions, event triggers, handoffs, approvals, activity, push, settings, API docs and a working SDK example.</td><td data-label="Conditions">W17 and W18 follow W13. W19 integrates at hours 34–38 after W15–W18.</td></tr>
+<tr><td data-label="Window">38–48 h<small>M2 candidate</small></td><td data-label="Deliverable">W20 retests M1, adds T07–T12 and exercises rollback. W21 checks the same tested artifact and supplies bilingual instructions.</td><td data-label="Conditions">Record T13 per actual device and service. Disable unverified capabilities. Recheck any repack.</td></tr>
+<tr><td data-label="Window">48–72 h<small>If needed</small></td><td data-label="Deliverable">Resolve version, device, service or integration problems. Rerun affected cases and the main path.</td><td data-label="Conditions">Skip this window when unnecessary. Keep failure evidence and the last verified build. Never release automatically.</td></tr>
+</tbody></table><div class="box"><b>Use simulated time for calendar logic</b><br>Replay weekly schedules, time zones, missed times and expiry. Record real host wake, install, restart, speech and device revocation separately. Simulated weeks do not prove uptime.</div><p>Track follow-up questions, reuse of approved methods, expired or duplicate reminders and blocked unauthorized actions. Leave unmeasured results unverified.</p></section>
+<section id="sources"><div class="tag">08 / SOURCES</div><h2>Product references</h2><p class="lead">These product references come from the December 13, 2026 design materials. The demo is synthetic. Time estimates are project assumptions. No host or product acceptance tests are claimed.</p><details open><summary>Meta Muse</summary><div class="refs">
+<a href="https://muse.ai/blog/how-we-designed-muse" target="_blank" rel="noopener noreferrer"><b>M1</b>Main conversation, Goals and Ideas ↗</a>
+<a href="https://about.fb.com/news/2026/11/introducing-spaces-customize-muse-app/" target="_blank" rel="noopener noreferrer"><b>M2</b>Custom spaces in Muse ↗</a>
+<a href="https://www.meta.com/help/superintelligence/2225571704857152/" target="_blank" rel="noopener noreferrer"><b>M3</b>Memory and personality settings ↗</a>
+<a href="https://muse.ai/blog/security-and-safety-for-ai-agents-our-approach-with-muse" target="_blank" rel="noopener noreferrer"><b>M4</b>Action permissions and safeguards ↗</a>
+<a href="https://www.meta.com/help/superintelligence/1355022073359111/" target="_blank" rel="noopener noreferrer"><b>M5</b>Limits on business calls ↗</a>
+</div></details>
+<details open><summary>OpenAI Dots</summary><div class="refs">
+<a href="https://help.openai.com/en/articles/20001530-getting-started-with-your-dot" target="_blank" rel="noopener noreferrer"><b>D1</b>Tasks, Activity and pausing ↗</a>
+<a href="https://help.openai.com/en/articles/20001529-dots-privacy-security-and-safety-faqs" target="_blank" rel="noopener noreferrer"><b>D2</b>Proactive research, privacy and memory ↗</a>
+<a href="https://openai.com/index/bringing-dots-to-more-people-in-chatgpt/" target="_blank" rel="noopener noreferrer"><b>D3</b>Ongoing work and visibility ↗</a>
+</div></details>
+<details open><summary>Grok Bot</summary><div class="refs">
+<a href="https://docs.grok.com/grok-bot/overview" target="_blank" rel="noopener noreferrer"><b>G1</b>Voice, roles and collaboration ↗</a>
+<a href="https://docs.grok.com/grok-bot/skills-routines-and-automations" target="_blank" rel="noopener noreferrer"><b>G2</b>Skills, routines and test runs ↗</a>
+<a href="https://docs.grok.com/grok-bot/initiative" target="_blank" rel="noopener noreferrer"><b>G3</b>Suggestions and event triggers ↗</a>
+<a href="https://docs.grok.com/grok-bot/chat-and-collaboration" target="_blank" rel="noopener noreferrer"><b>G4</b>Handoffs and joining calls ↗</a>
+<a href="https://docs.grok.com/grok-bot/approvals-security-and-privacy" target="_blank" rel="noopener noreferrer"><b>G5</b>Approval and draft policies ↗</a>
+<a href="https://grok.com/product/bot/changelog" target="_blank" rel="noopener noreferrer"><b>G6</b>Grok Bot changelog ↗</a>
+<a href="https://docs.grok.com/grok-bot/computer-and-apps" target="_blank" rel="noopener noreferrer"><b>G7</b>Shared computers and user takeover ↗</a>
+</div></details></section>
+<footer><div><span><a href="implementation-plan.md">Implementation plan</a> · <a href="implementation-guide.md">Implementation guide</a></span><a href="#top">Back to top ↑</a></div></footer></main>
+<script>
+(() => {
+  const copy = {
+    "labels": [
+      "Collect",
+      "Compare",
+      "Review",
+      "Deliver"
+    ],
+    "normal": [
+      "One source for each period",
+      "6 weeks last time, 7 weeks now",
+      "Same price, both sources linked"
+    ],
+    "unchanged": "6 weeks in both periods",
+    "same": "Lead time and price held steady",
+    "changed": "Lead time rose by a week",
+    "due": "Next run · ",
+    "none": "None scheduled",
+    "next": "Next Friday at 20:00, Beijing time",
+    "paused": [
+      "Routine paused",
+      "No automatic runs until resumed",
+      "Keep the schedule and history. Show the next date when resuming. Expired reports stay in history.",
+      "Awaiting restart"
+    ],
+    "skip": [
+      "Skipped this Friday",
+      "The weekly schedule stays active",
+      "Only this occurrence is skipped. No catch-up delivery will be sent."
+    ],
+    "stopped": [
+      "No source read",
+      "No comparison",
+      "No report produced",
+      "No delivery"
+    ],
+    "restricted": [
+      "Source access unavailable",
+      "Check the connection and permissions",
+      "No data was read. Restore the connection and verify the current scope before continuing."
+    ],
+    "missing": [
+      "Only last week’s report is available",
+      "This period is missing",
+      "Previous result marked as historical",
+      "No new conclusion"
+    ],
+    "gap": "Missing source for this period",
+    "manual": "Supply the source and retry manually",
+    "noSkill": "No skill saved from an incomplete result",
+    "noNew": "Automatic retries are off. Only a successful report can teach a new method.",
+    "gapRoutine": "Show the gap in the private inbox",
+    "gapDetail": "Do not invent a comparison. The existing routine keeps its next Friday slot.",
+    "once": [
+      "This report only",
+      "Open both sources in the result. No method or recurring schedule is saved."
+    ],
+    "skill": [
+      "Saved an editable skill",
+      "Keep the fields, evidence requirements and format. Discard temporary permissions, dates and contacts."
+    ],
+    "suggestion": [
+      "Weekly schedule proposed",
+      "The user can accept or dismiss it. No routine starts without an explicit request or confirmation."
+    ],
+    "routine": [
+      "Delivered to the owner’s private inbox",
+      "The owner requested weekly delivery. The saved method is reused after checking scope. Only important changes justify an extra alert."
+    ],
+    "delivered": "One private report for this request",
+    "saved": "One private report and a saved method",
+    "proposed": "One private report and an inactive suggestion",
+    "weekly": "One weekly report for the owner only"
+  };
+
+  function model(mode, {offline, same, restricted, control}) {
+    const weekly = mode === 'routine';
+    const output = (steps, [state, action, desc, next = copy.none]) => ({
+      rows: steps.map((step, i) => [copy.labels[i], step]), state, action, desc, next
+    });
+    if (weekly && control === 'pause') return output(copy.stopped, copy.paused);
+    if (weekly && control === 'skip') return output(copy.stopped, [...copy.skip, copy.next]);
+    if (restricted) return output(copy.stopped, copy.restricted);
+    if (offline) {
+      return output(copy.missing, weekly
+        ? [copy.gap, copy.gapRoutine, copy.gapDetail, copy.next]
+        : [copy.gap, mode === 'skill' ? copy.noSkill : copy.manual, copy.noNew]);
+    }
+    const steps = [...copy.normal];
+    if (same) steps[1] = copy.unchanged;
+    steps.push({once: copy.delivered, skill: copy.saved, suggestion: copy.proposed, routine: copy.weekly}[mode]);
+    return output(steps, [same ? copy.same : copy.changed, ...copy[mode], weekly ? copy.next : copy.none]);
+  }
+
+  const el = id => document.getElementById(id);
+  const buttons = [...document.querySelectorAll('button[data-mode]')];
+  const controls = [...document.querySelectorAll('input[name="control"]')];
+  let mode = 'once';
+
+  function render() {
+    const weekly = mode === 'routine';
+    const control = controls.find(r => r.checked).value;
+    const inactive = weekly && control !== 'run';
+    const restricted = el('restricted').checked;
+    const offline = el('offline').checked;
+    el('routine-controls').hidden = !weekly;
+    el('restricted').disabled = inactive;
+    el('offline').disabled = restricted || inactive;
+    el('same').disabled = restricted || offline || inactive;
+    const value = model(mode, {offline, same: el('same').checked, restricted, control});
+    el('events').replaceChildren(...value.rows.map(([label, body], i) => {
+      const row = document.createElement('div');
+      const number = document.createElement('span');
+      const message = document.createElement('span');
+      row.className = 'evt';
+      number.className = 'step';
+      number.textContent = String(i + 1).padStart(2, '0');
+      message.textContent = body;
+      row.append(number, label, message);
+      return row;
+    }));
+    for (const key of ['state', 'action', 'desc']) el(key).textContent = value[key];
+    el('next').textContent = copy.due + value.next;
+    buttons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.mode === mode)));
+  }
+
+  buttons.forEach(button => button.addEventListener('click', () => {
+    mode = button.dataset.mode;
+    render();
+  }));
+  document.querySelectorAll('.demo input').forEach(input => input.addEventListener('change', render));
+  render();
+})();
+</script></body></html>

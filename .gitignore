@@ -1,0 +1,97 @@
+plan/
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100/
+.Trashes/
+.fseventsd/
+.TemporaryItems/
+Icon?
+
+# Linux
+*~
+.fuse_hidden*
+.directory
+.Trash-*/
+.nfs*
+
+# Windows
+[Tt]humbs.db
+[Tt]humbs.db:encryptable
+ehthumbs*.db
+[Dd]esktop.ini
+$RECYCLE.BIN/
+*.stackdump
+
+# Node.js, npm, pnpm and Yarn. Keep package manager lockfiles.
+node_modules/
+.npm/
+.pnpm-store/
+.pnpm-debug.log*
+.yarn/cache/
+.yarn/unplugged/
+.yarn/install-state.gz
+.yarn/build-state.yml
+.pnp.*
+*.tgz
+*.log
+logs/
+report.*.*.*.*.json
+*.heapsnapshot
+*.cpuprofile
+*.pid
+*.pid.lock
+
+# Build outputs, caches and tests
+dist/
+build/
+out/
+*.tsbuildinfo
+.cache/
+.turbo/
+.vite/
+.eslintcache
+.prettiercache
+coverage/
+.nyc_output/
+test-results/
+playwright-report/
+blob-report/
+tmp/
+temp/
+
+# Editors and local tooling
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+*.swp
+*.swo
+*.sublime-workspace
+.history/
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+!.env.*.example
+!.env.sample
+!.env.template
+*.local.key
+*.p12
+*.pfx
+
+# Local DSH and Weave runtime state
+/.dsh/
+/.weave/
+*.sqlite
+*.sqlite3
+*.sqlite-*
+*.sqlite3-*
+*.db-wal
+*.db-shm
+*.db-journal

@@ -1,0 +1,561 @@
+{
+  "version": 1,
+  "language": "en",
+  "alternate": "implementation-tasks-zh.json",
+  "tasks": [
+    {
+      "id": "W01",
+      "owner": "A",
+      "dependsOn": [],
+      "window": [
+        0,
+        2
+      ],
+      "title": "Workspace and host probes",
+      "done": "Build seven packages. Pin tools and DSH. Deliver probe results, state contracts, configuration schema, examples and pack/test commands.",
+      "scope": [
+        "pnpm-workspace.yaml",
+        "pnpm-lock.yaml",
+        "package.json",
+        "packages/*/package.json",
+        "packages/core/src/contracts",
+        "packages/weave",
+        "scripts"
+      ]
+    },
+    {
+      "id": "W02",
+      "owner": "Q",
+      "dependsOn": [],
+      "window": [
+        0,
+        2
+      ],
+      "title": "Independent fixtures",
+      "done": "Prepare two source editions, duplicate events, conflicting instructions, voice corrections, a virtual clock and crash and lost receipt faults. Scaffold M1 and T13 tests.",
+      "scope": [
+        "tests/fixtures",
+        "tests/clock",
+        "tests/e2e/m1",
+        "tests/recovery"
+      ]
+    },
+    {
+      "id": "W03",
+      "owner": "B",
+      "dependsOn": [
+        "W01"
+      ],
+      "window": [
+        2,
+        6
+      ],
+      "title": "Tasks and artifacts",
+      "done": "Migrate SQLite and commit drafts atomically. Persist separate task, run and delivery states, citations, retries and cancellation. Isolate tasks across restarts.",
+      "scope": [
+        "packages/core/src/tasks",
+        "packages/core/src/storage"
+      ]
+    },
+    {
+      "id": "W04",
+      "owner": "C",
+      "dependsOn": [
+        "W01"
+      ],
+      "window": [
+        2,
+        6
+      ],
+      "title": "One comparison",
+      "done": "Implement read-only sources and compare two editions. Deduplicate, keep counterevidence and locators, and report missing inputs.",
+      "scope": [
+        "packages/core/src/sources",
+        "packages/core/src/research"
+      ]
+    },
+    {
+      "id": "W05",
+      "owner": "D",
+      "dependsOn": [
+        "W01"
+      ],
+      "window": [
+        2,
+        6
+      ],
+      "title": "Mobile requests",
+      "done": "Submit drafts in isolation. Fetch, stop and follow tasks by ID. Handle snapshot reconnects and revision conflicts.",
+      "scope": [
+        "packages/mobile-api/src/http",
+        "packages/mobile-api/src/events"
+      ]
+    },
+    {
+      "id": "W06",
+      "owner": "E",
+      "dependsOn": [
+        "W01"
+      ],
+      "window": [
+        2,
+        6
+      ],
+      "title": "Local batch speech",
+      "done": "Decode whole clips to PCM16 for local recognition. Show raw text, glossary and field differences. Allow single-word edits and cancellation without cloud fallback.",
+      "scope": [
+        "packages/asr-core",
+        "packages/asr-providers",
+        "packages/input-corrector"
+      ]
+    },
+    {
+      "id": "W07",
+      "owner": "F",
+      "dependsOn": [
+        "W01"
+      ],
+      "window": [
+        2,
+        6
+      ],
+      "title": "Responsive page",
+      "done": "Display text input, progress, stop, evidence cards and resume after refresh.",
+      "scope": [
+        "packages/ui/src/task"
+      ]
+    },
+    {
+      "id": "W08",
+      "owner": "Q",
+      "dependsOn": [
+        "W02",
+        "W03",
+        "W04",
+        "W05",
+        "W07"
+      ],
+      "window": [
+        6,
+        8
+      ],
+      "title": "Demo integration",
+      "done": "Exercise text, comparison, refresh, cancellation and restart. Separate simulations, real evidence and gaps.",
+      "scope": [
+        "tests/e2e/demo"
+      ]
+    },
+    {
+      "id": "W09",
+      "owner": "B",
+      "dependsOn": [
+        "W03"
+      ],
+      "window": [
+        6,
+        14
+      ],
+      "title": "Memory and recovery",
+      "done": "Implement persona and scoped memory, revisions, expiry, forgetting, index rebuild, backups and isolated restore.",
+      "scope": [
+        "packages/core/src/memory",
+        "packages/core/src/storage"
+      ]
+    },
+    {
+      "id": "W10",
+      "owner": "C",
+      "dependsOn": [
+        "W03",
+        "W04"
+      ],
+      "window": [
+        6,
+        14
+      ],
+      "title": "Weekly routine",
+      "done": "Connect a real read-only source and DSH wake-ups. Save editable skills. Support weekly runs, private delivery, budgets, rescheduling, skip once, pause and resume.",
+      "scope": [
+        "packages/core/src/routines",
+        "packages/core/src/skills",
+        "packages/core/src/delivery",
+        "packages/core/src/budgets"
+      ]
+    },
+    {
+      "id": "W11",
+      "owner": "D",
+      "dependsOn": [
+        "W05",
+        "W06"
+      ],
+      "window": [
+        6,
+        10
+      ],
+      "title": "Devices and access",
+      "done": "Pair over trusted HTTPS, rotate sessions, revoke live access and scope resources. Expose real batch ASR, skills, routines, inbox and device controls.",
+      "scope": [
+        "packages/mobile-api/src/auth",
+        "packages/mobile-api/src/http"
+      ]
+    },
+    {
+      "id": "W12",
+      "owner": "F",
+      "dependsOn": [
+        "W05",
+        "W06",
+        "W07",
+        "W11"
+      ],
+      "window": [
+        10,
+        16
+      ],
+      "title": "M1 controls",
+      "done": "Wire browser recording, batch upload and confirmation, task switching, skill and weekly editors, inbox, offline indicator, settings, pairing and revocation.",
+      "scope": [
+        "packages/ui/src"
+      ]
+    },
+    {
+      "id": "W13",
+      "owner": "E",
+      "dependsOn": [
+        "W06"
+      ],
+      "window": [
+        6,
+        22
+      ],
+      "title": "Live input",
+      "done": "Test live conversion, VAD, streaming and additional batch adapters, missing frames, backpressure, confirmation and cancellation.",
+      "scope": [
+        "packages/asr-core",
+        "packages/asr-providers"
+      ]
+    },
+    {
+      "id": "W14",
+      "owner": "A",
+      "dependsOn": [
+        "W08",
+        "W09",
+        "W10",
+        "W11",
+        "W12"
+      ],
+      "window": [
+        16,
+        24
+      ],
+      "title": "M1 integration",
+      "done": "Verify weekly reports, recovery, privacy and uninstall from a standalone archive on clean DSH. Q must verify all M1 gates and applicable T13 environments before beta.",
+      "scope": [
+        "packages/weave",
+        "scripts/pack",
+        "docs",
+        "CHANGELOG.md",
+        "CHANGELOG-zh.md"
+      ]
+    },
+    {
+      "id": "W15",
+      "owner": "B",
+      "dependsOn": [
+        "W09"
+      ],
+      "window": [
+        16,
+        32
+      ],
+      "title": "Search and migration",
+      "done": "Add full-text search, optional vector and external memory adapters, editable exports, conflict handling and restore tests.",
+      "scope": [
+        "packages/core/src/memory",
+        "packages/core/src/storage"
+      ]
+    },
+    {
+      "id": "W16",
+      "owner": "C",
+      "dependsOn": [
+        "W10"
+      ],
+      "window": [
+        16,
+        32
+      ],
+      "title": "Advanced routines and handoffs",
+      "done": "Add event baselines, skill rollback, preview vs live run, joined handoffs, approval, stop and unknown receipt reconciliation.",
+      "scope": [
+        "packages/core/src/routines",
+        "packages/core/src/skills",
+        "packages/core/src/handoff",
+        "packages/core/src/approvals",
+        "packages/core/src/delivery"
+      ]
+    },
+    {
+      "id": "W17",
+      "owner": "D",
+      "dependsOn": [
+        "W11",
+        "W13"
+      ],
+      "window": [
+        22,
+        34
+      ],
+      "title": "API and push",
+      "done": "Integrate real audio, WS, push, approval and handoff endpoints. Produce OpenAPI, event docs and a buildable client.",
+      "scope": [
+        "packages/mobile-api",
+        "examples/client"
+      ]
+    },
+    {
+      "id": "W18",
+      "owner": "E",
+      "dependsOn": [
+        "W13"
+      ],
+      "window": [
+        22,
+        34
+      ],
+      "title": "Speech orchestration",
+      "done": "Test fallback, routing, cascade and parallel strategies independently for privacy, timeouts, cost and correction quality.",
+      "scope": [
+        "packages/asr-core",
+        "packages/asr-providers",
+        "packages/input-corrector"
+      ]
+    },
+    {
+      "id": "W19",
+      "owner": "F",
+      "dependsOn": [
+        "W12",
+        "W15",
+        "W16",
+        "W17",
+        "W18"
+      ],
+      "window": [
+        34,
+        38
+      ],
+      "title": "Workbench integration",
+      "done": "Connect goals, suggestions, activity, approvals, routines, settings, live captions and interruption. Show source status and history.",
+      "scope": [
+        "packages/ui"
+      ]
+    },
+    {
+      "id": "W20",
+      "owner": "Q",
+      "dependsOn": [
+        "W14",
+        "W15",
+        "W16",
+        "W17",
+        "W18",
+        "W19"
+      ],
+      "window": [
+        38,
+        46
+      ],
+      "title": "Cross-module verification",
+      "done": "Rerun M1 and M2 on one candidate. Drill upgrade rollback, lost receipts and disconnects. Record device and service evidence separately.",
+      "scope": [
+        "tests/e2e",
+        "tests/recovery"
+      ]
+    },
+    {
+      "id": "W21",
+      "owner": "A",
+      "dependsOn": [
+        "W20"
+      ],
+      "window": [
+        46,
+        48
+      ],
+      "title": "M2 delivery",
+      "done": "Check the tested archive version and digest. Provide bilingual instructions, capability status, limits and recovery steps. Retest any repack.",
+      "scope": [
+        "packages/weave",
+        "docs",
+        "CHANGELOG.md",
+        "CHANGELOG-zh.md"
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "id": "T01",
+      "gate": "M1",
+      "task": "W08",
+      "title": "Text request",
+      "pass": "Compare two editions with citations. Repeated submission creates one task. Refresh and restart retain it. Cancellation stops further work."
+    },
+    {
+      "id": "T02",
+      "gate": "M1",
+      "task": "W12",
+      "title": "Speech correction",
+      "pass": "Use real local ASR on “早八点……不，晚上八点，只拟稿”. Show 20:00 and draft only. Require confirmation for changed negation, numbers or targets."
+    },
+    {
+      "id": "T03",
+      "gate": "M1",
+      "task": "W10",
+      "title": "Real wake-up",
+      "pass": "Close the UI. Use a real DSH wake-up and an authorized source. Verify execution and delivery. Replay midnight, schedule edits, cancellation and duplicates."
+    },
+    {
+      "id": "T04",
+      "gate": "M1",
+      "task": "W11",
+      "title": "Devices and reconnect",
+      "pass": "Reject reused invitations and out-of-scope reads. Revocation closes live streams and blocks old tokens, refreshes, snapshots and reconnects."
+    },
+    {
+      "id": "T05",
+      "gate": "M1",
+      "task": "W09",
+      "title": "Memory consistency",
+      "pass": "New sessions use only corrected preferences. Deleted items remain absent after restart and index rebuild."
+    },
+    {
+      "id": "T06",
+      "gate": "M1",
+      "task": "W14",
+      "title": "Lifecycle and privacy",
+      "pass": "Load, disable, restart, uninstall and reinstall in a blank profile. Leave no listeners or timers. Failed private ASR never uploads audio."
+    },
+    {
+      "id": "T07",
+      "gate": "M2",
+      "task": "W16",
+      "title": "Advanced routines",
+      "pass": "Block missing sources and keep previews offline. Confirm trigger changes. Exclude old events and duplicate runs. Roll back skill versions."
+    },
+    {
+      "id": "T08",
+      "gate": "M2",
+      "task": "W16",
+      "title": "Handoff and approval",
+      "pass": "Join required handoffs once. Never infer consent from source data. Rejection, expiry or edits invalidate approval. Drop a receipt and observe at most one controlled send."
+    },
+    {
+      "id": "T09",
+      "gate": "M2",
+      "task": "W18",
+      "title": "Four speech strategies",
+      "pass": "Exercise each strategy with stream loss, late results, cancellation, timeouts and absent scores. Preserve consent boundaries and edits."
+    },
+    {
+      "id": "T10",
+      "gate": "M2",
+      "task": "W17",
+      "title": "Public interfaces",
+      "pass": "Build the client and pair, submit, subscribe, reconnect and recover expired cursors via snapshot. Keep sensitive text out of push."
+    },
+    {
+      "id": "T11",
+      "gate": "M2",
+      "task": "W19",
+      "title": "Workbench and recovery",
+      "pass": "Switch between activity and suggestions, pause and adjust speech. Q injects upgrade failure. Restored UI agrees with storage and old actions stay held."
+    },
+    {
+      "id": "T12",
+      "gate": "M2",
+      "task": "W15",
+      "title": "External memory",
+      "pass": "Restrict grants and reject stale index access. Outages and import conflicts preserve newer content. Run one contract suite on a second implementation."
+    },
+    {
+      "id": "T13",
+      "gate": "conditional",
+      "task": "W20",
+      "title": "Devices and online services",
+      "pass": "Test each claimed real microphone, lock screen, network change, push, cloud ASR, external memory and live delivery. Mark missing access unverified and disable that path."
+    },
+    {
+      "id": "T14",
+      "gate": "M1",
+      "task": "W14",
+      "title": "Weekly journey",
+      "pass": "Submit, correct, save a skill and schedule Friday 20:00. Use new data for one private report. Skip one week, run the next, pause with no wake-up and resume with the next time shown."
+    },
+    {
+      "id": "T15",
+      "gate": "M1",
+      "task": "W03",
+      "title": "Crash during work",
+      "pass": "Kill the process after wake-up, after writing the artifact and before delivery acknowledgement. Recover one logical run and one result per slot."
+    },
+    {
+      "id": "T16",
+      "gate": "M1",
+      "task": "W10",
+      "title": "Last-minute edit",
+      "pass": "Edit the 20:00 report at 19:59 and replay old and new callbacks out of order. Deliver only the valid version once. Editing a skipped slot cannot revive it."
+    },
+    {
+      "id": "T17",
+      "gate": "M1",
+      "task": "W12",
+      "title": "Interrupt with another task",
+      "pass": "Start a second request during the report. Inspect and cancel independently. Resume with distinct context, evidence and progress."
+    },
+    {
+      "id": "T18",
+      "gate": "M1",
+      "task": "W11",
+      "title": "Concurrent edits",
+      "pass": "Two clients edit one revision. Accept one write. The other receives 409 and the current authorized version and must reconfirm before replacement."
+    },
+    {
+      "id": "T19",
+      "gate": "M1",
+      "task": "W10",
+      "title": "Downtime",
+      "pass": "Restart after multiple missed slots. Show gaps. Skip by default or recover only the latest once. Never replay paused or skipped slots."
+    },
+    {
+      "id": "T20",
+      "gate": "M1",
+      "task": "W10",
+      "title": "Resource limits",
+      "pass": "Exhaust money, tokens, concurrency, time and retries individually. Check enforcement, explanations, release conditions and concurrent reservations. Restart preserves daily usage."
+    },
+    {
+      "id": "T21",
+      "gate": "M1",
+      "task": "W09",
+      "title": "Old backup",
+      "pass": "Revoke a device, forget memory and cancel an action after backup. Restore the backup. No stale access, recall or send. Quarantine if current revocations are unavailable."
+    },
+    {
+      "id": "T22",
+      "gate": "M1",
+      "task": "W14",
+      "title": "Offline privacy",
+      "pass": "Preload local assets. Disconnect and test local transcription, drafts and history. Observe zero unauthorized outbound attempts. Report missing local models as blocked."
+    },
+    {
+      "id": "T23",
+      "gate": "M1",
+      "task": "W14",
+      "title": "Standalone archive",
+      "pass": "Supply one main .tgz with SHA-256. Install on a clean host without checkout or workspace links. Load UI and migrations. Verify disable, reload, uninstall and data retention."
+    }
+  ]
+}
