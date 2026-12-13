@@ -20,7 +20,7 @@ export function speech(ctx: Context, dataRoot: string) {
       const provider = await import(pathToFileURL(host.resolve('@deepseek-ai/dsh-experimental-speech-to-text-sensevoice')).href)
       const local = child.isolate('speechToText')
       await local.plugin(service.default, { defaultProvider: 'sensevoice-local', autoOrder: ['sensevoice-local'], language: 'auto' })
-      await local.plugin(provider, { dataRoot, precision: 'int8', maxPending: 1 })
+      await local.plugin(provider, { dataRoot, precision: 'int8', maxPending: 2 })
       registry = local.get('speechToText') as SpeechRegistry
       child.effect(() => () => { registry = undefined })
     } catch {

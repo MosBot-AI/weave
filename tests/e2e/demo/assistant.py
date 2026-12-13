@@ -8,6 +8,7 @@ import shutil
 import subprocess
 import tempfile
 import time
+import statistics
 from uuid import uuid4
 
 from playwright.sync_api import expect, sync_playwright
@@ -87,6 +88,22 @@ def accept(home, env, browser, opts):
                 result = page.request.post(api+'/asr/transcribe',data=(folder/f'{n}.wav').read_bytes(),
                     headers={'Origin':base,'Idempotency-Key':str(uuid4()),'Content-Type':'audio/wav'})
                 assert result.ok and result.json()['original'].strip() and result.json()['requiresConfirmation']
+            if opts.policies:
+                for strategy in ['fallback','router','cascade','parallel_ensemble']:
+                    observations=[]
+                    for n in range(20):
+                        result=page.request.post(api+'/asr/transcribe',data=(folder/f'{n}.wav').read_bytes(),
+                          headers={'Origin':base,'Idempotency-Key':str(uuid4()),'Content-Type':'audio/wav',
+                                   'X-Weave-Strategy':strategy})
+                        assert result.ok, (strategy,n,result.status)
+                        r=result.json()
+                        assert len(r['alternatives'])==(2 if strategy in ('cascade','parallel_ensemble') else 1)
+                        hour=[8,9,6,7,5][n//4]
+                        intent=['只拟稿','别发给项目组','提醒我看周报','只给我看'][n%4]
+                        observations.append((r['elapsedMs'],'晚上'+str(hour)+'点' in r['text'],intent in r['text']))
+                    ms=sorted(row[0] for row in observations)
+                    print(strategy,'P50/P95 ms',round(statistics.median(ms)),round(ms[18]),
+                          'time hits',sum(row[1] for row in observations),'intent hits',sum(row[2] for row in observations))
             print('PASS local ASR: 20 non-empty transcripts, editable confirmation. No accuracy claim.')
         if opts.model:
             page.fill('#prompt','请用中文简短回答：一周有多少天？')
@@ -148,7 +165,9 @@ def main():
     parser.add_argument('--model',action='store_true',help='Send one synthetic question using configured OpenCode Go')
     parser.add_argument('--audio',action='store_true',help='Use existing local SenseVoice assets and synthetic WAV fixtures')
     parser.add_argument('--wake',action='store_true',help='Wait for the next wall-clock minute and check delivery')
+    parser.add_argument('--policies',action='store_true',help='Compare four strategies using both local language hints')
     opts=parser.parse_args()
+    if opts.policies: opts.audio=True
     with tempfile.TemporaryDirectory(prefix='weave-accept-') as tmp,sync_playwright() as pw:
         home=Path(tmp)
         profile=home/'profile'

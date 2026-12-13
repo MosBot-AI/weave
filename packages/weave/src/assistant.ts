@@ -161,13 +161,17 @@ export function assistantRoutes(store: Workspace, speech: LocalSenseVoice, lifet
         throw error
       }
     },
-    async transcribe(bytes, signal) {
+    async transcribe(bytes, signal, strategy) {
+      const mode=z.enum(['router','fallback','cascade','parallel_ensemble']).optional().safeParse(strategy)
+      if (!mode.success) throw new TaskStoreError(400,'unknown_strategy')
       try {
         const active = AbortSignal.any([signal, lifetime, AbortSignal.timeout(90_000)])
-        const original = await speech.transcribe(bytes, active)
+        const candidates = mode.data && await speech.candidates(bytes,active,mode.data)
+        const original = candidates ? candidates.selected.text : await speech.transcribe(bytes, active)
         active.throwIfAborted()
         const terms = store.memory.list(store.context('glossary'))[0]
-        return suggest(original, glossary(terms?.text ?? ''))
+        return {...suggest(original, glossary(terms?.text ?? '')),
+          alternatives:candidates?.choices, disputed:candidates?.disputed,elapsedMs:candidates?.elapsedMs}
       } catch (error) {
         const code = error instanceof VoiceError ? error.code : 'local_speech_unavailable'
         throw new TaskStoreError(code === 'speech_busy' ? 429 : code === 'local_speech_unavailable' ? 503 : 400, code)

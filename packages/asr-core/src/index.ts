@@ -69,3 +69,4 @@ export function pcmToWave(pcm: Buffer) {
 }
 
 export * from './stream.js'
+export * from './policy.js'
