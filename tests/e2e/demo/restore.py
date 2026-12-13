@@ -9,7 +9,7 @@ import subprocess
 import tempfile
 from uuid import uuid4
 
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 from assistant import login_page
 from devices import certificate
 from verify import ARCHIVE, web
@@ -52,7 +52,13 @@ def run():
             page = login_page(browser, login, base)
             api = base+'/api/v1/weave'
             invite = owner_post('/auth/invitations', {'name': 'Reader', 'grants': ['tasks']})
-            device.goto(config['origin']+'/weave/pair/')
+            # In a blank context, let the initial session lookup and refresh finish
+            # before issuing cookies. Otherwise pair.js may redirect mid-assertion.
+            with device.expect_response(config['origin']+'/api/v1/weave/auth/refresh') as refresh:
+                device.goto(config['origin']+'/weave/pair/')
+            assert refresh.value.status == 401
+            expect(device.locator('#join button')).to_be_enabled()
+            expect(device.locator('#message')).to_be_empty()
             status, reader = device_call('/auth/pair', {'code': invite['code']})
             assert status == 200
             assert device_call('/auth/pair', {'code': invite['code']})[0] == 401

@@ -29,3 +29,16 @@ python3 tests/e2e/demo/restore.py
 python3 tests/e2e/demo/offline.py
 python3 tests/e2e/demo/review.py
 ```
+
+## 独立复核后的配对复测
+
+[766a3d8](https://github.com/MosBot-AI/weave/commit/766a3d8fa4a3026b00b36ac3eeaa73b9fe8cad59) 对应的包保持不变。空白设备首次进入配对页时，测试会等待初始刷新返回 401，且配对表单已就绪，再开始配对。过早配对会在测试操作页面时引发跳转。M2 使用原包锁定校验值，恢复复测通过。命令退出码均为 0。复测同一里程碑的其他版本时，需要一起提供文件和 SHA-256。校验不匹配会在安装前停止。测试使用单独的副本，从包内清单读取版本。
+
+```sh
+(
+  set -e
+  export WEAVE_TEST_ARCHIVE="$PWD/out/dsh-plugin-weave-0.2.0-dev.3.tgz"
+  export WEAVE_TEST_SHA256=8ef36c3f79652fc9f4283f87265109721d3a729c55f4de86bd0b53b88da49bcb
+  python3 -Bu tests/e2e/demo/restore.py
+)
+```

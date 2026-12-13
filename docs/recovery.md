@@ -29,3 +29,16 @@ python3 tests/e2e/demo/restore.py
 python3 tests/e2e/demo/offline.py
 python3 tests/e2e/demo/review.py
 ```
+
+## Pairing retest after independent review
+
+The package from [766a3d8](https://github.com/MosBot-AI/weave/commit/766a3d8fa4a3026b00b36ac3eeaa73b9fe8cad59) is unchanged. On a blank device the test now waits for the initial refresh to finish with 401 and for the form to become ready. Pairing early could redirect the page while the test was still using it. The pinned M2 restore check passed on the unchanged archive. The commands exited 0. To retest a different archive on the same milestone, supply its file and SHA-256 together. A mismatch stops the test before installation. The test uses a private copy and takes the version from its manifest.
+
+```sh
+(
+  set -e
+  export WEAVE_TEST_ARCHIVE="$PWD/out/dsh-plugin-weave-0.2.0-dev.3.tgz"
+  export WEAVE_TEST_SHA256=8ef36c3f79652fc9f4283f87265109721d3a729c55f4de86bd0b53b88da49bcb
+  python3 -Bu tests/e2e/demo/restore.py
+)
+```
