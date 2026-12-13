@@ -28,3 +28,5 @@
 - Restored tasks now report cancellation to reconnecting clients. Startup repairs missing cancellation events from earlier restores without replaying work.
 - Late weekly callbacks no longer create extra timers after rescheduling. Pausing or closing releases the active timer. A paused source read no longer wakes an empty queue.
 - Speech strategies filter nested provider errors and invalid confidence data. Cascaded recognition checks permission again before showing a draft.
+- Voice review now asks whether to restrict a timed or delivery request to drafting when the intent is unclear. The original transcript stays visible and edits require review again.
+- Comparison submission waits for the initial sync. A failed comparison module load can be retried without reloading the page or losing entered text.

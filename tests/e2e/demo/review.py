@@ -75,6 +75,10 @@ def exercise(home, env, browser):
         hints = page.inner_text('#fields')
         print('Synthetic preview', raw, hints)
         check('20:00' in hints and '仅草稿' in hints, 'T02 hints before typing')
+        if page.locator('#intent-keep').is_visible():
+            expect(page.locator('#confirm')).to_be_disabled()
+            page.click('#intent-keep')
+            expect(page.locator('#confirm')).to_be_enabled()
         prompt.fill('晚上八点，只拟稿，不发给项目组。')
         page.click('#confirm')
         expect(send).to_be_enabled()
@@ -94,6 +98,11 @@ def exercise(home, env, browser):
                 expect(page.locator('#fields')).to_contain_text('21:00')
                 prompt.press('Enter')
                 expect(preview).to_be_visible()
+                if field in ('negation','recipient'):
+                    expect(page.locator('#confirm')).to_be_disabled()
+                    expect(page.locator('#intent-keep')).to_have_attribute('aria-pressed','false')
+                    page.click('#intent-keep')
+                    expect(prompt).to_have_value(value)
                 page.click('#confirm')
                 expect(send).to_be_enabled()
         if not problems:
@@ -116,6 +125,43 @@ def exercise(home, env, browser):
             expect(send).to_be_disabled()
             expect(preview).to_be_visible()
             print('PASS T02 pending edits survive navigation, undo and submit guard')
+        # Separately exercise the UI when the recognizer omits or mishears the
+        # last clause. These fixtures are never counted as microphone evidence.
+        page.reload()
+        expect(page.locator('#online')).to_have_text('本机已连接')
+        for suffix in ['，只拟稿', '，治你稿', '', '，不要只拟稿，发给项目组', '，只拟稿，发给小林']:
+            transcript = '早八点……不，晚上八点'+suffix
+            def fixture(route):
+                route.fulfill(json={'text': transcript, 'original': transcript,
+                                    'changes': [], 'sensitive': [], 'requiresConfirmation': True})
+            page.route('**/asr/transcribe', fixture, times=1)
+            dictate()
+            expect(prompt).to_have_value(transcript)
+            expect(page.locator('#raw')).to_contain_text(transcript)
+            expect(page.locator('#fields')).to_contain_text('20:00')
+            expect(page.locator('#fields')).to_contain_text('仅草稿')
+            if suffix == '，只拟稿':
+                expect(page.locator('#intent-review')).to_be_hidden()
+                expect(page.locator('#confirm')).to_be_enabled()
+            else:
+                expect(page.locator('#intent-review')).to_be_visible()
+                expect(page.locator('#confirm')).to_be_disabled()
+                page.click('#intent-keep')
+                expect(prompt).to_have_value(transcript)
+                expect(page.locator('#confirm')).to_be_enabled()
+                prompt.fill(transcript+'。')
+                expect(page.locator('#confirm')).to_be_disabled()
+                page.click('#intent-draft')
+                expect(prompt).to_have_value(transcript+'。\n只拟稿，不对外发送。')
+                expect(page.locator('#raw')).to_contain_text(transcript)
+                expect(page.locator('#confirm')).to_be_enabled()
+                expect(send).to_be_disabled()
+                page.click('#original')
+                expect(prompt).to_have_value(transcript)
+                expect(page.locator('#confirm')).to_be_disabled()
+            page.click('#discard')
+            expect(prompt).to_have_value('')
+        print('PASS T02 simulated transcripts: exact, homophone, missing clause, negation and conflict')
         check(state()['turns'] == [], 'no message submitted')
         root = Path(env['DSH_HOME'])/'weave'
         (root/'sources/previous.txt').write_text('A1: lead time 6 weeks, price 50 CNY.')

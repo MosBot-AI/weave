@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#faf8f3">
   <title>资料对比 · Weave</title>
   <link rel="stylesheet" href="./style.css">
-  <script type="module" src="./app.js"></script>
+  <script type="module" src="./load.js"></script>
 </head>
 <body>
   <header class="mast">
@@ -28,6 +28,11 @@
   </header>
 
   <main class="wrap">
+    <aside id="startup" role="status">
+      <span id="startup-message">正在准备资料对比…</span>
+      <button type="button" id="retry-load" class="link" hidden>重试加载</button>
+      <a id="reload-page" href="./">刷新页面（会清空输入）</a>
+    </aside>
     <aside id="notice" role="alert" hidden>
       <span id="message"></span>
       <button class="link" id="refresh" hidden>重新连接</button>
@@ -81,8 +86,8 @@
         </div>
         <div class="actions">
           <p><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></svg>仅比较粘贴的内容，不打开来源链接。</p>
-          <button class="primary" type="submit" id="submit">
-            <span id="submit-label">开始对比</span>
+          <button class="primary" type="submit" id="submit" disabled>
+            <span id="submit-label">连接中…</span>
             <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>
           </button>
         </div>

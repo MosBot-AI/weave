@@ -23,6 +23,8 @@ async function wave(blob) {
   return new Blob([buffer], { type:'audio/wav' })
 }
 
+const draftOnly = '只拟稿，不对外发送。'
+
 // Hints are recomputed from the editable draft. They never schedule an action.
 function review(text) {
   const hints=[]
@@ -40,12 +42,19 @@ function review(text) {
     const correction=times.length>1 && /不|改成|更正|改为/.test(text.slice(times.at(-2).index,times.at(-1).index))
     output.push(correction?'改口后时间候选：'+hints.at(-1)+'（请核实）':'时间候选：'+hints.join('、'))
   }
-  if (/只拟稿|只起草|仅拟稿|只写草稿|仅草稿|仅起草|只拟草稿/.test(text)) output.push('仅草稿，不执行发送')
-  // A homophone is a reason to ask, never an automatic transcript correction.
-  else if (/[只知织治指止支制致][拟你尼][稿搞]/.test(text.replace(/[，、。 ]/g,''))) {
-    output.push('疑似“只拟稿”，请核对是否仅草稿、不发送')
-  }
-  return output.join(' · ')
+  const compact = text.replace(/[，、。,.…\s]/g,'')
+  const draft = /(?:只|仅)(?:拟稿|起草|写草稿|拟草稿|草稿)/
+  const negated = /(?:不|别|不要|不是|不能|并非)(?:只|仅)(?:拟稿|起草|写草稿|拟草稿|草稿)/.test(compact)
+  const sending = /发给|发送|转发|寄给|投递/.test(compact.replace(/(?:不要|不|别|勿|禁止)(?:对外)?(?:发给|发送|转发|寄给|投递)/g,''))
+  const uncertain = /[只知织治指止支制致][拟你尼][稿搞]/.test(compact)
+  // A dropped final clause has no reliable phonetic signature. Ask explicitly
+  // on time or delivery requests instead of inferring a restriction from silence.
+  const explicit = text.trimEnd().endsWith('\n'+draftOnly) || (draft.test(compact) && !negated && !sending)
+  const ask = !explicit && (uncertain || negated || times.length>0 ||
+    /[0-9]{1,2}[:：][0-9]{2}|发给|发送|转发|寄给|投递|拟稿|草稿|起草|代写|邮件/.test(compact))
+  if (explicit) output.push('仅草稿，不执行发送')
+  else if (ask) output.push((uncertain?'疑似“只拟稿”。':'')+'请核对是否仅草稿、不对外发送？')
+  return { hints:output.join(' · '), ask }
 }
 
 export function voiceControls({ $, notice, request, ready }) {
@@ -79,6 +88,28 @@ export function voiceControls({ $, notice, request, ready }) {
     text.readOnly = false
     status('')
   }
+  function updateHints() {
+    const { hints, ask } = review(text.value)
+    job.reviewed = text.value
+    $('fields').textContent = hints
+    $('intent-review').hidden = !ask
+    $('intent-keep').setAttribute('aria-pressed','false')
+    $('confirm').disabled = ask || !text.value.trim() || text.value.length > text.maxLength
+  }
+  $('intent-draft').onclick = () => {
+    if (!job || $('intent-review').hidden) return
+    const amended = text.value.trimEnd() + '\n' + draftOnly
+    if (amended.length > text.maxLength) return notice('文字过长，请精简后再添加起草限制。')
+    text.value = amended
+    text.dispatchEvent(new Event('input'))
+    text.focus()
+  }
+  $('intent-keep').onclick = () => {
+    if (!job || $('intent-review').hidden) return
+    if (job.reviewed !== text.value) return updateHints()
+    $('intent-keep').setAttribute('aria-pressed','true')
+    $('confirm').disabled = !text.value.trim() || text.value.length > text.maxLength
+  }
   // Confirmation belongs to an exact draft. Keep only text, never audio or a live session.
   function needsReview() {
     if (job) return true
@@ -88,8 +119,9 @@ export function voiceControls({ $, notice, request, ready }) {
     $('raw').textContent = confirmed.raw
     $('diff').textContent = '确认后文字已修改，请重新核对时间、否定词和对象。'
     $('alternatives').replaceChildren()
-    $('fields').textContent = review(text.value)
+    updateHints()
     $('voice-preview').hidden = $('discard').hidden = false
+    $('voice-preview').scrollTop = 0
     $('discard').textContent = '撤销修改'
     $('mic').disabled = $('upload').disabled = $('send').disabled = true
     $('mic').lastChild.textContent = '待确认'
@@ -97,7 +129,7 @@ export function voiceControls({ $, notice, request, ready }) {
     return true
   }
   text.addEventListener('input', () => {
-    if (job?.recheck) $('fields').textContent = review(text.value)
+    if (job && !$('voice-preview').hidden) updateHints()
     else needsReview()
   })
   function cancelPreview() {
@@ -159,7 +191,6 @@ export function voiceControls({ $, notice, request, ready }) {
       $('raw').textContent = '原文 · '+result.original
       $('diff').textContent = [result.changes.map(t => t.heard+' → '+t.intended).join('，'),
         result.sensitive.length ? '关键语义有改动，请检查。' : '请核对时间、否定词和对象。'].filter(Boolean).join('\n')
-      const updateHints = () => $('fields').textContent = review(text.value)
       if (result.alternatives?.length>1) {
         for(const entry of result.alternatives) {
           const candidate=document.createElement('button')
@@ -171,8 +202,9 @@ export function voiceControls({ $, notice, request, ready }) {
         if (result.disputed.length) $('diff').textContent+=' 候选在关键字段上有分歧，请选择。'
       }
       updateHints()
-      text.addEventListener('input',updateHints,{signal:j.abort.signal})
+      $('voice-source').scrollTop = 0
       $('voice-preview').hidden = false
+      $('voice-preview').scrollTop = 0
       $('mic').lastChild.textContent = '待确认'
       $('discard').textContent = '撤销'
       status('可直接修改文字。确认草稿后仍需手动发送。')
@@ -180,7 +212,8 @@ export function voiceControls({ $, notice, request, ready }) {
   }
   $('discard').onclick = () => finish(true)
   $('confirm').onclick = () => {
-    if (!job || $('voice-preview').hidden) return
+    if (!job || $('voice-preview').hidden || $('confirm').disabled) return
+    if (job.reviewed !== text.value) return updateHints()
     job.confirm?.()
     confirmed = { text:text.value, original, raw:$('raw').textContent }
     finish(false)

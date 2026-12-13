@@ -1,5 +1,7 @@
 # Weave 文档
 
+[语音核对与慢加载复测](preview-retest-zh.md)
+
 [W10 周报调度与 W14 复测](scheduler-acceptance-zh.md)
 
 [备份恢复与复测](recovery-zh.md)
