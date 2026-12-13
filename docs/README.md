@@ -1,5 +1,7 @@
 # Weave documentation
 
+[Main conversation, side chats and quotes](main-conversation.md)
+
 [简体中文](README-zh.md)
 
 Weave is an early-stage self-hosted personal assistant plugin for DeepSeek Harness (DSH). The preview supports chat, local speech, memory and weekly comparisons. The first milestone aims to let a user teach a method once and receive a new weekly report with citations in a private inbox.

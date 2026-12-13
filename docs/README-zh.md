@@ -1,5 +1,7 @@
 # Weave 文档
 
+[主会话、旁聊与引用](main-conversation-zh.md)
+
 [English](README.md)
 
 Weave 是为 DeepSeek Harness（DSH）设计的自托管个人助理插件。当前开发版支持真实对话、本地语音、记忆和每周对比。首版的验收目标是用户教一次做法，之后每周在私人收件箱里收到一份有出处的新报告。

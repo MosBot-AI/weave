@@ -1,14 +1,16 @@
 # Weave
 
+[主会话、旁聊与引用](docs/main-conversation-zh.md)
+
 [English](README.md) · [文档](docs/README-zh.md) · [开发版验收记录](docs/assistant-acceptance-zh.md)
 
-在已登录 DSH Web 的浏览器中打开 [Weave 助理](http://127.0.0.1:3080/weave/)。当前开发版为 `0.1.0-dev.3`，默认仅支持本机主人会话。
+在已登录 DSH Web 的浏览器中打开 [Weave 助理](http://127.0.0.1:3080/weave/)。当前开发版为 `0.1.0-beta.2`，默认仅支持本机主人会话。
 
 [设备配对和权限说明](docs/device-access-zh.md)
 
 ## 先试一件事
 
-- **对话**　直接交办整理、起草或规划任务。点击发送后，DSH 经 `opencode-go/deepseek-v4.1-flash` 处理本条文字和本对话最近最多六轮上下文。模型在外部服务运行，没有文件、命令或外发工具。它不会仅凭一段对话自动建立例程。
+- **对话**　直接交办整理、起草或规划任务。点击发送后，DSH 经 `opencode-go/deepseek-v4.1-flash` 处理本条文字和本对话最近最多 24 轮上下文。模型在外部服务运行，没有文件、命令或外发工具。它不会仅凭一段对话自动建立例程。
 - **说话**　点击“说话”录制，或选择 60 秒以内的音频文件。本机 SenseVoice 转写后先核对原文、时间、否定词和对象。可修改单字或使用“设置”里的词典，例如 `维夫=Weave`。确认草稿后仍需手动发送。未准备模型时保留文字输入，不上传录音。
 - **记忆**　保存偏好、事实或待确认内容，可修改、到期或遗忘。只有勾选“附上记忆”才会把回复偏好与有效的已确认内容一起发给模型。已发送的历史对话和旧备份不会随遗忘自动清除。
 - **周报**　在[资料对比](http://127.0.0.1:3080/weave/compare/)中点击“开始对比”，再选“以后照这次做”。保存技能后另行确认例程。可试运行一次、改期、跳过、暂停、恢复或仅取消下次投递。结果保存在私有收件箱。
@@ -24,7 +26,7 @@
 ```sh
 pnpm install --frozen-lockfile
 pnpm pack:plugin
-dsh plugin --profile web add "$PWD/out/dsh-plugin-weave-0.1.0-dev.3.tgz" --ignore-scripts
+dsh plugin --profile web add "$PWD/out/dsh-plugin-weave-0.1.0-beta.2.tgz" --ignore-scripts
 ```
 
 重启现有 Web 服务。没有运行中的服务时，可用 `dsh web --host 127.0.0.1 --port 3080` 启动。请勿分享含令牌的启动地址。若返回 401，请回到 DSH 已登录的浏览器。选择的模型需要在 DSH 的模型设置中配置可用的 OpenCode Go 账号。语音需要 DSH 本机 SenseVoice INT8、词表和 Silero VAD 资源。

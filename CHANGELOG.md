@@ -6,6 +6,8 @@
 
 ### Added
 
+- Added one persistent main thread, isolated side chats and individual quotes. Legacy chats stay separate. Returning a quote requires explicit submission.
+
 - Added an opt-in scoped HTTPS gateway, one-time pairing, session rotation, live revocation and voice time review. LAN access defaults off.
 - Use the assistant and follow-up conversations at `/weave/`. DSH sends text to `opencode-go/deepseek-v4.1-flash` only on explicit submission. Stop, delete or save a response as a memory.
 - Added host-local SenseVoice transcription and editable glossary drafts. Check the text and explicitly send it after confirmation.
