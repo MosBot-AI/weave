@@ -46,6 +46,11 @@ export function normalizeWave(bytes: Uint8Array): Buffer {
     }
   }
   requireWave(format && pcm)
+  return pcmToWave(pcm)
+}
+
+export function pcmToWave(pcm: Buffer) {
+  requireWave(pcm.length % 2 === 0 && pcm.length >= 3200 && pcm.length <= 32000 * maxSeconds)
   const wave = Buffer.alloc(44 + pcm.length)
   wave.write('RIFF', 0)
   wave.writeUInt32LE(wave.length - 8, 4)
@@ -62,3 +67,5 @@ export function normalizeWave(bytes: Uint8Array): Buffer {
   pcm.copy(wave, 44)
   return wave
 }
+
+export * from './stream.js'

@@ -1,4 +1,4 @@
-import { normalizeWave, VoiceError, type BatchProvider } from '@weave/asr-core'
+import { acceptedRates, normalizeWave, SpeechStream, VoiceError, type AudioFormat, type StreamEvent, type BatchProvider } from '@weave/asr-core'
 
 interface ProviderInfo { id: string, location: string, preparation?: { phase: string } }
 
@@ -19,6 +19,17 @@ export class LocalSenseVoice implements BatchProvider {
     const info = this.registry()?.snapshot().providers.find(p =>
       p.id === this.id && p.location === this.location)
     return info?.preparation?.phase ?? 'unavailable'
+  }
+
+  capabilities() {
+    const phase=this.status()
+    return {location:this.location, provider:this.id, phase, batch:['standby','ready','waking'].includes(phase),
+      nativeStreaming:false, incremental:true, channels:[1,2], codec:'pcm16le', sampleRates:[...acceptedRates]}
+  }
+
+  stream(format:AudioFormat, signal:AbortSignal, emit:(event:StreamEvent)=>void, silenceMs=700) {
+    if (!this.capabilities().batch) throw new VoiceError('local_speech_unavailable')
+    return new SpeechStream({provider:this,format,signal,emit,silenceMs})
   }
 
   async transcribe(bytes: Uint8Array, signal: AbortSignal) {
