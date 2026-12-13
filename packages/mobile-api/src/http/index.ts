@@ -2,6 +2,8 @@ import type { IncomingMessage, ServerResponse } from 'node:http'
 import {
   compare, ContractError, parseDraftInput, parseIdempotencyKey, TaskStoreError, type TaskStore,
 } from '@weave/core'
+import { type DeviceRegistry, requireGrant, projectHome } from '../auth/devices.js'
+import type { DeviceSession } from '../auth/gateway.js'
 import { ProgressStreams } from '../events/index.js'
 
 function json(res: ServerResponse, status: number, value: unknown) {
@@ -44,6 +46,7 @@ export interface AssistantRoutes {
 }
 
 export interface ApiOptions {
+  devices?: {registry: DeviceRegistry, origin?:string}
   assistant?: AssistantRoutes
   store: TaskStore
   owner: string
@@ -52,7 +55,7 @@ export interface ApiOptions {
 }
 
 // Host authentication is mandatory before dispatch. Do not infer an owner from client data.
-export function createMobileApi({ store, owner, origin, assistant, processDelayMs = 0 }: ApiOptions) {
+export function createMobileApi({ store, owner, origin, assistant, devices, processDelayMs = 0 }: ApiOptions) {
   const local = new URL(origin)
   if (local.hostname !== '127.0.0.1' || local.origin !== origin || !owner.trim()) {
     throw new Error('Only an explicit loopback owner is supported')
@@ -87,12 +90,14 @@ export function createMobileApi({ store, owner, origin, assistant, processDelayM
   schedule()
   const recovery = setInterval(() => schedule(0), 5000).unref()
 
-  async function handle(req: IncomingMessage, res: ServerResponse, signal?: AbortSignal) {
+  async function handle(req: IncomingMessage, res: ServerResponse, signal?: AbortSignal, session?: DeviceSession) {
     res.setHeader('Cache-Control', 'no-store')
     res.setHeader('X-Content-Type-Options', 'nosniff')
     try {
-      const write = req.method === 'POST' || req.method === 'PATCH'
-      if (req.headers.host !== local.host || (write || req.headers.origin != null) && req.headers.origin !== origin ||
+      const write = req.method === 'POST' || req.method === 'PATCH' || req.method === 'DELETE'
+      if (session && !devices?.origin) throw new TaskStoreError(403, 'gateway_disabled')
+      const endpoint = session ? new URL(devices!.origin!) : local
+      if (req.headers.host !== endpoint.host || (write || req.headers.origin != null) && req.headers.origin !== endpoint.origin ||
         (req.headers['sec-fetch-site'] && !['same-origin','none'].includes(req.headers['sec-fetch-site']))) {
         throw new TaskStoreError(403, 'origin_denied')
       }
@@ -100,8 +105,30 @@ export function createMobileApi({ store, owner, origin, assistant, processDelayM
       if (!req.url?.startsWith('/api/v1/weave/')) throw new TaskStoreError(404, 'not_found')
       const url = new URL(req.url, origin)
       const path = url.pathname.slice('/api/v1/weave'.length)
+      if (session) requireGrant(session.device,req.method!,path)
+      if (!session && devices && path.startsWith('/auth/')) {
+        if (path === '/auth/devices' && req.method === 'GET') {
+          return json(res,200,{origin:devices.origin,devices:devices.registry.list()})
+        }
+        if (path === '/auth/invitations' && req.method === 'POST') {
+          if (!devices.origin) throw new TaskStoreError(409,'gateway_disabled')
+          const body=await readBody(req)
+          if (closed || signal?.aborted) throw new TaskStoreError(403,'inactive_session')
+          return json(res,201,devices.registry.invite(body.name, body.grants))
+        }
+        const device=/^\/auth\/devices\/([a-f0-9-]+)$/.exec(path)
+        if (device && req.method === 'DELETE') {
+          devices.registry.revoke(device[1])
+          return json(res,200,{revoked:true})
+        }
+        throw new TaskStoreError(404,'not_found')
+      }
+      if (req.method === 'DELETE') throw new TaskStoreError(405,'method_not_allowed')
       if (req.method === 'GET') {
-        if (path === '/home' && assistant) return json(res, 200, assistant.home())
+        if (path === '/home' && assistant) {
+          const data=assistant.home() as Record<string,unknown>
+          return json(res,200,session ? projectHome(data,session.device) : data)
+        }
         if (path === '/snapshot') return json(res, 200, store.snapshot(owner))
         if (path === '/tasks') return json(res, 200, { tasks: store.list(owner) })
         const resource = /^\/(tasks|drafts)\/([\w-]+)$/.exec(path)
@@ -135,6 +162,7 @@ export function createMobileApi({ store, owner, origin, assistant, processDelayM
           return json(res, 200, store.updateDraft(owner, match[1], parseDraftInput(input), expected_revision, key))
         }
         if (assistant && /^\/(assistant|memory|skills|routines|inbox|persona|glossary)(\/|$)/.test(path)) {
+          if (session && body.useMemory && !session.device.grants.includes('memory')) throw new TaskStoreError(403,'scope_denied')
           const reply = await assistant.command(path, body, key, signal ?? new AbortController().signal)
           return json(res, 200, reply)
         }
@@ -163,7 +191,8 @@ export function createMobileApi({ store, owner, origin, assistant, processDelayM
     }
   }
   return {
-    handle,
+    handle: (req:IncomingMessage,res:ServerResponse,signal?:AbortSignal) => handle(req,res,signal),
+    device: (req:IncomingMessage,res:ServerResponse,session:DeviceSession) => handle(req,res,session.signal,session),
     wake() { streams.notify(); schedule() },
     close() {
       closed = true

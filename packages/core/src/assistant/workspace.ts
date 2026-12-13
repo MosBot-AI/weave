@@ -19,6 +19,7 @@ export interface WorkspaceOptions {
 }
 
 export class Workspace extends TaskStore {
+  readonly restored: boolean
   readonly owner: string
   readonly memory: LocalMemory
   readonly chat: Chat
@@ -60,7 +61,8 @@ export class Workspace extends TaskStore {
         owner, timer: options.timer, directory: options.directory, now: this.now,
         context: scope => this.context(scope), onQueued: options.onQueued,
       })
-      if (identity && identity.revision !== proof?.revision) {
+      this.restored = Boolean(identity && identity.revision !== proof?.revision)
+      if (this.restored) {
         this.quarantine()
       }
       this.weekly.arm()

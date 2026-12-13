@@ -3,7 +3,7 @@ import { mkdirSync, readFileSync } from 'node:fs'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { join } from 'node:path'
 import { MODEL, Workspace } from '@weave/core'
-import { createMobileApi } from '@weave/mobile-api'
+import { createMobileApi, DeviceRegistry, startDeviceGateway } from '@weave/mobile-api'
 import { speech } from './speech.js'
 import { dshModel } from './model.js'
 import { assistantRoutes } from './assistant.js'
@@ -62,7 +62,7 @@ export function apply(ctx: Context, config: Config = Config.parse({})) {
       },
     }))
     if (server.host !== '127.0.0.1') return
-    web.inject(['connection'], local => {
+    web.inject(['connection'], async local => {
       const root = (local as Context & { dshHomePath?: (name: string) => string }).dshHomePath?.('weave')
       if (!root) throw new Error('Weave requires DSH home storage')
       const origin = server.getOrigin()
@@ -80,10 +80,14 @@ export function apply(ctx: Context, config: Config = Config.parse({})) {
       })
       const voice = speech(local, join(root, '..', 'speech-to-text', 'sensevoice'))
       const assistant = assistantRoutes(store, voice, lifetime.signal)
+      const registry = new DeviceRegistry(join(root, 'devices.sqlite'), config.mobile)
+      if (store.restored) registry.revokeAll()
+      const devices: { registry: DeviceRegistry, origin?: string } = { registry }
       // A brief queue window lets the owner stop an accidental submission.
-      const api = createMobileApi({ store, owner, assistant, origin, processDelayMs: 1800 })
+      const api = createMobileApi({ store, owner, assistant, devices, origin, processDelayMs: 1800 })
       local.effect(() => () => {
         lifetime.abort()
+        registry.close()
         api.close()
         store.close()
       })
@@ -98,6 +102,15 @@ export function apply(ctx: Context, config: Config = Config.parse({})) {
             return handler(req, res, peer)
           },
         }))
+      }
+      if (config.mobile.gateway) {
+        try {
+          const shutdown = await startDeviceGateway(config.mobile.gateway,registry,api.device,page)
+          devices.origin = config.mobile.gateway.origin
+          local.effect(() => shutdown)
+        } catch {
+          console.warn('weave: device HTTPS unavailable. Check the configured bind address, origin and certificate.')
+        }
       }
       mount('/weave', page)
       mount('/api/v1/weave', (req, res, peer) => api.handle(req, res, peer?.signal))

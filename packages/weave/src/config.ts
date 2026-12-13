@@ -31,6 +31,10 @@ export const Config = z.strictObject({
   timezone: timezone.default('Asia/Shanghai'),
   mobile: z.strictObject({
     bind: z.literal('127.0.0.1').default('127.0.0.1'),
+    gateway: z.strictObject({
+      bind: z.ipv4(), port: positive.max(65535), origin: z.url(),
+      certFile: z.string().min(1), keyFile: z.string().min(1),
+    }).optional(),
     routePrefix: z.literal('/api/v1/weave').default('/api/v1/weave'),
     pairingTtlSeconds: positive.default(300),
     accessTtlSeconds: positive.default(900),
