@@ -1,32 +1,38 @@
 # Weave
 
-[English](README.md) · [文档](docs/README-zh.md) · [验收记录](docs/demo-acceptance-zh.md)
+[English](README.md) · [文档](docs/README-zh.md) · [开发版验收记录](docs/assistant-acceptance-zh.md)
 
-Weave 是 DeepSeek Harness 的个人助理插件。当前开发版支持对比同一产品的两期交期和报价，在结果里核对原文，并在刷新页面或重启宿主后继续查看。
+在已登录 DSH Web 的浏览器中打开 [Weave 助理](http://127.0.0.1:3080/weave/)。当前开发版为 `0.1.0-dev.2`，仅支持本机主人会话。
 
-## 试用文字对比
+## 先试一件事
 
-在登录 DSH Web 的同一台电脑、同一浏览器里打开 [Weave](http://127.0.0.1:3080/weave/)。点击「开始对比」即可试用合成示例。也可把两期内容换成自己的资料，使用不同的来源标记。
+- **对话**　直接交办整理、起草或规划任务。点击发送后，DSH 经 `opencode-go/deepseek-v4.1-flash` 处理本条文字和本对话最近最多六轮上下文。模型在外部服务运行，没有文件、命令或外发工具。它不会仅凭一段对话自动建立例程。
+- **说话**　点击“说话”录制，或选择 60 秒以内的音频文件。本机 SenseVoice 转写后先核对原文、时间、否定词和对象。可修改单字或使用“设置”里的词典，例如 `维夫=Weave`。确认草稿后仍需手动发送。未准备模型时保留文字输入，不上传录音。
+- **记忆**　保存偏好、事实或待确认内容，可修改、到期或遗忘。只有勾选“附上记忆”才会把回复偏好与有效的已确认内容一起发给模型。已发送的历史对话和旧备份不会随遗忘自动清除。
+- **周报**　在[资料对比](http://127.0.0.1:3080/weave/compare/)中点击“开始对比”，再选“以后照这次做”。保存技能后另行确认例程。可试运行一次、改期、跳过、暂停、恢复或仅取消下次投递。结果保存在私有收件箱。
 
-| 期次 | 原文示例 |
-| --- | --- |
-| 上期 | A1：交期 6 周，报价 50 元。 |
-| 本期 | A1：交期 7 周，报价 50 元。 |
+比较技能只处理同一产品有明确单位的交期和报价，例如“上期 A1：交期 6 周，报价 50 元。”“本期 A1：交期 7 周，报价 50 元。”它不调用外部模型。固定快照会重复比较同一对资料。要处理新数据，选择“每次重新读取本机目录”，预先在 `$DSH_HOME/weave/sources/` 下放入 `previous.txt` 和 `current.txt` 两份 UTF-8 文件。文件由你更新。缺失时例程暂停。
 
-输入「只比较 A1 的交期」可限定比较范围。请使用清晰的型号、数字、币种和单位。格式不支持、单位不一致或证据冲突时，检查结果中的缺口提示。只支持排队时停止，已完成的结果仍保留在「任务记录」。
+每周按北京时间唤醒，需要 DSH Web 常驻。可以关闭页面。停机错过的时段默认跳过，也可只补最近一次。这里使用 DSH 宿主中的 Cordis 定时器，不会另建原生聊天提醒。
 
-本页使用本地规则，不自动调用模型，不访问来源标记指向的地址。提交的内容和结果保存在 `$DSH_HOME/weave/tasks.sqlite`。仅开放本机回环地址上的 DSH 主人会话。语音、个人记忆和每周自动交付尚未开放。
+## 安装、测试和回滚
 
-## 构建与安装
-
-需要 Node.js `26.15.0`、pnpm `10.34.5` 和 DSH `0.3.0-rc.1`。如已安装本开发版，无需重复安装。首次安装先备份现有 Web 配置。在项目根目录运行以下命令。保留安装使用的文件，或将其放入固定路径后调整安装命令。
+已安装时无需重复操作。使用 Node.js `26.15.0`、pnpm `10.34.5`、DSH `0.3.0-rc.1`。先备份 Web 配置，在仓库根目录执行以下命令。保留安装使用的包或将其复制至固定路径。
 
 ```sh
 pnpm install --frozen-lockfile
 pnpm pack:plugin
-dsh plugin --profile web add "$PWD/out/dsh-plugin-weave-0.1.0-dev.1.tgz" --ignore-scripts
+dsh plugin --profile web add "$PWD/out/dsh-plugin-weave-0.1.0-dev.2.tgz" --ignore-scripts
 ```
 
-重启现有 DSH Web 服务。若还没有服务，可运行 `dsh web --host 127.0.0.1 --port 3080`。首次打开应使用 DSH 的登录入口，勿分享含令牌的启动链接。若返回 401，请用已登录此宿主的浏览器访问。请勿重复启动占用同一端口的服务。
+重启现有 Web 服务。没有运行中的服务时，可用 `dsh web --host 127.0.0.1 --port 3080` 启动。请勿分享含令牌的启动地址。若返回 401，请回到 DSH 已登录的浏览器。选择的模型需要在 DSH 的模型设置中配置可用的 OpenCode Go 账号。语音需要 DSH 本机 SenseVoice INT8、词表和 Silero VAD 资源。
 
-卸载时运行 `dsh plugin --profile web remove dsh-plugin-weave` 并重启服务。卸载保留 SQLite 数据。回滚前备份数据，重新安装已验证的旧包，切勿用旧程序强行打开更新的数据结构。
+默认 `DSH_HOME` 为 `~/.dsh`。任务和对话保存在 `weave/tasks.sqlite`。恢复必须保留独立且最新的 `weave/tasks.sqlite.safety`，它记录撤销、修订和用量。请单独保护两者。以下示例生成数据快照并在新目录演练恢复，不覆盖线上数据。先停止写入。备份不包含宿主登录凭据、模型和外部来源文件。
+
+```sh
+pnpm build
+node scripts/backup.mjs create ~/.dsh/weave/tasks.sqlite /private/tmp/weave-backup
+node scripts/backup.mjs verify /private/tmp/weave-backup ~/.dsh/weave/tasks.sqlite.safety /private/tmp/weave-restore
+```
+
+旧快照与最新日志不符时，旧对话会被清除，旧记忆修订会被移除，例程保持暂停。无法核验日志时停止恢复。卸载用 `dsh plugin --profile web remove dsh-plugin-weave`，然后重启。默认保留用户数据。回滚代码时使用之前的已验证包并先核对数据兼容性。

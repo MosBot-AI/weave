@@ -6,5 +6,9 @@
 
 ### Added
 
-- Open `/weave/` in an authenticated DSH Web session to compare lead time and price for one product, inspect citations, stop queued tasks and revisit history after restart. Limited to the local owner and structured text.
+- Use the assistant and follow-up conversations at `/weave/`. DSH sends text to `opencode-go/deepseek-v4.1-flash` only on explicit submission. Stop, delete or save a response as a memory.
+- Added host-local SenseVoice transcription and editable glossary drafts. Check the text and explicitly send it after confirmation.
+- Added revisioned, expiring memories, reply preferences, weekly comparison skills, a private inbox, one-time skips and pause/resume. Keep the latest `tasks.sqlite.safety` when restoring older data. See the usage guide.
+
+- Open `/weave/compare/` in an authenticated DSH Web session to compare lead time and price for one product, inspect citations, stop queued tasks and revisit history after restart. Limited to the local owner and structured text.
 - Target DSH `0.3.0-rc.1` and Cordis `4.2.0` for the development preview, tested with Node.js `26.15.0`.

@@ -1,32 +1,38 @@
 # Weave
 
-[简体中文](README-zh.md) · [Documentation](docs/README.md) · [Acceptance record](docs/demo-acceptance.md)
+[简体中文](README-zh.md) · [Documentation](docs/README.md) · [Preview acceptance](docs/assistant-acceptance.md)
 
-Weave is a personal assistant plugin for DeepSeek Harness. This development preview compares price and lead time for one product across two editions. Check the original excerpts and revisit results after refresh or host restart.
+Open [Weave Assistant](http://127.0.0.1:3080/weave/) in the browser signed in to DSH Web. Development preview `0.1.0-dev.2` supports the local owner session only.
 
-## Try a text comparison
+## Try one task
 
-Open [Weave](http://127.0.0.1:3080/weave/) on the same computer and browser signed in to DSH Web. Use “开始对比” to run the synthetic example or replace both excerpts and give them distinct source labels.
+- **Conversation**　Ask for a summary, a draft or a plan. On Send, DSH forwards the text and up to six recent turns from that conversation via `opencode-go/deepseek-v4.1-flash`. The model runs externally without file, command or delivery tools. Conversation alone never creates a routine.
+- **Voice**　Record with “说话” or select an audio file of up to 60 seconds. Review local SenseVoice output for time, negation and recipient. Edit individual words or set glossary rules in Settings, for example `维夫=Weave`. Explicitly send after confirming the draft. If assets are missing, type instead. No cloud audio fallback.
+- **Memory**　Save, edit, expire or forget preferences, facts and unconfirmed ideas. Selecting “附上记忆” includes reply preferences and valid confirmed entries with a model request. Forgetting an entry does not erase previously sent conversations or older backups.
+- **Weekly reports**　Open [Compare](http://127.0.0.1:3080/weave/compare/), press “开始对比” and choose “以后照这次做”. Save the skill and separately confirm its routine. Run once, edit, skip, pause, resume or suppress one delivery. Find results in your private inbox.
 
-| Edition | Example excerpt |
-| --- | --- |
-| Previous | A1: lead time 6 weeks, price 50 CNY. |
-| Current | A1: lead time 7 weeks, price 50 CNY. |
+Comparison skills handle structured lead times and prices for one product, for example “A1: lead time 6 weeks, price 50 CNY.” and “A1: lead time 7 weeks, price 50 CNY.” They make no model calls. Fixed snapshots repeat the selected pair. For changing data, choose “每次重新读取本机目录” and place two UTF-8 files in `$DSH_HOME/weave/sources/` named `previous.txt` and `current.txt`. You supply updates. Missing files pause the routine.
 
-“Compare only A1 lead time” narrows the request. Use clear product identifiers, numbers, currencies and units. Check the reported gaps for unsupported formats, incompatible units or conflicting evidence. Stop queued work before execution. Completed results remain in “任务记录”.
+Weekly schedules use Beijing time. DSH Web must stay running, but the page may close. Missed slots default to skip, or optionally catch up once for the latest. The Cordis timer inside DSH supplies wake-ups without creating native chat reminders.
 
-This page uses local rules. It never invokes a model automatically or follows source labels as addresses. Submissions and results persist in `$DSH_HOME/weave/tasks.sqlite`. Access is limited to the DSH owner session on loopback. Speech, personal memory and weekly delivery are not enabled yet.
+## Installation, tests and rollback
 
-## Build and install
-
-Use Node.js `26.15.0`, pnpm `10.34.5` and DSH `0.3.0-rc.1`. Skip installation if the preview is already installed. Back up the Web profile before first installation. Run these commands from the repository root. Preserve the archive used for installation or copy it to a stable location and adjust the path.
+Skip installation if already installed. Use Node.js `26.15.0`, pnpm `10.34.5` and DSH `0.3.0-rc.1`. Back up the Web profile and run from the repository root. Keep the archive used for installation or copy it to a stable location first.
 
 ```sh
 pnpm install --frozen-lockfile
 pnpm pack:plugin
-dsh plugin --profile web add "$PWD/out/dsh-plugin-weave-0.1.0-dev.1.tgz" --ignore-scripts
+dsh plugin --profile web add "$PWD/out/dsh-plugin-weave-0.1.0-dev.2.tgz" --ignore-scripts
 ```
 
-Restart the existing DSH Web service. If there is no running service, use `dsh web --host 127.0.0.1 --port 3080`. Start with the DSH sign-in flow. Keep launch links containing tokens private. For a 401 response, use the browser signed in to this host. Avoid starting a second service on the same port.
+Restart the existing service. If none is running, start `dsh web --host 127.0.0.1 --port 3080`. Keep launch tokens private. For a 401, use the browser authenticated to DSH. The selected route requires an OpenCode Go account in DSH model settings. Local speech requires DSH SenseVoice INT8, tokens and Silero VAD assets.
 
-To uninstall, run `dsh plugin --profile web remove dsh-plugin-weave` and restart. Uninstall preserves SQLite data. Back up data before rollback, reinstall the previous tested archive and avoid forcing older code to open a newer storage schema.
+The default `DSH_HOME` is `~/.dsh`. Tasks and conversations live in `weave/tasks.sqlite`. Keep the latest independent `weave/tasks.sqlite.safety` journal of revocations, revisions and budget usage. Protect both separately. Quiesce writes before taking a snapshot and rehearsing recovery into a new directory. These commands never overwrite the live profile. Host credentials, models and external source files are excluded.
+
+```sh
+pnpm build
+node scripts/backup.mjs create ~/.dsh/weave/tasks.sqlite /private/tmp/weave-backup
+node scripts/backup.mjs verify /private/tmp/weave-backup ~/.dsh/weave/tasks.sqlite.safety /private/tmp/weave-restore
+```
+
+On a stale restore, discard historical chats and obsolete memory revisions and leave routines paused. Stop recovery if journal integrity cannot be verified. Uninstall with `dsh plugin --profile web remove dsh-plugin-weave` and restart. User data is retained. Check schema compatibility before reinstalling an older tested archive.
