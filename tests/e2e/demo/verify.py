@@ -7,6 +7,7 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
+import tarfile
 import tempfile
 import time
 
@@ -16,6 +17,25 @@ ROOT = Path(__file__).resolve().parents[3]
 OUT = ROOT / 'out'
 VERSION = json.loads((ROOT / 'packages/weave/package.json').read_text())['version']
 ARCHIVE = OUT / f'dsh-plugin-weave-{VERSION}.tgz'
+
+# Reviewers can pin an older artifact without editing imports or checking out its source.
+# Keep the verified bytes in a private directory across all tests in this process.
+if 'WEAVE_TEST_ARCHIVE' in os.environ or 'WEAVE_TEST_SHA256' in os.environ:
+    source = os.environ.get('WEAVE_TEST_ARCHIVE')
+    expected = os.environ.get('WEAVE_TEST_SHA256', '').lower()
+    if not source or not re.fullmatch('[a-f0-9]{64}', expected):
+        raise ValueError('Set both WEAVE_TEST_ARCHIVE and WEAVE_TEST_SHA256')
+    _frozen = tempfile.TemporaryDirectory(prefix='weave-pinned-')
+    ARCHIVE = Path(_frozen.name)/'dsh-plugin-weave.tgz'
+    shutil.copyfile(source, ARCHIVE)
+    if sha256(ARCHIVE.read_bytes()).hexdigest() != expected:
+        raise ValueError('Weave archive checksum mismatch')
+    with tarfile.open(ARCHIVE, 'r:gz') as bundle:
+        manifest = json.load(bundle.extractfile('package/package.json'))
+    if manifest.get('name') != 'dsh-plugin-weave' or not isinstance(manifest.get('version'), str):
+        raise ValueError('Invalid Weave archive')
+    VERSION = manifest['version']
+    print('Pinned Weave', VERSION, 'SHA-256', expected)
 
 
 @contextmanager
