@@ -58,8 +58,20 @@ def run():
             page.set_input_files('#file',str(ROOT/'.weave/audio/1.wav'))
             expect(page.locator('#voice-preview')).to_be_visible(timeout=60000)
             page.click('#confirm')
-            assert page.locator('#prompt').input_value()
-            page.click('nav a[href="compare/"]')
+            draft=page.locator('#prompt').input_value()
+            assert draft
+            # Disconnect this Chrome context only, leaving the owner's network untouched.
+            page.context.set_offline(True)
+            page.click('a[href="#settings"]')
+            expect(page.locator('#online')).to_contain_text('离线')
+            page.click('#primary-link')
+            expect(page.locator('#prompt')).to_have_value(draft)
+            page.context.set_offline(False)
+            expect(page.locator('#online')).to_have_text('本机已连接',timeout=18000)
+            expect(page.locator('#prompt')).to_have_value(draft)
+            assert not page.request.get(base+'/api/v1/weave/home').json()['turns']
+            print('PASS T22 disconnected browser retained the draft without submitting on reconnect')
+            page.click('#ideas a[href="compare/"]')
             page.click('#submit')
             expect(page.locator('#status')).to_have_text('已完成',timeout=15000)
             page.reload()

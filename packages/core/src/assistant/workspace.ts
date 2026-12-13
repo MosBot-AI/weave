@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { closeSync, openSync, existsSync } from 'node:fs'
-import { transaction } from '../storage/sqlite.js'
+import { reconcileCancellations, transaction } from '../storage/sqlite.js'
 import { TaskStore, TaskStoreError, type TaskClaim } from '../tasks/index.js'
 import { initMemory, LocalMemory } from '../memory/index.js'
 import type { ProviderContext, TaskStop, ComparisonArtifact } from '../contracts/index.js'
@@ -17,6 +17,7 @@ export interface WorkspaceOptions {
   timer?: HostTimer
   directory?: string
   onQueued?: () => void
+  isolatedRestore?: boolean
 }
 
 export class Workspace extends TaskStore {
@@ -62,10 +63,12 @@ export class Workspace extends TaskStore {
         owner, timer: options.timer, directory: options.directory, now: this.now,
         context: scope => this.context(scope), onQueued: options.onQueued,
       })
-      this.restored = Boolean(identity && identity.revision !== proof?.revision)
-      if (this.restored) {
-        this.quarantine()
-      }
+      const stale = Boolean(identity && identity.revision !== proof?.revision)
+      this.restored = stale || options.isolatedRestore === true
+      transaction(this.db, () => {
+        if (this.restored) this.quarantine(stale)
+        reconcileCancellations(this.db, this.now())
+      })
       this.weekly.arm()
     } catch (error) {
       super.close()
@@ -89,19 +92,16 @@ export class Workspace extends TaskStore {
     return this.checkpoint(() => super.complete(owner, claim, result))
   }
 
-  private quarantine() {
-    transaction(this.db, () => {
-      this.db.exec(`
-        DELETE FROM turns;
-        UPDATE delivery_outbox SET state='cancelled' WHERE state='pending';
-        UPDATE runs SET state='cancelled',lease_until=NULL,token=token+1
-          WHERE state NOT IN ('completed','failed','cancelled');
-        UPDATE workspace_meta SET revision=(SELECT revision FROM safety.identity);
-      `)
-      if (this.db.prepare("SELECT 1 FROM sqlite_master WHERE name='routines'").get()) {
-        this.db.exec("UPDATE routines SET enabled=0,revision=revision+1")
-      }
-    })
+  // The caller commits the hold and final progress events in one transaction.
+  private quarantine(stale: boolean) {
+    if (stale) this.db.exec('DELETE FROM turns')
+    this.db.exec(`
+      UPDATE delivery_outbox SET state='cancelled' WHERE state='pending';
+      UPDATE runs SET state='cancelled',lease_until=NULL,token=token+1
+        WHERE state NOT IN ('completed','failed','cancelled');
+      UPDATE workspace_meta SET revision=(SELECT revision FROM safety.identity);
+      UPDATE routines SET enabled=0,revision=revision+1;
+    `)
   }
 
   context(scope: string): ProviderContext {

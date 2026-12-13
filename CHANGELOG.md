@@ -6,6 +6,8 @@
 
 ### Added
 
+- Added a versioned snapshot manifest with creation time and checksum. Existing backups remain readable.
+
 - Added one persistent main thread, isolated side chats and individual quotes. Legacy chats stay separate. Returning a quote requires explicit submission.
 
 - Added an opt-in scoped HTTPS gateway, one-time pairing, session rotation, live revocation and voice time review. LAN access defaults off.
@@ -21,3 +23,4 @@
 - Switching between main and side chats or using browser Back no longer lets an unconfirmed recording overwrite another draft.
 - Local voice review flags possible draft-only homophones and preserves the transcript. Editing a confirmed draft requires fresh confirmation.
 - Restart recovery records each missed weekly report and runs only the latest if requested. No migration is needed. Gaps already lost on older builds are not backfilled.
+- Restored tasks now report cancellation to reconnecting clients. Startup repairs missing cancellation events from earlier restores without replaying work.

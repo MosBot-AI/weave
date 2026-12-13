@@ -1,5 +1,7 @@
 # Weave 文档
 
+[备份恢复与复测](recovery-zh.md)
+
 [W14 复核修复与复测](w14-review-zh.md)
 
 [主会话、旁聊与引用](main-conversation-zh.md)

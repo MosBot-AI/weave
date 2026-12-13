@@ -4,7 +4,7 @@
 
 [简体中文](README-zh.md) · [Documentation](docs/README.md) · [Preview acceptance](docs/assistant-acceptance.md)
 
-Open [Weave Assistant](http://127.0.0.1:3080/weave/) in the browser signed in to DSH Web. Development preview `0.1.0-beta.3` defaults to local owner access only.
+Open [Weave Assistant](http://127.0.0.1:3080/weave/) in the browser signed in to DSH Web. Development preview `0.1.0-beta.4` defaults to local owner access only.
 
 [Device pairing and permissions](docs/device-access.md)
 
@@ -26,7 +26,7 @@ Skip installation if already installed. Use Node.js `26.15.0`, pnpm `10.34.5` an
 ```sh
 pnpm install --frozen-lockfile
 pnpm pack:plugin
-dsh plugin --profile web add "$PWD/out/dsh-plugin-weave-0.1.0-beta.3.tgz" --ignore-scripts
+dsh plugin --profile web add "$PWD/out/dsh-plugin-weave-0.1.0-beta.4.tgz" --ignore-scripts
 ```
 
 Restart the existing service. If none is running, start `dsh web --host 127.0.0.1 --port 3080`. Keep launch tokens private. For a 401, use the browser authenticated to DSH. The selected route requires an OpenCode Go account in DSH model settings. Local speech requires DSH SenseVoice INT8, tokens and Silero VAD assets.
@@ -38,5 +38,7 @@ pnpm build
 node scripts/backup.mjs create ~/.dsh/weave/tasks.sqlite /private/tmp/weave-backup
 node scripts/backup.mjs verify /private/tmp/weave-backup ~/.dsh/weave/tasks.sqlite.safety /private/tmp/weave-restore
 ```
+
+[Backup, recovery and retest](docs/recovery.md)
 
 On a stale restore, discard historical chats and obsolete memory revisions and leave routines paused. Stop recovery if journal integrity cannot be verified. Uninstall with `dsh plugin --profile web remove dsh-plugin-weave` and restart. User data is retained. Check schema compatibility before reinstalling an older tested archive.
