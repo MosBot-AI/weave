@@ -112,7 +112,10 @@ function showView() {
   menu(false)
   const [page] = location.hash.slice(1).split('/')
   current = Object.hasOwn(labels, page) ? page : 'chat'
-  if (current!=='chat') thread=undefined
+  if (current!=='chat') {
+    voice.cancelPreview()
+    thread=undefined
+  }
   $('section-name').textContent = labels[current]
   for (const key in labels) $(key).hidden = key !== current
   for (const a of document.querySelectorAll('nav a')) {
@@ -137,13 +140,15 @@ function chooseThread() {
   thread = id==='new' ? undefined : state.threads.some(t=>t.id===id) ? id : state.mainThread
   const nextKey = keyFor(thread)
   if (draftKey!==nextKey) {
-    if (draftKey) drafts.set(draftKey,{text:$('prompt').value,reference,pending,memory:$('include-memory').checked})
+    const confirmation=voice.leave()
+    if (draftKey) drafts.set(draftKey,{confirmation,text:$('prompt').value,reference,pending,memory:$('include-memory').checked})
     const saved=drafts.get(nextKey)
     $('prompt').value=saved?.text ?? ''
     $('include-memory').checked=Boolean(saved?.memory)
     reference=saved?.reference
     pending=saved?.pending
     draftKey=nextKey
+    voice.restore(saved?.confirmation)
   }
   const primary=thread===state.mainThread
   $('section-name').textContent=primary?'主会话':'旁聊'
@@ -169,7 +174,7 @@ function newChat() {
   if (voice.busy()) return notice('请先处理语音草稿。')
   if (draftKey==='new' && ($('prompt').value || reference)) {
     if (!confirm('丢弃这段未发送的旁聊草稿？')) return
-    $('prompt').value=''
+    clearPrompt()
     reference=pending=null
   }
   jump('#chat/new')
@@ -215,6 +220,7 @@ $('mobile-new').onclick = $('new-chat').onclick = newChat
 window.addEventListener('hashchange', () => { notice(); showView(); refresh() })
 for (const b of document.querySelectorAll('[data-template]')) b.onclick = () => {
   if (voice.busy()) return notice('请先处理语音草稿。')
+  clearPrompt()
   $('prompt').value = b.dataset.template
   $('prompt').focus()
 }
@@ -277,7 +283,12 @@ function renderChat() {
         }))
       response.append(row)
     } else if (turn.status !== 'running') {
-      response.append(button('重新编辑',() => { $('prompt').value = turn.prompt; $('prompt').focus() }))
+      response.append(button('重新编辑',() => {
+        if (voice.busy()) return notice('请先处理语音草稿。')
+        clearPrompt()
+        $('prompt').value = turn.prompt
+        $('prompt').focus()
+      }))
     }
     messages.append(response)
   }
@@ -298,11 +309,16 @@ $('erase').onclick = () => execute($('erase'),async () => {
     older.clear()
     drafts.delete(thread)
     reference=pending=null
-    $('prompt').value=''
+    clearPrompt()
     await refresh()
     jump('#chat')
   }
 })
+
+function clearPrompt() {
+  voice.leave()
+  $('prompt').value=''
+}
 
 $('prompt').onkeydown = event => {
   if (event.key === 'Enter' && !event.shiftKey && !event.isComposing && !matchMedia('(pointer:coarse)').matches) {
@@ -327,7 +343,7 @@ $('compose').onsubmit = event => {
       drafts.delete(keyFor(target))
       if (draftKey===keyFor(target)) {
         pending=reference=null
-        $('prompt').value=''
+        clearPrompt()
         drawReference()
       }
       await refresh()
@@ -473,6 +489,7 @@ async function refresh() {
     $('online').dataset.live = 'false'
     if (error.status === 401 || error.status === 403) {
       state = null
+      clearPrompt()
       drafts.clear(); older.clear(); reference=pending=null
       for (const key in labels) $(key).hidden = true
       $('recent').replaceChildren()

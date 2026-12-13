@@ -15,3 +15,9 @@
 
 - Open `/weave/compare/` in an authenticated DSH Web session to compare lead time and price for one product, inspect citations, stop queued tasks and revisit history after restart. Limited to the local owner and structured text.
 - Target DSH `0.3.0-rc.1` and Cordis `4.2.0` for the development preview, tested with Node.js `26.15.0`.
+
+### Fixed
+
+- Switching between main and side chats or using browser Back no longer lets an unconfirmed recording overwrite another draft.
+- Local voice review flags possible draft-only homophones and preserves the transcript. Editing a confirmed draft requires fresh confirmation.
+- Restart recovery records each missed weekly report and runs only the latest if requested. No migration is needed. Gaps already lost on older builds are not backfilled.

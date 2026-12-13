@@ -76,6 +76,8 @@ def accept(home, env, browser, opts):
             expect(page.locator('#voice-preview')).to_be_visible(timeout=60000)
             assert page.locator('#prompt').input_value().strip()
             expect(page.locator('#send')).to_be_disabled()
+            expect(page.locator('#fields')).to_contain_text('20:00')
+            expect(page.locator('#fields')).to_contain_text('仅草稿')
             page.fill('#prompt','早八点，不，晚上八点，只拟稿。')
             expect(page.locator('#fields')).to_contain_text('20:00')
             expect(page.locator('#fields')).to_contain_text('仅草稿')
@@ -90,6 +92,8 @@ def accept(home, env, browser, opts):
             print('PASS local ASR: 20 non-empty transcripts, editable confirmation. No accuracy claim.')
         if opts.model:
             page.fill('#prompt','请用中文简短回答：一周有多少天？')
+            if page.locator('#voice-preview').is_visible():
+                page.click('#confirm')
             page.click('#send')
             expect(page.locator('.reply button').first).to_be_visible(timeout=90000)
             text = page.locator('.reply').first.inner_text()
