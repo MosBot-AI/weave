@@ -56,7 +56,7 @@ export async function startDeviceGateway(config: DeviceGatewayConfig, registry: 
       }
       if (!req.url?.startsWith('/') || req.url.startsWith('//')) throw new TaskStoreError(400,'invalid_path')
       const path = new URL(req.url, endpoint).pathname
-      if (path === '/weave/pair/' || path === '/weave/pair.js' || path === '/weave/home.css') {
+      if (path === '/weave/pair/' || path === '/weave/pair.js' || path === '/weave/session.js' || path === '/weave/home.css') {
         return page(req,res)
       }
       if (method==='POST' && (path==='/api/v1/weave/auth/pair' || path==='/api/v1/weave/auth/refresh')) {
@@ -87,6 +87,10 @@ export async function startDeviceGateway(config: DeviceGatewayConfig, registry: 
           return
         }
         throw error
+      }
+      if (path==='/api/v1/weave/auth/session' && method==='GET') {
+        res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify(session.device))
+        return
       }
       if (path==='/' && !write) return void res.writeHead(303,{Location:'/weave/'}).end()
       if (path.startsWith('/weave')) return page(req,res)

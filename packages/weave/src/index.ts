@@ -25,19 +25,23 @@ const assets = new Map([
   ['/weave/home.css', ['home.css', 'text/css']],
   ['/weave/home.js', ['home.js', 'text/javascript']],
   ['/weave/voice.js', ['voice.js', 'text/javascript']],
+  ['/weave/pair/', ['pair.html','text/html']],
+  ['/weave/pair.js', ['pair.js','text/javascript']],
+  ['/weave/session.js', ['session.js','text/javascript']],
+  ['/weave/devices.js', ['devices.js','text/javascript']],
   ['/weave/weekly.js', ['weekly.js', 'text/javascript']],
   ['/weave/compare/', ['index.html', 'text/html']],
   ['/weave/compare/app.js', ['app.js', 'text/javascript']],
   ['/weave/compare/style.css', ['style.css', 'text/css']],
 ])
 
-function page(req: IncomingMessage, res: ServerResponse) {
+function page(req: IncomingMessage, res: ServerResponse, device = false) {
   const path = req.url?.split('?')[0] ?? ''
   res.setHeader('Cache-Control', 'no-store')
   if (req.method !== 'GET' && req.method !== 'HEAD') return void res.writeHead(405).end()
   if (path === '/weave' || path === '/weave/compare') return void res.writeHead(308, { Location: path + '/' }).end()
   const asset = assets.get(path)
-  if (!asset) return void res.writeHead(404).end()
+  if (!asset || (!device && path.startsWith('/weave/pair'))) return void res.writeHead(404).end()
   const [file, mime] = asset
   const bytes = readFileSync(new URL('./task/' + file, import.meta.url))
   res.writeHead(200, {
@@ -46,7 +50,10 @@ function page(req: IncomingMessage, res: ServerResponse) {
     'Referrer-Policy': 'no-referrer',
     'Content-Security-Policy': "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'; form-action 'none'",
   })
-  res.end(req.method === 'GET' ? bytes : undefined)
+  if (req.method === 'HEAD') return void res.end()
+  if (device && mime === 'text/html') {
+    res.end(bytes.toString('utf8').replace('<html lang=', '<html data-device="true" lang='))
+  } else res.end(bytes)
 }
 
 export function apply(ctx: Context, config: Config = Config.parse({})) {
@@ -105,14 +112,14 @@ export function apply(ctx: Context, config: Config = Config.parse({})) {
       }
       if (config.mobile.gateway) {
         try {
-          const shutdown = await startDeviceGateway(config.mobile.gateway,registry,api.device,page)
+          const shutdown = await startDeviceGateway(config.mobile.gateway,registry,api.device,(req,res) => page(req,res,true))
           devices.origin = config.mobile.gateway.origin
           local.effect(() => shutdown)
         } catch {
           console.warn('weave: device HTTPS unavailable. Check the configured bind address, origin and certificate.')
         }
       }
-      mount('/weave', page)
+      mount('/weave', (req,res) => page(req,res))
       mount('/api/v1/weave', (req, res, peer) => api.handle(req, res, peer?.signal))
     })
   })

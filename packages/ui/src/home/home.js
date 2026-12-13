@@ -1,3 +1,5 @@
+import { devicesPanel } from './devices.js'
+import { pairedOrigin, authorized } from './session.js'
 import { voiceControls } from './voice.js'
 import { weeklyControls } from './weekly.js'
 
@@ -51,6 +53,7 @@ const errors = {
 }
 let state, current, thread, pending, ping, voice
 let serial = 0
+let lastSync = 0
 const time = n => new Intl.DateTimeFormat('zh-CN', { month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Shanghai' }).format(n)
 $('date').textContent = new Intl.DateTimeFormat('zh-CN',{month:'long',day:'numeric',weekday:'long'}).format(new Date())
 
@@ -75,7 +78,7 @@ window.addEventListener('keydown',e => {if (e.key === 'Escape') menu(false)})
 
 async function request(path, body, key = crypto.randomUUID(), signal) {
   const wav = body instanceof Blob
-  const response = await fetch('/api/v1/weave' + path, {
+  const response = await authorized('/api/v1/weave' + path, {
     cache:'no-store', redirect:'error', credentials:'same-origin',
     signal:signal ?? AbortSignal.timeout(12000),
     ...(body && {method:'POST',body:wav ? body : JSON.stringify(body),
@@ -110,12 +113,18 @@ function showView() {
   current = Object.hasOwn(labels, page) ? page : 'chat'
   thread = current === 'chat' ? id : undefined
   $('section-name').textContent = labels[current]
+  if (current==='chat' && $('prompt').dataset.thread !== (thread ?? '')) {
+    $('prompt').dataset.thread = thread ?? ''
+    $('prompt').value = ''
+    $('include-memory').checked = false
+  }
   for (const key in labels) $(key).hidden = key !== current
   for (const a of document.querySelectorAll('nav a')) {
     if (a.hash === '#' + current) a.setAttribute('aria-current','page')
     else a.removeAttribute('aria-current')
   }
   if (state) render()
+  if (current==='settings' && !pairedOrigin) devices.load().catch(error=>notice(error.message))
   scrollTo(0,0)
 }
 
@@ -132,6 +141,7 @@ function newChat() {
 $('mobile-new').onclick = $('new-chat').onclick = newChat
 window.addEventListener('hashchange', () => { notice(); showView(); refresh() })
 for (const b of document.querySelectorAll('[data-template]')) b.onclick = () => {
+  if (voice.busy()) return notice('请先处理语音草稿。')
   $('prompt').value = b.dataset.template
   $('prompt').focus()
 }
@@ -281,7 +291,35 @@ function renderNotes() {
   if (!state.memory.length) notes.append(el('p','还没有记忆。只有你主动保存的内容才会出现在这里。','panel'))
 }
 
+const devices=devicesPanel({$,el,button,request,modal,notice})
 const weekly = weeklyControls({ $, el, button, modal, request, refresh, time, notice })
+function permissions() {
+  $('devices').hidden = pairedOrigin
+  if (!pairedOrigin || !state.device) return
+  const has = key => state.device.grants.includes(key)
+  for (const [selector, scope] of [['a[href="#chat"]','chat'],['a[href="#memory"]','memory'],
+      ['a[href="#inbox"]','reports'],['a[href="#routines"]','reports'],['a[href="compare/"]','tasks']]) {
+    for (const a of document.querySelectorAll(selector)) a.hidden=!has(scope)
+  }
+  document.querySelectorAll('a[href="/"]').forEach(a=>a.hidden=true)
+  $('new-chat').hidden=$('mobile-new').hidden=!has('chat')
+  $('memory-label').hidden=$('terms-form').hidden=!has('memory')
+  $('mic').hidden=$('upload').hidden=!has('speech')
+  $('add-skill').hidden=!has('manage')
+  for (const item of document.querySelectorAll('#routines .actions')) item.hidden=!has('manage')
+  const blocked = { chat:'chat',memory:'memory',routines:'reports',inbox:'reports' }[current]
+  $('limited').hidden=!blocked || has(blocked)
+  if (!$('limited').hidden) {
+    $(current).hidden=true
+    $('device-links').replaceChildren()
+    for (const a of document.querySelectorAll('nav a:not([hidden]),a[href="#settings"]')) {
+      const link=el('a',a.textContent,'entry')
+      link.href=a.href
+      $('device-links').append(link)
+    }
+  }
+}
+
 function render() {
   const seen = new Set()
   $('recent').replaceChildren()
@@ -298,6 +336,7 @@ function render() {
   renderChat()
   renderNotes()
   weekly.render(state)
+  permissions()
   const model = state.model
   $('model-status').replaceChildren(
     el('p','对话模型 · ' + model.route + (model.available ? '' : '（不可用）')),
@@ -316,13 +355,14 @@ async function refresh() {
     const changed = JSON.stringify(state) !== JSON.stringify(data)
     state = data
     const wasOffline = $('online').dataset.live === 'false'
-    $('online').textContent = '本机已连接'
+    lastSync = Date.now()
+    $('online').textContent = pairedOrigin ? '已连接' : '本机已连接'
     $('online').dataset.live = 'true'
     if (wasOffline) showView()
     else if (changed) render()
   } catch (error) {
     if (seq !== serial) return
-    $('online').textContent = '连接中断'
+    $('online').textContent = lastSync ? '离线 · 上次同步 '+new Date(lastSync).toLocaleTimeString() : '连接中断'
     $('online').dataset.live = 'false'
     if (error.status === 401 || error.status === 403) {
       state = null

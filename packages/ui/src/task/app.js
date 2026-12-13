@@ -1,3 +1,4 @@
+import { authorized, pairedOrigin } from '../session.js'
 const $ = id => document.getElementById(id)
 const api = '/api/v1/weave'
 const states = {
@@ -31,6 +32,8 @@ function session(key, value) {
 }
 
 const tasks = new Map()
+let allowSubmit = !pairedOrigin
+let allowManage = !pairedOrigin
 let selected = session('selected')
 let pending = session('pending')
 let busy = false
@@ -47,7 +50,7 @@ function notice(message = '', refresh = false) {
 }
 
 async function request(path, body, key) {
-  const response = await fetch(api + path, {
+  const response = await authorized(api + path, {
     credentials: 'same-origin', redirect: 'error', cache: 'no-store',
     signal: AbortSignal.timeout(12000),
     ...(body && {
@@ -91,7 +94,7 @@ function renderArtifact(artifact) {
     }
     region.append(table)
   }
-  if (artifact.changes.length) {
+  if (allowManage && artifact.changes.length) {
     const teach = element('a', '以后照这次做 →', 'teach')
     teach.href = '../#routines/save/' + encodeURIComponent(selected)
     region.append(teach)
@@ -115,7 +118,7 @@ function renderDetail() {
   $('editor').hidden = Boolean(selected)
   $('detail').hidden = !selected
   if (!selected) return
-  $('stop').hidden = !task || finalStates.has(task.state)
+  $('stop').hidden = !allowSubmit || !task || finalStates.has(task.state)
   $('stop').disabled = stopping
   $('stop').textContent = stopping ? '停止中…' : '停止任务'
   $('task-title').textContent = task?.text || '正在读取任务…'
@@ -201,9 +204,20 @@ async function sync() {
   clearTimeout(reconnect)
   stream?.close()
   try {
+    if (pairedOrigin) {
+      const sessionInfo = await request('/auth/session')
+      allowSubmit = sessionInfo.grants.includes('submit')
+      allowManage = sessionInfo.grants.includes('manage')
+      $('form').hidden = !allowSubmit
+      if (!allowSubmit) {
+        $('headline').textContent = '对比记录'
+        document.querySelector('.intro p').textContent = '这台设备拥有只读权限，点击任务记录查看原文。'
+      }
+    }
     const snapshot = await request('/snapshot')
     if (number !== requestNumber) return
     syncedAt = new Date()
+    controls()
     for (const task of snapshot.tasks) {
       if (!tasks.has(task.task_id) || tasks.get(task.task_id).revision < task.revision) {
         tasks.set(task.task_id, task)
@@ -288,7 +302,7 @@ function controls() {
   $('sample').hidden = !sample || frozen
   $('restore').hidden = sample || frozen
   $('clear').hidden = frozen || fields.every(field => !field.value)
-  $('submit').disabled = busy
+  $('submit').disabled = !allowSubmit || busy
   $('submit-label').textContent = busy ? '提交中…' : pending?.draft_id ? '确认上次提交' : '开始对比'
 }
 $('form').oninput = () => {
@@ -330,7 +344,7 @@ function remember(operation) {
 
 $('form').onsubmit = async event => {
   event.preventDefault()
-  if (busy) return
+  if (busy || !allowSubmit) return
   if (!window.isSecureContext) {
     notice('请使用本机回环地址或可信的 HTTPS 连接后再提交。')
     return

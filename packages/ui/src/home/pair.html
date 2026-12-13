@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>连接设备 · Weave</title>
+  <link rel="stylesheet" href="../home.css">
+  <script type="module" src="../pair.js"></script>
+</head>
+<body class="pair">
+  <main>
+    <div class="brand">Weave</div>
+    <form class="panel paper" id="join">
+      <h1>连接这台设备</h1>
+      <p>在主人电脑的 Weave「设置 → 设备连接」里生成一次性配对码，确认地址与当前网站一致。</p>
+      <label>配对码<input autocomplete="one-time-code" required autocapitalize="off" spellcheck="false" maxlength="64" name="code"></label>
+      <div class="actions"><button class="solid">连接</button></div>
+      <p id="message" role="status"></p>
+    </form>
+  </main>
+</body>
+</html>

@@ -66,13 +66,22 @@ def accept(home, env, browser, opts):
             page.reload()
             expect(page.locator('#online')).to_have_text('本机已连接')
             folder = ROOT/'.weave/audio'
-            page.set_input_files('#file',str(folder/'1.wav'))
+            page.click('#mic')
+            expect(page.locator('#mic')).to_have_attribute('data-recording','true')
+            page.wait_for_timeout(4200)
+            page.click('#mic')
+            expect(page.locator('#voice-preview')).to_be_visible(timeout=60000)
+            page.click('#discard')
+            page.set_input_files('#file',str(folder/'0.wav'))
             expect(page.locator('#voice-preview')).to_be_visible(timeout=60000)
             assert page.locator('#prompt').input_value().strip()
             expect(page.locator('#send')).to_be_disabled()
-            page.fill('#prompt','校对后的文字')
+            page.fill('#prompt','早八点，不，晚上八点，只拟稿。')
+            expect(page.locator('#fields')).to_contain_text('20:00')
+            expect(page.locator('#fields')).to_contain_text('仅草稿')
+            expect(page.locator('#send')).to_be_disabled()
             page.click('#confirm')
-            assert page.locator('#prompt').input_value()=='校对后的文字'
+            assert page.locator('#prompt').input_value()=='早八点，不，晚上八点，只拟稿。'
             assert state()['turns']==[]
             for n in range(20):
                 result = page.request.post(api+'/asr/transcribe',data=(folder/f'{n}.wav').read_bytes(),
@@ -156,7 +165,9 @@ def main():
         subprocess.run(['dsh','web','--help'],env=env,cwd=home,check=True,stdout=subprocess.DEVNULL)
         subprocess.run(['dsh','plugin','--profile','web','add',str(archive),'--ignore-scripts'],
                        cwd=home,env=env,check=True,timeout=120)
-        browser=pw.chromium.launch(channel='chrome',headless=True)
+        args = ['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream',
+                '--use-file-for-fake-audio-capture='+str(ROOT/'.weave/audio/1.wav')] if opts.audio else []
+        browser=pw.chromium.launch(channel='chrome',headless=True,args=args)
         try:
             accept(home,env,browser,opts)
         finally:

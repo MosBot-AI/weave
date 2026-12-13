@@ -22,6 +22,27 @@ async function wave(blob) {
   return new Blob([buffer], { type:'audio/wav' })
 }
 
+// Hints are recomputed from the editable draft. They never schedule an action.
+function review(text) {
+  const hints=[]
+  const times=[...text.matchAll(/(早上?|上午|下午|晚上?|凌晨)([0-9]{1,2}|十[一二]?|[一二三四五六七八九两])点(?:(半)|([0-5]?\d)分)?/g)]
+  for (const [,period,number,half,minutes] of times) {
+    let hour=Number(number.replace('两','二'))
+    if (Number.isNaN(hour)) hour=['零','一','二','三','四','五','六','七','八','九','十','十一','十二'].indexOf(number.replace('两','二'))
+    if (hour<0 || hour>12 || hour===12 && /晚/.test(period)) continue
+    if (/下午|晚/.test(period) && hour<12) hour+=12
+    if (period==='凌晨' && hour===12) hour=0
+    hints.push(String(hour).padStart(2,'0')+':'+(half?'30':(minutes||'0').padStart(2,'0')))
+  }
+  const output=[]
+  if (hints.length) {
+    const correction=times.length>1 && /不|改成|更正|改为/.test(text.slice(times.at(-2).index,times.at(-1).index))
+    output.push(correction?'改口后时间候选：'+hints.at(-1)+'（请核实）':'时间候选：'+hints.join('、'))
+  }
+  if (/只拟稿|只起草|仅拟稿|只写草稿|仅草稿|仅起草|只拟草稿/.test(text)) output.push('仅草稿，不执行发送')
+  return output.join(' · ')
+}
+
 export function voiceControls({ $, notice, request, ready }) {
   let job, original
   const text = $('prompt')
@@ -81,6 +102,9 @@ export function voiceControls({ $, notice, request, ready }) {
       $('raw').textContent = '原文 · '+result.original
       $('diff').textContent = [result.changes.map(t => t.heard+' → '+t.intended).join('，'),
         result.sensitive.length ? '关键语义有改动，请检查。' : '请核对时间、否定词和对象。'].filter(Boolean).join('\n')
+      const updateHints = () => $('fields').textContent = review(text.value)
+      updateHints()
+      text.addEventListener('input',updateHints,{signal:j.abort.signal})
       $('voice-preview').hidden = false
       $('mic').lastChild.textContent = '待确认'
       $('discard').textContent = '撤销'
@@ -90,7 +114,7 @@ export function voiceControls({ $, notice, request, ready }) {
   }
   $('discard').onclick = () => finish(true)
   $('confirm').onclick = () => { finish(false);text.focus() }
-  $('original').onclick = () => { text.value = original;text.focus() }
+  $('original').onclick = () => { text.value = original;text.dispatchEvent(new Event('input'));text.focus() }
   $('upload').onclick = () => $('file').click()
   $('file').onchange = () => {
     const file = $('file').files[0]

@@ -161,3 +161,12 @@ dialog form { margin-top: 16px }
   .compose-actions .solid { padding-inline: 9px }
   .compose-actions .plain { padding-inline: 5px }
 }
+body.pair { display: grid; grid-template-columns: min(94%,460px); justify-content: center; padding: 14vh 0 }
+.pair form label { margin: 20px 0 8px }
+.pair h1 { font-size: 30px }
+.pair-code { padding: 12px; border-radius: 8px; text-align: center; background: white; font: 600 22px/1.6 monospace; overflow-wrap: anywhere }
+dialog label.option { display: flex; align-items: center; gap: 12px; margin-block: 8px }
+dialog .solid { margin-top: 18px }
+.device { border-top: 1px solid var(--rule); margin-top: 15px; padding-top: 12px }
+.device strong { overflow-wrap: anywhere }
+.device .danger { color: #af422d; flex: none }
