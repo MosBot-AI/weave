@@ -42,6 +42,8 @@ Use Python 3.9+ and GitHub CLI authenticated for this private project. Updates n
 3. **Verify.** Put a sanitized verification link in `Evidence` and move to `Review`. Follow the ordinary and milestone gates above before moving to `Done`. If authorized conversion to a repository Issue occurred, close it as completed too. The script checks URL format and status. Reviewers must inspect the evidence.
 4. **Continue.** On completion the lead follows downstream links and manually promotes eligible unclaimed cards to `Ready`. On reopen recheck affected successors, preserve history and flag invalid evidence. Keep project drafts private unless authorized to convert them into public Issues.
 
+After verification, push the reviewed commit and its bilingual evidence to the corresponding GitHub development branch before closing the card. Compare the remote ref from `git ls-remote --heads origin` with `git rev-parse HEAD`. Use the full GitHub commit URL for `Evidence` and permanent links to both reports in the card body. A failed push or mismatched SHA keeps the item in `Review`. Keep milestone approval, merging to main and release authorization separate.
+
 ## Assignment and integration
 
 Windows are targets relative to T0. Fixtures and isolated tests can start early. Wait for prerequisites to pass before real integration. Q uses the demo environment in W08. W14 reruns on the real host. For cross-module cases such as T15, the named task designs the test and integration determines acceptance. This avoids making an upstream task wait for downstream code.

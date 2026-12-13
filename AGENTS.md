@@ -37,6 +37,8 @@ Weave is a DeepSeek Harness (DSH) plugin. These rules apply throughout the repos
 
 - Run one agent. A–F and Q identify responsibilities. For ordinary work, record reproducible automated checks covering the card’s completion criteria, including the revision, commands, exit codes, evidence and limitations. A passing run permits moving the card to `Done` without a second agent. W08 (demo), W14 (M1) and W21 (M2) must stay in `Review` until a human approves the tested build. W20 verifies the candidate and cannot authorize a release. Reopen affected cards if evidence becomes invalid.
 
+- After each verified batch, push reviewed code and evidence to the corresponding GitHub development branch before marking Done. Compare the remote branch SHA from `git ls-remote --heads origin` with the intended local commit. Keep a failed or unverified push in Review. Set Evidence to the full GitHub commit URL and add both report permalinks to the card. Never use the card itself as its Evidence URL. This does not authorize merging to main or publishing releases.
+
 ## Before handing off
 
 - Use pnpm for the TypeScript workspace. Commit the workspace lockfile with dependency changes. Keep credentials, personal data and local DSH state out of Git.
