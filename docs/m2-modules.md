@@ -2,7 +2,7 @@
 
 [简体中文](m2-modules-zh.md) · [Acceptance plan](implementation-guide.md)
 
-2026-12-13 · Node.js `26.15.0` · DSH `0.3.0-rc.1` · macOS arm64. Scope is limited to individual modules. W08 was approved. W14 and W21 remain subject to human review.
+2026-12-13 · Node.js `26.15.0` · DSH `0.3.0-rc.1` · macOS arm64. Scope is limited to individual modules. W08 and the W14 local preview were approved. W21 still requires human review.
 
 | Task | Implementation | Automated evidence and limits |
 | --- | --- | --- |
@@ -56,5 +56,30 @@ Timings cover warm local recognition and strategy selection. All 80 responses re
   python3 -Bu tests/e2e/demo/lifecycle.py
   swiftc -module-cache-path .weave/swift-cache examples/client/*.swift -o out/weave-client
   python3 -Bu tests/e2e/demo/transport.py
+)
+```
+
+## W16 / T08 / T21 approval recovery and lost receipts
+
+2026-12-13 · `0.2.0-rc.1` · Both builds matched SHA-256 `689ea676c3f74b05b375ba04ad039d4887615af892d02c57612e14dbe3dd8bfd`. Unpublished candidate for W20.
+
+An in-memory receiver recorded the effect and lost the acknowledgement. Restoring an approved snapshot on the earlier build permitted two submissions. The fix records the effect identity, revision and digest in the current independent journal before dispatch. Unresolved attempts permit lookup only. After two rollbacks the receiver still counted one call. Receipts cannot be attributed to a different revision. [Regression checks](../tests/workflows/receipt.test.mjs) include late completion during shutdown, concurrent lookups, failed lookup and an uncommitted outer transaction. UI draft approvals still have no external delivery path.
+
+Upgrade automatically creates `safety.approval_attempts` and imports retained attempts. Keep the latest `tasks.sqlite.safety`. Previously lost history cannot be reconstructed. Pause scheduling before rollback and retain the independent journal and verified snapshot. Never retry uncertain effects through an older build.
+
+macOS arm64, DSH 0.3.0-rc.1, Node 26.15.0 and pnpm 10.34.5. 144 Node tests and 11 workflow tests passed. An extra restricted-sandbox run did not observe a directory event. It passed again with host file-watch access. The following checks exited 0. Disposable profiles used cached public dependencies with `WEAVE_TEST_OFFLINE_DEPS=1`. The upgrade test used the W14-approved beta.6 archive.
+
+```sh
+(
+  set -e
+  pnpm typecheck
+  pnpm test
+  node --test tests/workflows/*.test.mjs
+  pnpm probe
+  pnpm pack:plugin
+  export WEAVE_TEST_ARCHIVE="$PWD/out/dsh-plugin-weave-0.2.0-rc.1.tgz"
+  export WEAVE_TEST_SHA256=689ea676c3f74b05b375ba04ad039d4887615af892d02c57612e14dbe3dd8bfd
+  python3 -Bu tests/e2e/demo/upgrade.py /path/to/dsh-plugin-weave-0.1.0-beta.6.tgz
+  python3 -Bu tests/e2e/demo/restore.py
 )
 ```

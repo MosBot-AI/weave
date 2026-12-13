@@ -2,7 +2,7 @@
 
 [English](m2-modules.md) · [验收计划](implementation-guide-zh.md)
 
-2026-12-13 · Node.js `26.15.0` · DSH `0.3.0-rc.1` · macOS arm64。以下结果只覆盖各模块。W08 已获人工确认，W14、W21 仍须人工验收。
+2026-12-13 · Node.js `26.15.0` · DSH `0.3.0-rc.1` · macOS arm64。以下结果只覆盖各模块。W08 和 W14 本机预览已获人工确认，W21 仍须人工验收。
 
 | 工单 | 实现 | 自动验收和限制 |
 | --- | --- | --- |
@@ -56,5 +56,30 @@ node --test tests/stream/*.test.mjs tests/personal/*.test.mjs tests/workflows/*.
   python3 -Bu tests/e2e/demo/lifecycle.py
   swiftc -module-cache-path .weave/swift-cache examples/client/*.swift -o out/weave-client
   python3 -Bu tests/e2e/demo/transport.py
+)
+```
+
+## W16 / T08 / T21 恢复审批与丢回执
+
+2026-12-13 · `0.2.0-rc.1` · 两次构建的 SHA-256 均为 `689ea676c3f74b05b375ba04ad039d4887615af892d02c57612e14dbe3dd8bfd`。这是供 W20 验证的候选包，未发布。
+
+用内存接收端模拟记录动作后丢失回执。旧版本恢复审批通过时的快照后，可把同一动作提交两次。修复后先在最新独立安全日志中登记动作标识、修订及摘要，再允许调用接收端。未知回执只能查询。恢复两次后接收端调用总数仍为一次。不同修订不能冒用收据。关闭中返回、并发查询、查询失败及未提交的外层事务均有[回归用例](../tests/workflows/receipt.test.mjs)。界面草稿审批仍不对外投递。
+
+升级时自动创建 `safety.approval_attempts` 并导入现存记录。必须保留最新 `tasks.sqlite.safety`。旧系统已丢失的历史无法重建。回滚前暂停调度，保留独立日志和已验证快照。不得用旧版重试结果未知的动作。
+
+macOS arm64、DSH 0.3.0-rc.1、Node 26.15.0、pnpm 10.34.5。144 项 Node 测试和 11 项工作流测试通过。受限沙箱中一次额外目录监听检查未收到事件，使用本机文件监听权限重跑通过。下列命令退出码为 0。临时 DSH 配置使用已缓存的公开依赖和 `WEAVE_TEST_OFFLINE_DEPS=1`。升级测试使用 W14 已认可的 beta.6 包。
+
+```sh
+(
+  set -e
+  pnpm typecheck
+  pnpm test
+  node --test tests/workflows/*.test.mjs
+  pnpm probe
+  pnpm pack:plugin
+  export WEAVE_TEST_ARCHIVE="$PWD/out/dsh-plugin-weave-0.2.0-rc.1.tgz"
+  export WEAVE_TEST_SHA256=689ea676c3f74b05b375ba04ad039d4887615af892d02c57612e14dbe3dd8bfd
+  python3 -Bu tests/e2e/demo/upgrade.py /path/to/dsh-plugin-weave-0.1.0-beta.6.tgz
+  python3 -Bu tests/e2e/demo/restore.py
 )
 ```

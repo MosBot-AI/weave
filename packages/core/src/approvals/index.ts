@@ -42,7 +42,23 @@ export class Approvals {
       digest TEXT NOT NULL,expires INTEGER NOT NULL,state TEXT NOT NULL,receipt TEXT,
       PRIMARY KEY(owner,id)
     ) STRICT`)
-    db.prepare("UPDATE approvals SET state='unknown' WHERE owner=? AND state='submitting'").run(owner)
+    // The independent journal is never restored from an old task snapshot.
+    // It contains the consumed identifier and receipt, without the action body.
+    db.exec(`CREATE TABLE IF NOT EXISTS safety.approval_attempts(
+      owner TEXT NOT NULL,id TEXT NOT NULL,revision INTEGER NOT NULL,digest TEXT NOT NULL,receipt TEXT,
+      PRIMARY KEY(owner,id)
+    ) STRICT`)
+    transaction(db,()=>{
+      // Import retained attempts from installations predating the journal.
+      db.prepare(`INSERT OR IGNORE INTO safety.approval_attempts(owner,id,revision,digest,receipt)
+        SELECT owner,id,revision,digest,CASE WHEN state='delivered' THEN receipt END FROM approvals
+        WHERE owner=? AND state IN ('submitting','unknown','delivered')`).run(owner)
+      db.prepare(`UPDATE approvals AS a SET
+        state=CASE WHEN a.revision<>j.revision OR a.digest<>j.digest THEN 'revoked'
+          WHEN j.receipt IS NULL THEN 'unknown' ELSE 'delivered' END,
+        receipt=CASE WHEN a.revision=j.revision AND a.digest=j.digest THEN j.receipt END
+        FROM safety.approval_attempts AS j WHERE a.owner=? AND j.owner=a.owner AND j.id=a.id`).run(owner)
+    })
   }
 
   list() {
@@ -85,29 +101,52 @@ export class Approvals {
   }
 
   async dispatch(id:string,revision:number,action:Action,receiver:Receiver,allowed:()=>boolean) {
+    if (this.db.isTransaction) throw new TaskStoreError(409,'invalid_transition')
     const payload=canonical(action)
+    const hash=digest(payload)
     transaction(this.db,()=>{
       if (!allowed()) throw new TaskStoreError(403,'permission_revoked')
       const result=this.db.prepare(`UPDATE approvals SET state='submitting' WHERE owner=? AND id=?
         AND revision=? AND digest=? AND state='approved' AND expires>?`)
-        .run(this.owner,id,revision,digest(payload),this.now())
+        .run(this.owner,id,revision,hash,this.now())
       if (!result.changes) throw new TaskStoreError(409,'invalid_approval')
+      const claim=this.db.prepare(`INSERT OR IGNORE INTO safety.approval_attempts(owner,id,revision,digest)
+        VALUES(?,?,?,?)`).run(this.owner,id,revision,hash)
+      if (!claim.changes) throw new TaskStoreError(409,'invalid_approval')
+      this.db.exec('UPDATE workspace_meta SET revision=revision+1; UPDATE safety.identity SET revision=revision+1;')
     })
     // No automatic retry even if the process stops between durable admission and the call.
     let receipt: string|null=null
     try { receipt=await receiver.submit(id,JSON.parse(payload)) } catch { /* Unknown until reconciled. */ }
-    this.db.prepare("UPDATE approvals SET state=?,receipt=? WHERE owner=? AND id=? AND state='submitting'")
-      .run(receipt?'delivered':'unknown',receipt,this.owner,id)
-    return receipt
+    return this.settle(id,revision,hash,receipt)
   }
 
   async reconcile(id:string,receiver:Receiver) {
     const ticket=this.require(id)
     if (ticket.state!=='unknown') return ticket.receipt
-    const receipt=await receiver.lookup(id)
-    if (receipt) this.db.prepare("UPDATE approvals SET state='delivered',receipt=? WHERE owner=? AND id=? AND state='unknown'")
-      .run(receipt,this.owner,id)
-    return receipt
+    let receipt:string|null=null
+    try { receipt=await receiver.lookup(id) } catch { /* No new proof. Keep the attempt unresolved. */ }
+    return this.settle(id,ticket.revision,ticket.digest,receipt)
+  }
+
+  private settle(id:string,revision:number,hash:string,receipt:string|null) {
+    // On shutdown leave the durable attempt unresolved for the next lookup.
+    if (!this.db.isOpen) return null
+    return transaction(this.db,()=>{
+      if (typeof receipt==='string' && receipt.trim()) {
+        this.db.prepare(`UPDATE safety.approval_attempts SET receipt=?
+          WHERE owner=? AND id=? AND revision=? AND digest=? AND receipt IS NULL`)
+          .run(receipt,this.owner,id,revision,hash)
+      }
+      const attempt=this.db.prepare(`SELECT receipt FROM safety.approval_attempts
+        WHERE owner=? AND id=? AND revision=? AND digest=?`).get(this.owner,id,revision,hash)
+      if (!attempt) throw new TaskStoreError(409,'invalid_approval')
+      const known=attempt.receipt as string|null
+      this.db.prepare(`UPDATE approvals SET state=?,receipt=?
+        WHERE owner=? AND id=? AND revision=? AND digest=? AND state IN ('submitting','unknown')`)
+        .run(known?'delivered':'unknown',known,this.owner,id,revision,hash)
+      return known
+    })
   }
 
   invalidate() {

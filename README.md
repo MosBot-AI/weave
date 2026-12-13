@@ -4,7 +4,7 @@
 
 [简体中文](README-zh.md) · [Documentation](docs/README.md) · [Voice review and slow-load retest](docs/preview-retest.md)
 
-Open [Weave Assistant](http://127.0.0.1:3080/weave/) in the browser signed in to DSH Web. Development preview `0.2.0-dev.7` defaults to local owner access only.
+Open [Weave Assistant](http://127.0.0.1:3080/weave/) in the browser signed in to DSH Web. Development preview `0.2.0-rc.1` defaults to local owner access only.
 
 [Device pairing and permissions](docs/device-access.md)
 
@@ -28,7 +28,7 @@ Skip installation if already installed. Use Node.js `26.15.0`, pnpm `10.34.5` an
 ```sh
 pnpm install --frozen-lockfile
 pnpm pack:plugin
-dsh plugin --profile web add "$PWD/out/dsh-plugin-weave-0.2.0-dev.7.tgz" --ignore-scripts
+dsh plugin --profile web add "$PWD/out/dsh-plugin-weave-0.2.0-rc.1.tgz" --ignore-scripts
 ```
 
 Restart the existing service. If none is running, start `dsh web --host 127.0.0.1 --port 3080`. Keep launch tokens private. For a 401, use the browser authenticated to DSH. The selected route requires an OpenCode Go account in DSH model settings. The default speech engine uses DSH SenseVoice INT8, tokens and Silero VAD assets. The host can also enable Whisper Large v3 Turbo. Choose the local model under Settings → Voice input.

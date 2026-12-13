@@ -32,3 +32,4 @@
 - Speech strategies filter nested provider errors and invalid confidence data. Cascaded recognition checks permission again before showing a draft.
 - Voice review now asks whether to restrict a timed or delivery request to drafting when the intent is unclear. The original transcript stays visible and edits require review again.
 - Comparison submission waits for the initial sync. A failed comparison module load can be retried without reloading the page or losing entered text.
+- Restoring an older snapshot no longer revives a consumed approval. Attempts are journaled before dispatch and uncertain receipts block resending. The additive table is created automatically. Retain the latest `tasks.sqlite.safety`.

@@ -34,6 +34,7 @@ export function workbench({$,el,button,modal,request,refresh,notice,weekly}) {
       const resolve=approve=>write('/approvals/resolve',{id:ticket.id,revision:ticket.revision,digest:ticket.digest,approve})
       nodes.push(controls(button('修改并重新核对',()=>draft(a.body,ticket)),button('拒绝',()=>resolve(false)),button('确认',()=>resolve(true),'solid')))
     }
+    if(ticket.state==='unknown')nodes.push(el('p','尚未核实回执，已阻止重复提交。'))
     modal('草稿详情',...nodes)
   }
   function handoff(flow) {
@@ -93,7 +94,8 @@ export function workbench({$,el,button,modal,request,refresh,notice,weekly}) {
       }
     }
     if(tab==='decisions') {
-      const phases={pending:'待确认',approved:'已确认',denied:'已拒绝',expired:'已过期',revoked:'已撤销'}
+      const phases={pending:'待确认',approved:'已确认',denied:'已拒绝',expired:'已过期',revoked:'已撤销',
+        submitting:'正在提交',unknown:'待核对回执',delivered:'已收到回执'}
       for(const ticket of current.approvals??[]) {
         list.append(button(ticket.payload.target+' · '+(phases[ticket.state]??ticket.state),()=>approval(ticket),'entry'))
       }
