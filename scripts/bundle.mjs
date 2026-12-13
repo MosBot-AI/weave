@@ -1,5 +1,5 @@
 import { build } from 'esbuild'
-import { copyFile, mkdir } from 'node:fs/promises'
+import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises'
 import './schema.mjs'
 
 const dist = 'packages/weave/dist'
@@ -13,6 +13,9 @@ await build({
   external: ['@deepseek-ai/cordis'],
 })
 await mkdir(dist + '/task', { recursive: true })
-for (const name of ['index.html', 'app.js', 'style.css']) {
+const { version } = JSON.parse(await readFile('packages/weave/package.json', 'utf8'))
+const html = await readFile('packages/ui/src/task/index.html', 'utf8')
+await writeFile(dist + '/task/index.html', html.replace('{{VERSION}}', version))
+for (const name of ['app.js', 'style.css']) {
   await copyFile('packages/ui/src/task/' + name, dist + '/task/' + name)
 }

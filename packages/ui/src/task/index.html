@@ -68,7 +68,7 @@
             <label for="prev-label">来源标记</label>
             <input id="prev-label" maxlength="512" value="A1 报价单 · 第 49 周" placeholder="例如，上周的报价单">
             <label for="prev-text">原文</label>
-            <textarea id="prev-text" rows="3" maxlength="32768" placeholder="粘贴上期的价格和交期…">A1: lead time 6 weeks, price 50 CNY.</textarea>
+            <textarea id="prev-text" rows="3" maxlength="32768" placeholder="粘贴上期的价格和交期…">A1：交期 6 周，报价 50 元。</textarea>
           </fieldset>
           <fieldset class="current">
             <legend>本期资料</legend>
@@ -76,7 +76,7 @@
             <label for="curr-label">来源标记</label>
             <input id="curr-label" maxlength="512" value="A1 报价单 · 第 50 周" placeholder="例如，本周的报价单">
             <label for="curr-text">原文</label>
-            <textarea id="curr-text" rows="3" maxlength="32768" placeholder="粘贴本期的价格和交期…">A1: lead time 7 weeks, price 50 CNY.</textarea>
+            <textarea id="curr-text" rows="3" maxlength="32768" placeholder="粘贴本期的价格和交期…">A1：交期 7 周，报价 50 元。</textarea>
           </fieldset>
         </div>
         <div class="actions">
@@ -105,6 +105,10 @@
         <div id="result" aria-live="polite"></div>
       </div>
     </section>
+    <footer>
+      <a href="/">返回 DSH</a>
+      <span>Weave · {{VERSION}}</span>
+    </footer>
   </main>
   <dialog id="drawer" aria-labelledby="history-title">
     <div class="row">

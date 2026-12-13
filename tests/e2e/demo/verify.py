@@ -1,0 +1,120 @@
+"""Exercise a packed Weave archive with real DSH and synthetic inputs only."""
+from contextlib import contextmanager
+from hashlib import sha256
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import tempfile
+import time
+
+from playwright.sync_api import expect, sync_playwright
+
+ROOT = Path(__file__).resolve().parents[3]
+OUT = ROOT / 'out'
+VERSION = json.loads((ROOT / 'packages/weave/package.json').read_text())['version']
+ARCHIVE = OUT / f'dsh-plugin-weave-{VERSION}.tgz'
+
+
+@contextmanager
+def web(home, env):
+    # The start URL is a credential. Keep it out of output and screenshots.
+    log = home / 'startup.log'
+    with log.open('w') as output:
+        server = subprocess.Popen(
+            ['dsh', 'web', '--host', '127.0.0.1', '--port', '0', '--no-open'],
+            cwd=home, env=env, stdout=output, stderr=subprocess.STDOUT)
+        try:
+            for _ in range(300):
+                match = re.search(r'(http://127\.0\.0\.1:\d+)/\?\S+', log.read_text())
+                if match:
+                    yield match[0], match[1]
+                    return
+                if server.poll() is not None:
+                    break
+                time.sleep(0.1)
+            raise RuntimeError('No Web URL. Verify the DSH version, profile and loopback access.')
+        finally:
+            server.terminate()
+            try:
+                server.wait(6)
+            except subprocess.TimeoutExpired:
+                server.kill()
+                server.wait()
+
+
+def visit(browser, login, base):
+    page = browser.new_page(viewport={'width': 390, 'height': 844})
+    page.set_default_timeout(10000)
+    assert page.request.get(base + '/api/v1/weave/snapshot').status == 401
+    try:
+        page.goto(login, wait_until='domcontentloaded')
+    except Exception:
+        raise RuntimeError('DSH login failed') from None
+    assert page.goto(base + '/weave/', wait_until='domcontentloaded').status == 200
+    expect(page.locator('#connection')).to_have_text('已连接')
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    return page
+
+
+def run():
+    with tempfile.TemporaryDirectory(prefix='weave-demo-') as tmp, sync_playwright() as pw:
+        home = Path(tmp)
+        env = {'PATH': os.environ['PATH'], 'HOME': tmp, 'DSH_HOME': str(home / 'profile')}
+        archive = home / ARCHIVE.name
+        shutil.copyfile(ARCHIVE, archive)
+        print('SHA-256', sha256(archive.read_bytes()).hexdigest())
+        version = subprocess.check_output(['dsh', '--version'], cwd=home, env=env, text=True).strip()
+        assert version == json.loads((ROOT / 'package.json').read_text())['weave']['dshVersion']
+        subprocess.run(['dsh', 'web', '--help'], cwd=home, env=env, check=True, stdout=subprocess.DEVNULL)
+        subprocess.run(['dsh', 'plugin', '--profile', 'web', 'add', str(archive), '--ignore-scripts'],
+                       cwd=home, env=env, check=True, timeout=120)
+        browser = pw.chromium.launch(channel='chrome', headless=True)
+        with web(home, env) as (login, base):
+            page = visit(browser, login, base)
+            page.screenshot(path=str(OUT / 'weave-mobile.png'), full_page=True)
+            with page.expect_response('**/commit') as first:
+                page.click('#submit')
+            response = first.value
+            first_id = response.json()['task_id']
+            # Simulate losing the response and retrying the original commit.
+            replay = page.request.post(response.url, data=response.request.post_data_json, headers={
+                'Origin': base, 'Idempotency-Key': response.request.headers['idempotency-key']})
+            assert replay.json() == response.json()
+            expect(page.locator('#status')).to_have_text('已完成')
+            expect(page.locator('#result')).to_contain_text('交期延长 1 周，报价不变')
+            expect(page.locator('.citation')).to_have_count(2)
+            page.screenshot(path=str(OUT / 'weave-result.png'), full_page=True)
+            page.reload()
+            expect(page.locator('#status')).to_have_text('已完成')
+            page.click('#back')
+            page.click('#submit')
+            page.click('#stop')
+            expect(page.locator('#status')).to_have_text('已停止')
+            page.close()
+        with web(home, env) as (login, base):
+            page = visit(browser, login, base)
+            snapshot = page.request.get(base + '/api/v1/weave/snapshot').json()
+            assert len(snapshot['tasks']) == 2
+            cancelled, report = snapshot['tasks']
+            assert cancelled['state'] == 'cancelled' and 'artifact' not in cancelled
+            assert report['task_id'] == first_id and report['state'] == 'completed'
+            page.set_viewport_size({'width': 1280, 'height': 850})
+            page.click('#history')
+            page.locator(f'[data-id="{first_id}"]').click()
+            expect(page.locator('.citation')).to_have_count(2)
+            page.close()
+        browser.close()
+        subprocess.run(['dsh', 'plugin', '--profile', 'web', 'remove', 'dsh-plugin-weave'],
+                       cwd=home, env=env, check=True, timeout=120)
+        with web(home, env) as (_, base):
+            request = pw.request.new_context()
+            assert request.get(base + '/api/v1/weave/health').status != 200
+            request.dispose()
+        print('PASS: DSH', version, 'install, login, SSE, evidence, retry, refresh, cancel, restart, removal')
+
+
+if __name__ == '__main__':
+    run()
