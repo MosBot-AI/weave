@@ -10,6 +10,8 @@ Read `GET /snapshot` first. Open `GET /events?cursor=N` with its cursor. Each un
 
 ## Local speech protocol v1
 
+With speech permission, `GET /home` lists local IDs and status in `speechModels` in host order, without file paths. Batch requests may select a configured ID via `X-Weave-Speech-Model`. Streaming accepts an optional `model` in `start` and retains it across resume. Omission selects the first entry. Failure never switches engines automatically. See [local speech](local-speech.md).
+
 Connect to `/api/v1/weave/voice/stream` over WSS on the gateway or same-origin WS on owner loopback. A device needs the speech grant. Start with:
 
 ```json

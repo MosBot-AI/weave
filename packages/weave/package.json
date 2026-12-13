@@ -1,6 +1,6 @@
 {
   "name": "dsh-plugin-weave",
-  "version": "0.2.0-dev.6",
+  "version": "0.2.0-dev.7",
   "private": false,
   "license": "Apache-2.0",
   "type": "module",
@@ -42,5 +42,8 @@
     "@deepseek-ai/cordis": {
       "optional": true
     }
+  },
+  "optionalDependencies": {
+    "transcribe-cpp": "0.4.1"
   }
 }

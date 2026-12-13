@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Weave HTTP API",
-    "version": "0.2.0-dev.6"
+    "version": "0.2.0-dev.7"
   },
   "servers": [
     {
@@ -3104,6 +3104,17 @@
             }
           },
           {
+            "name": "X-Weave-Speech-Model",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "sensevoice-local",
+                "whisper-large-v3-turbo"
+              ]
+            }
+          },
+          {
             "name": "X-Weave-Strategy",
             "in": "header",
             "schema": {
@@ -3434,6 +3445,20 @@
           },
           "speech": {
             "type": "string"
+          },
+          "speechModels": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "model": {
             "type": "object"

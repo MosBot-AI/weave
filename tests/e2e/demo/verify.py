@@ -38,6 +38,29 @@ if 'WEAVE_TEST_ARCHIVE' in os.environ or 'WEAVE_TEST_SHA256' in os.environ:
     print('Pinned Weave', VERSION, 'SHA-256', expected)
 
 
+def profile_env(home, profile):
+    env = {'HOME': str(home), 'DSH_HOME': str(profile), 'PATH': os.environ['PATH'], 'DSH_TELEMETRY_DISABLED': '1'}
+    # Optional offline setup for disposable macOS profiles. Copy public registry
+    # metadata only. Never inherit .npmrc, credentials or an existing DSH profile.
+    if os.environ.get('WEAVE_TEST_OFFLINE_DEPS') == '1':
+        cache = Path.home()/'Library/Caches/pnpm'
+        store = Path.home()/'Library/pnpm/store'
+        if not store.is_dir():
+            raise RuntimeError('Prepare the pnpm store or unset WEAVE_TEST_OFFLINE_DEPS')
+        registry = 'registry.npmjs.org'
+        for group in ('metadata-v1.3','metadata-full-v1.3'):
+            source = cache/group/registry
+            target = home/'Library/Caches/pnpm'/group/registry
+            for pattern in ['zod.json', 'ws.json', 'transcribe-cpp.json', 'koffi.json',
+                            '@transcribe-cpp/*.json', '@koromix/koffi-*.json']:
+                for path in source.glob(pattern):
+                    dest = target/path.relative_to(source)
+                    dest.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copyfile(path, dest)
+        env.update(npm_config_offline='true', npm_config_store_dir=str(store))
+    return env
+
+
 @contextmanager
 def web(home, env, extra_args=(), *, expose_server=False):
     # The start URL is a credential. Keep it out of output and screenshots.
@@ -84,7 +107,7 @@ def visit(browser, login, base):
 def run():
     with tempfile.TemporaryDirectory(prefix='weave-demo-') as tmp, sync_playwright() as pw:
         home = Path(tmp)
-        env = {'PATH': os.environ['PATH'], 'HOME': tmp, 'DSH_HOME': str(home / 'profile')}
+        env = profile_env(home, home/'profile')
         archive = home / ARCHIVE.name
         shutil.copyfile(ARCHIVE, archive)
         print('SHA-256', sha256(archive.read_bytes()).hexdigest())

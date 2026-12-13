@@ -1,9 +1,9 @@
 """T24. Requires explicit authorization to use the configured OpenCode Go route."""
 from pathlib import Path
-import tempfile, os, json, subprocess, shutil
+import tempfile, json, subprocess, shutil
 from playwright.sync_api import sync_playwright, expect
 from assistant import login_page
-from verify import web, OUT, ARCHIVE
+from verify import profile_env, web, OUT, ARCHIVE
 
 
 def send(page, text, count):
@@ -16,7 +16,7 @@ def send(page, text, count):
 def run():
     with tempfile.TemporaryDirectory(prefix='weave-main-') as tmp, sync_playwright() as pw:
         home=Path(tmp)
-        env={'PATH':os.environ['PATH'],'HOME':tmp,'DSH_HOME':str(home/'profile')}
+        env = profile_env(home, home/'profile')
         archive=home/ARCHIVE.name
         shutil.copyfile(ARCHIVE,archive)
         patch=home/'test.yml'

@@ -6,6 +6,8 @@
 
 ### Added
 
+- Added optional local Whisper Large v3 Turbo (GGUF) for files, the microphone and incremental captions. Configure a verified model file on the host and switch back to SenseVoice in Settings. No automatic model downloads or cloud fallback.
+
 - Added a versioned snapshot manifest with creation time and checksum. Existing backups remain readable.
 
 - Added Goals to navigation. One-off work, saving a method and tracking are separate. Existing plans retain IDs and history. Manage skills under Settings. Added live captions, note search and import, draft review and file-change triggers.

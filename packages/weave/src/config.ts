@@ -1,3 +1,4 @@
+import { isAbsolute } from 'node:path'
 import { z } from 'zod'
 
 const positive = z.int().positive()
@@ -14,7 +15,8 @@ const timezone = label.refine(zone => {
 const profiles = z.strictObject({
   private: z.strictObject({
     strategy: z.literal('fallback').default('fallback'),
-    providers: z.array(z.literal('sensevoice-local')).length(1).default(['sensevoice-local']),
+    providers: z.array(z.enum(['sensevoice-local','whisper-large-v3-turbo'])).min(1).max(2)
+      .refine(ids=>new Set(ids).size===ids.length).default(['sensevoice-local']),
     allowCloudAudio: z.literal(false).default(false),
   }).prefault({}),
   hybrid: z.strictObject({
@@ -61,8 +63,14 @@ export const Config = z.strictObject({
   speech: z.strictObject({
     activeProfile: z.literal('private').default('private'),
     profiles: profiles.prefault({}),
+    whisper: z.strictObject({
+      modelFile:z.string().endsWith('.gguf').refine(isAbsolute),
+      sha256:z.string().regex(/^[0-9a-f]{64}$/i),
+      language:z.enum(['zh','auto']).default('zh'),
+    }).optional(),
     vad: z.strictObject({ silenceMs: positive.default(700) }).prefault({}),
-  }).prefault({}),
+  }).refine(s=>!s.profiles.private.providers.includes('whisper-large-v3-turbo') || !!s.whisper,
+    'Whisper requires a local model file and SHA-256').prefault({}),
   correction: z.strictObject({
     policy: z.literal('confirm_semantic_change').default('confirm_semantic_change'),
     contextTurns: z.int().nonnegative().default(0),

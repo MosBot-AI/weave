@@ -1,6 +1,5 @@
 """T14/T15/T17. Correct a comparison, schedule a method and interrupt a queued private report."""
 from datetime import datetime, timedelta, timezone
-import os
 from pathlib import Path
 import shutil
 import signal
@@ -12,14 +11,14 @@ from uuid import uuid4
 
 from playwright.sync_api import sync_playwright
 from assistant import login_page
-from verify import ARCHIVE, web
+from verify import profile_env, ARCHIVE, web
 
 
 def run():
     with tempfile.TemporaryDirectory(prefix='weave-weekly-') as tmp, sync_playwright() as pw:
         home = Path(tmp)
         profile = home/'profile'
-        env = {'HOME': tmp, 'DSH_HOME': str(profile), 'PATH': os.environ['PATH']}
+        env = profile_env(home, profile)
         archive = home/ARCHIVE.name
         shutil.copyfile(ARCHIVE, archive)
         subprocess.run(['dsh', 'web', '--help'], cwd=home, env=env, check=True, stdout=subprocess.DEVNULL)

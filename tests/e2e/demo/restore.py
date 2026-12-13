@@ -1,7 +1,6 @@
 """T04/T18/T21 on a packed DSH install with temporary, scoped browser sessions."""
 from hashlib import sha256
 import json
-import os
 from pathlib import Path
 import shutil
 import sqlite3
@@ -12,14 +11,14 @@ from uuid import uuid4
 from playwright.sync_api import expect, sync_playwright
 from assistant import login_page
 from devices import certificate
-from verify import ARCHIVE, web
+from verify import profile_env, ARCHIVE, web
 
 
 def run():
     with tempfile.TemporaryDirectory(prefix='weave-restore-') as tmp, sync_playwright() as pw:
         home = Path(tmp)
         profile = home/'profile'
-        env = {'HOME': tmp, 'DSH_HOME': str(profile), 'PATH': os.environ['PATH']}
+        env = profile_env(home, profile)
         config, spki = certificate(home)
         patch = home/'gateway.yml'
         patch.write_text(json.dumps([{'id': 'weave', 'config': {'mobile': {'gateway': config}}}]))

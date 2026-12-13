@@ -2,7 +2,6 @@
 import argparse
 from datetime import datetime, timedelta, timezone
 import json
-import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -12,7 +11,7 @@ import statistics
 from uuid import uuid4
 
 from playwright.sync_api import expect, sync_playwright
-from verify import ARCHIVE, OUT, ROOT, VERSION, web
+from verify import profile_env, ARCHIVE, OUT, ROOT, VERSION, web
 
 
 def login_page(browser, token_url, origin):
@@ -207,7 +206,7 @@ def main():
             models=profile/'speech-to-text/sensevoice/models'
             models.parent.mkdir(parents=True)
             models.symlink_to(src,target_is_directory=True)
-        env={'HOME':tmp,'DSH_HOME':str(profile),'PATH':os.environ['PATH']}
+        env = profile_env(home, profile)
         archive=home/ARCHIVE.name
         shutil.copyfile(ARCHIVE,archive)
         subprocess.run(['dsh','web','--help'],env=env,cwd=home,check=True,stdout=subprocess.DEVNULL)

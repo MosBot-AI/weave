@@ -1,7 +1,6 @@
 """W14 regressions on one archive. Use only disposable DSH state and synthetic audio."""
 from datetime import datetime, timedelta, timezone
 from hashlib import sha256
-import os
 from pathlib import Path
 import sqlite3
 import subprocess
@@ -11,7 +10,7 @@ from uuid import uuid4
 
 from playwright.sync_api import expect, sync_playwright
 from assistant import login_page
-from verify import ARCHIVE, ROOT, web
+from verify import profile_env, ARCHIVE, ROOT, web
 
 
 def exercise(home, env, browser):
@@ -205,7 +204,7 @@ if __name__ == '__main__':
         models = profile/'speech-to-text/sensevoice/models'
         models.parent.mkdir(parents=True)
         models.symlink_to(Path.home()/'.dsh/speech-to-text/sensevoice/models', target_is_directory=True)
-        env = {'HOME': tmp, 'DSH_HOME': str(profile), 'PATH': os.environ['PATH']}
+        env = profile_env(home, profile)
         archive = home/ARCHIVE.name
         archive.write_bytes(ARCHIVE.read_bytes())
         print('SHA-256', sha256(archive.read_bytes()).hexdigest())

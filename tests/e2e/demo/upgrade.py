@@ -1,6 +1,5 @@
 """T11. Upgrade a real M1 profile, inject a future schema and rehearse recovery."""
 import json
-import os
 import shutil
 import sqlite3
 import subprocess
@@ -10,7 +9,7 @@ from pathlib import Path
 from uuid import uuid4
 from playwright.sync_api import sync_playwright, expect
 
-from verify import ARCHIVE, web
+from verify import profile_env, ARCHIVE, web
 from assistant import login_page
 
 
@@ -18,7 +17,7 @@ def run(previous):
     with tempfile.TemporaryDirectory(prefix='weave-upgrade-') as tmp, sync_playwright() as pw:
         home=Path(tmp)
         profile=home/'profile'
-        env={'PATH':os.environ['PATH'],'HOME':tmp,'DSH_HOME':str(profile)}
+        env = profile_env(home, profile)
         browser=pw.chromium.launch(channel='chrome',headless=True)
         subprocess.run(['dsh','web','--help'],env=env,cwd=home,check=True,stdout=subprocess.DEVNULL)
         def install(file):

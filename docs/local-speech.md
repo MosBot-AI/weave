@@ -1,0 +1,65 @@
+# Local speech models
+
+[简体中文](local-speech-zh.md) · [Usage](../README.md) · [Voice protocol](transport.md)
+
+## Choose a model
+
+Open [Settings](http://127.0.0.1:3080/weave/#settings) → Voice input → Local speech model. Each browser remembers its selection. The first configured entry is the default. The choice applies to the next recording, audio file or live caption session. It does not change the chat model. Voice drafts require review before manual submission.
+
+Weave keeps SenseVoice as the default on unchanged installations. To enable [Whisper Large v3 Turbo](https://huggingface.co/openai/whisper-large-v3-turbo), supply a compatible GGUF file for [transcribe.cpp](https://github.com/handy-computer/transcribe.cpp). Weave uses its own optional `transcribe-cpp@0.4.1` runtime. No Orca installation is required. A completed local model managed by Orca can be shared read-only. Weave never downloads or bundles the weights.
+
+1. Use a trusted local model. Compare `shasum -a 256 "/absolute/path/to/model.gguf"` with a trusted digest. Do not select a partial download. Leave the file in place while loaded.
+2. Back up the Web profile. Merge the following into the Weave entry in `$DSH_HOME/profiles/web/cordis.patch.yml`, keeping other settings. Replace the absolute path and checksum. Use `zh` for Mandarin with a simplified Chinese transcription prompt or `auto` for language detection. Restart DSH Web.
+
+```yaml
+- id: weave
+  config:
+    speech:
+      profiles:
+        private:
+          providers: [whisper-large-v3-turbo, sensevoice-local]
+          allowCloudAudio: false
+      whisper:
+        modelFile: /absolute/path/to/whisper-large-v3-turbo-Q8_0.gguf
+        sha256: "REPLACE_WITH_VERIFIED_SHA256"
+        language: zh
+```
+
+3. Wait for the ready indicator. A missing runtime, model or checksum match leaves Whisper unavailable. Select SenseVoice explicitly if its local assets are ready. No recording is forwarded to the cloud or another engine on failure. If Orca removes or replaces the file, stop using it, verify the replacement and update the host configuration.
+4. To revert to the old plugin, first restore the previous speech configuration and restart with its matching archive. No database migration is required. Live captions use repeated local decoding and a final full pass. A parallel second opinion temporarily needs another model instance.
+
+## W18 verification · 2026-12-13
+
+`0.2.0-dev.7`, macOS arm64, Node 26.15.0, pnpm 10.34.5, DSH 0.3.0-rc.1, Metal, local Whisper Q8_0 and SenseVoice INT8. Two builds matched the archive digest below. 138 Node tests passed. The same 20 synthetic Mandarin recordings produced the following warm HTTP round-trip results, excluding initial model loading.
+
+| Engine | Correct evening times | Exact intent phrases | P50 / P95 |
+| --- | --- | --- | --- |
+| Whisper Large v3 Turbo, zh | 20/20 | 14/20 | 1168.5 / 1178 ms |
+| SenseVoice | 20/20 | 10/20 | 132 / 160 ms |
+
+The small sample does not establish general accuracy. Whisper also misheard “只拟稿”. The preview retained the transcript, showed 20:00 and requested a draft-only decision. Switching engines survived reload. All four strategies used only the selected engine. Simulated microphone input produced provisional and final captions. No chat was submitted and the Whisper test observed zero non-loopback attempts from the browser and monitored Node sockets. No real microphone result is claimed for Whisper. The [earlier real recording](preview-retest.md) used SenseVoice on a separate M1 build.
+
+Use Chrome, Python Playwright, OpenSSL, [the compiled Swift example](transport.md), existing SenseVoice assets and synthetic WAV files from `node tests/fixtures/voice.mjs`. Use the tested model file for the digest below. Replace both sample paths. Early setup runs encountered registry resets and a plugin removal timeout. An extra live chat check timed out once. Its rerun using three synthetic questions passed on the configured OpenCode Go route. With public dependency metadata and packages cached on macOS, set `WEAVE_TEST_OFFLINE_DEPS=1` for the disposable profiles. The listed checks then exited 0. This is a module retest, with W14 still in human review.
+
+```sh
+(
+  set -e
+  pnpm install --frozen-lockfile --ignore-scripts
+  pnpm typecheck
+  pnpm test
+  pnpm probe
+  pnpm pack:plugin
+  export WEAVE_TEST_ARCHIVE="$PWD/out/dsh-plugin-weave-0.2.0-dev.7.tgz"
+  export WEAVE_TEST_SHA256=a7510577e68836b708e22df49e36f652a93c729c9170d528c074c3db55fb40d2
+  export WEAVE_WHISPER_FILE="/absolute/path/to/whisper-large-v3-turbo-Q8_0.gguf"
+  export WEAVE_WHISPER_SHA256=b2e30cc286bc9f3aba4db9099fc7403543497c05ce7100d0d83091ddfd25a183
+  python3 -Bu tests/e2e/demo/whisper.py
+  python3 -Bu tests/e2e/demo/assistant.py --audio --policies
+  python3 -Bu tests/e2e/demo/offline.py --slow
+  for t in lifecycle verify review restore weekly devices goals transport
+  do
+    python3 -Bu "tests/e2e/demo/$t.py"
+  done
+  python3 -Bu tests/e2e/demo/upgrade.py /path/to/dsh-plugin-weave-0.1.0-beta.6.tgz
+)
+```

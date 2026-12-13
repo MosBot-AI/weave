@@ -157,6 +157,7 @@ export function projectHome(data: Record<string, unknown>, device: Device) {
   return {
     goals:has('reports') ? data.goals : [], hidden:has('reports') ? data.hidden : [],
     links:has('chat') && has('tasks') ? data.links : [],
+    speechModels:has('speech') ? data.speechModels : [],
     device, model, mainThread:has('chat')?data.mainThread:undefined, threads:has('chat')?data.threads:[], turns: has('chat') ? data.turns : [], speech: has('speech') ? data.speech : 'unavailable',
     persona: has('memory') ? data.persona : undefined, memory: has('memory') ? data.memory : [],
     glossary: has('memory') ? data.glossary : undefined, skills: has('reports') ? data.skills : [],

@@ -152,17 +152,19 @@
       <div class="paper panel"><h2>模型与数据</h2><div id="model-status"></div></div>
       <div id="voice-settings" class="paper panel">
         <h2>语音输入</h2>
+        <label>本机语音模型<select id="voice-model"></select></label>
+        <p id="voice-health" role="status"></p>
         <label>识别方式<select id="voice-mode">
           <option value="batch">整段识别</option><option value="stream">实时字幕 · 本机分段</option>
         </select></label>
         <label>整段录音的识别策略<select id="strategy">
-          <option value="">自动语言 · 一次识别</option>
+          <option value="">模型默认语言 · 一次识别</option>
           <option value="fallback">主备 · 自动语言失败后再试中文</option>
           <option value="router">按语言选择 · 优先中文</option>
           <option value="cascade">先自动识别，再用中文复核</option>
           <option value="parallel_ensemble">保留两份候选供选择</option>
         </select></label>
-        <p>本浏览器生效。两种语言设置均使用本机 SenseVoice，不会把录音发到云端。实时字幕仅显示最近片段，停止后整段转写，不支持语音通话。</p>
+        <p>仅在本浏览器生效。所有策略均使用所选本机模型，不会自动换模型或把录音发到云端。实时字幕仅显示最近片段，停止后整段转写，不支持语音通话。</p>
       </div>
       <section id="skill-settings">
         <div class="between"><h2>技能</h2><button id="add-skill" data-icon="plus">保存做法</button></div>

@@ -1,5 +1,7 @@
 # Weave 文档
 
+[本机语音模型与复测](local-speech-zh.md)
+
 [语音核对与慢加载复测](preview-retest-zh.md)
 
 [W10 周报调度与 W14 复测](scheduler-acceptance-zh.md)

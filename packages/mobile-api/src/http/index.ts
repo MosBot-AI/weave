@@ -42,7 +42,7 @@ async function readBody(req: IncomingMessage) {
 export interface AssistantRoutes {
   home(): unknown
   command(path: string, body: Record<string, unknown>, key: string, signal: AbortSignal): Promise<unknown>
-  transcribe(data: Uint8Array, signal: AbortSignal, strategy?:string): Promise<unknown>
+  transcribe(data: Uint8Array, signal: AbortSignal, strategy?:string, model?:string): Promise<unknown>
 }
 
 export interface ApiOptions {
@@ -153,8 +153,9 @@ export function createMobileApi({ store, owner, origin, assistant, devices, onRe
           res.once('close', () => caller.abort())
           const combined = signal ? AbortSignal.any([signal, caller.signal]) : caller.signal
           const strategy=req.headers['x-weave-strategy']
-          if (Array.isArray(strategy)) throw new ContractError()
-          return json(res, 200, await assistant.transcribe(data, combined, strategy))
+          const model=req.headers['x-weave-speech-model']
+          if (Array.isArray(strategy) || Array.isArray(model)) throw new ContractError()
+          return json(res, 200, await assistant.transcribe(data, combined, strategy, model))
         }
         const body = await readBody(req)
         if (closed || signal?.aborted) throw new TaskStoreError(403, 'inactive_session')

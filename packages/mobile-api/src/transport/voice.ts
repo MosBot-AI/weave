@@ -4,7 +4,7 @@ import type { Duplex } from 'node:stream'
 import { WebSocket, WebSocketServer } from 'ws'
 import { type AudioFormat, type SpeechStream, type StreamEvent, StreamError, VoiceError } from '@weave/asr-core'
 
-type Factory = (format:AudioFormat,signal:AbortSignal,emit:(event:StreamEvent)=>void)=>SpeechStream
+type Factory = (format:AudioFormat,signal:AbortSignal,emit:(event:StreamEvent)=>void,model?:unknown)=>SpeechStream
 interface Recording {
   id:string
   principal:string
@@ -88,7 +88,7 @@ export class VoiceSockets {
               if (event.type==='asr_final') item.last=event
               send(item.channel,event)
             }
-          })
+          },msg.model)
           const expire=()=>{
             const item=this.recordings.get(id)
             if (!item) return

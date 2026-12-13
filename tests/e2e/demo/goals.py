@@ -1,15 +1,15 @@
 """Owner-requested Goals flow, in two synthetic browser contexts."""
 from pathlib import Path
-import tempfile, os, shutil, subprocess
+import tempfile, shutil, subprocess
 from playwright.sync_api import sync_playwright, expect
 from assistant import login_page
-from verify import web, ARCHIVE, OUT
+from verify import profile_env, web, ARCHIVE, OUT
 
 
 def run():
     with tempfile.TemporaryDirectory(prefix='weave-goals-') as tmp, sync_playwright() as pw:
         home=Path(tmp)
-        env={'PATH':os.environ['PATH'],'HOME':tmp,'DSH_HOME':str(home/'profile')}
+        env = profile_env(home, home/'profile')
         archive=home/ARCHIVE.name
         shutil.copyfile(ARCHIVE,archive)
         subprocess.run(['dsh','web','--help'],cwd=home,env=env,check=True,stdout=subprocess.DEVNULL)

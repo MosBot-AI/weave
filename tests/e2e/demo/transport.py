@@ -1,7 +1,6 @@
 """Run a native Swift client and local ASR with temporary DSH device credentials."""
 import base64
 import json
-import os
 import shutil
 import subprocess
 import tempfile
@@ -9,7 +8,7 @@ import wave
 from pathlib import Path
 
 from playwright.sync_api import expect, sync_playwright
-from verify import ARCHIVE, OUT, ROOT, web
+from verify import profile_env, ARCHIVE, OUT, ROOT, web
 from devices import certificate
 from assistant import login_page
 
@@ -17,7 +16,7 @@ from assistant import login_page
 def run():
     with tempfile.TemporaryDirectory(prefix='weave-wire-') as tmp,sync_playwright() as pw:
         home=Path(tmp)
-        env={'HOME':tmp,'DSH_HOME':str(home/'profile'),'PATH':os.environ['PATH']}
+        env = profile_env(home, home/'profile')
         config,spki=certificate(home)
         # Issue a short-lived leaf with the serverAuth usage required by Apple platforms.
         ca=home/'ca.pem'

@@ -10,6 +10,8 @@
 
 ## 本机语音协议 v1
 
+具备语音权限时，`GET /home` 的 `speechModels` 按主机顺序列出本机模型标识和状态，不含文件路径。整段录音可用 `X-Weave-Speech-Model` 请求已配置的标识。实时输入的 `start` 可带可选字段 `model`，重连仍沿用原模型。省略时使用第一项，不可用时不自动切换。见[本机语音](local-speech-zh.md)。
+
 连接 `/api/v1/weave/voice/stream`，设备入口使用 WSS，主人回环服务使用同源 WS。设备需获语音权限。第一条发送以下内容。
 
 ```json

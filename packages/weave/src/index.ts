@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import { MODEL, Workspace } from '@weave/core'
 import type { Duplex } from 'node:stream'
 import { AvailabilityPush, voicePath, VoiceSockets, createMobileApi, DeviceRegistry, startDeviceGateway } from '@weave/mobile-api'
+import { selectRecognizer } from '@weave/asr-providers'
 import { speech } from './speech.js'
 import { dshModel } from './model.js'
 import { assistantRoutes } from './assistant.js'
@@ -91,8 +92,9 @@ export function apply(ctx: Context, config: Config = Config.parse({})) {
         path: join(root, 'tasks.sqlite'), owner, limits: config.budgets,
         model: () => config.models.assistant === MODEL ? dshModel(local) : undefined,
       })
-      const voice = speech(local, join(root, '..', 'speech-to-text', 'sensevoice'))
-      const sockets=new VoiceSockets((format,signal,emit)=>voice.stream(format,signal,emit,config.speech.vad.silenceMs))
+      const voice = speech(local, join(root, '..', 'speech-to-text', 'sensevoice'),config.speech)
+      const sockets=new VoiceSockets((format,signal,emit,requested)=>
+        selectRecognizer(voice,requested).stream(format,signal,emit,config.speech.vad.silenceMs))
       local.effect(()=>server.registerUpgrade({
         path:voicePath,auth:'required',handler(req,socket,head,peer) {
           if (!peer || peer.principal.kind!=='owner' || req.socket.remoteAddress!=='127.0.0.1') return void socket.destroy()

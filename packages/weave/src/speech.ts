@@ -2,11 +2,22 @@ import type { Context } from '@deepseek-ai/cordis'
 import { realpathSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { pathToFileURL } from 'node:url'
+import type { Config } from './config.js'
+import { LocalWhisper } from './whisper.js'
 import { LocalSenseVoice, type SpeechRegistry } from '@weave/asr-providers'
 
 // Prefer a host-provided local recognizer. For the stock CLI, use its own
 // Cordis services in an isolated registry. Never install a cloud provider.
-export function speech(ctx: Context, dataRoot: string) {
+export function speech(ctx: Context, dataRoot: string, config: Config['speech']) {
+  return config.profiles.private.providers.map(id=>{
+    if (id==='sensevoice-local') return senseVoice(ctx,dataRoot)
+    const provider=new LocalWhisper(config.whisper!)
+    ctx.effect(()=>()=>provider.close())
+    return provider
+  })
+}
+
+function senseVoice(ctx: Context, dataRoot: string) {
   let registry: SpeechRegistry | undefined
   const existing = () => ctx.get('speechToText') as SpeechRegistry | undefined
   const available = () => existing()?.snapshot().providers.some(p =>

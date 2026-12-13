@@ -1,7 +1,6 @@
 """T05, T06, T22 and T23. Exercise one packed plugin in a fresh DSH Web profile."""
 from hashlib import sha256
 import json
-import os
 from pathlib import Path, PurePosixPath
 import shutil
 import subprocess
@@ -12,7 +11,7 @@ from uuid import uuid4
 
 from playwright.sync_api import sync_playwright
 from assistant import login_page
-from verify import ARCHIVE, ROOT, VERSION, web
+from verify import profile_env, ARCHIVE, ROOT, VERSION, web
 
 
 def audit(path):
@@ -46,7 +45,7 @@ def run():
     with tempfile.TemporaryDirectory(prefix='weave-lifecycle-') as tmp, sync_playwright() as pw:
         home = Path(tmp)
         profile = home/'profile'
-        env = {'HOME': tmp, 'DSH_HOME': str(profile), 'PATH': os.environ['PATH'], 'DSH_TELEMETRY_DISABLED': '1'}
+        env = profile_env(home, profile)
         archive = home/ARCHIVE.name
         shutil.copyfile(ARCHIVE, archive)
         files = audit(archive)

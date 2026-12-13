@@ -80,13 +80,15 @@ $('hide-menu').onclick = $('shade').onclick = () => menu(false)
 $('sidebar').addEventListener('click', e => { if (e.target.closest('a')) menu(false) })
 window.addEventListener('keydown',e => {if (e.key === 'Escape') menu(false)})
 
-async function request(path, body, key = crypto.randomUUID(), signal) {
+async function request(path, body, key = crypto.randomUUID(), signal, speechModel) {
   const wav = body instanceof Blob
   const response = await authorized('/api/v1/weave' + path, {
     cache:'no-store', redirect:'error', credentials:'same-origin',
     signal:signal ?? AbortSignal.timeout(12000),
     ...(body && {method:'POST',body:wav ? body : JSON.stringify(body),
-      headers:{'Idempotency-Key':key,'Content-Type':wav ? 'audio/wav' : 'application/json',...(wav && $('strategy').value ? {'X-Weave-Strategy':$('strategy').value} : {})}}),
+      headers:{'Idempotency-Key':key,'Content-Type':wav ? 'audio/wav' : 'application/json',
+        ...(wav && speechModel ? {'X-Weave-Speech-Model':speechModel} : {}),
+        ...(wav && $('strategy').value ? {'X-Weave-Strategy':$('strategy').value} : {})}}),
   })
   if (!response.ok) {
     const code = (await response.json().catch(() => null))?.error?.code
@@ -477,12 +479,13 @@ function render() {
   renderNotes()
   work.render(state)
   permissions()
+  voice.updateModels(state.speechModels ?? [])
   const model = state.model
   $('model-status').replaceChildren(
     el('p','对话模型 · ' + model.route + (model.available ? '' : '（不可用）')),
     el('p',model.billing==='subscription' ? '按现有订阅使用，不自动切换付费线路。' : '今日费用预留 · '+model.reservedCost+' / '+model.costLimit+' '+model.currency),
     el('p','今日用量（含预留） · '+model.used.toLocaleString()+' / '+model.limit.toLocaleString()+' Token'),
-    el('p','语音 · '+(voice.ready()?'SenseVoice 本机识别':'暂不可用，请检查本地模型')),
+    el('p',state.speechModels?.length?'语音 · '+voice.description():'语音 · 未授权'),
     el('p','报告只投递到本机收件箱。对话、记忆和任务保存在本机。'))
 }
 
@@ -516,13 +519,13 @@ async function refresh() {
     }
   } finally {
     if (seq === serial) {
-      const active = ['checking', 'loading', 'waking'].includes(state?.speech) || state?.turns.some(t => t.status === 'running') || state?.activity.some(a => a.status === 'queued')
+      const active = state?.speechModels?.some(m=>['checking','loading','waking'].includes(m.status)) || state?.turns.some(t => t.status === 'running') || state?.activity.some(a => a.status === 'queued')
       ping = setTimeout(refresh, active ? 700 : 15000)
     }
   }
 }
 
-voice = voiceControls({ $, notice, request, ready: () => ['standby','ready','waking'].includes(state?.speech) })
+voice = voiceControls({ $, notice, request, changed: render })
 showView()
 refresh()
 window.addEventListener('online',refresh)

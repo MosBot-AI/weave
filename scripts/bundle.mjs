@@ -10,7 +10,7 @@ await build({
   platform: 'node',
   target: 'node24',
   outfile: dist + '/plugin.js',
-  external: ['@deepseek-ai/cordis', 'ws'],
+  external: ['@deepseek-ai/cordis', 'ws', 'transcribe-cpp'],
 })
 await mkdir(dist + '/task', { recursive: true })
 const { version } = JSON.parse(await readFile('packages/weave/package.json', 'utf8'))

@@ -1,4 +1,4 @@
-export async function liveInput(stream, signal, caption, finished, fail) {
+export async function liveInput(stream, signal, caption, finished, fail, model) {
   const ctx=new AudioContext({sampleRate:16000})
   let source, node, socket, seq=0, through=0, sent=0, utterance, stopped=false, done=false
   let finishing=false, attempts=0, timeout
@@ -62,7 +62,7 @@ export async function liveInput(stream, signal, caption, finished, fail) {
     socket=new WebSocket(location.origin.replace(/^http/,'ws')+'/api/v1/weave/voice/stream')
     socket.onopen=()=>{
       if(utterance)send({type:'resume',utterance_id:utterance})
-      else send({type:'start',version:1,location:'host-local',format:{codec:'pcm16le',sampleRate:16000,channels:1}})
+      else send({type:'start',version:1,location:'host-local',model,format:{codec:'pcm16le',sampleRate:16000,channels:1}})
     }
     socket.onmessage=event=>{
       if(done)return

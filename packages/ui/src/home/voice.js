@@ -27,6 +27,10 @@ const draftOnly = '只拟稿，不对外发送。'
 
 // Hints are recomputed from the editable draft. They never schedule an action.
 function review(text) {
+  // Normalize common Traditional Chinese characters for hints only.
+  text = text.replaceAll('點','点').replaceAll('擬','拟')
+    .replaceAll('給','给').replaceAll('發','发').replaceAll('別','别').replaceAll('時','时')
+    .replaceAll('僅','仅').replaceAll('兩','两').replaceAll('轉','转').replaceAll('郵','邮')
   const hints=[]
   const times=[...text.matchAll(/(早上?|上午|下午|晚上?|凌晨)([0-9]{1,2}|十[一二]?|[一二三四五六七八九两])点(?:(半)|([0-5]?\d)分)?/g)]
   for (const [,period,number,half,minutes] of times) {
@@ -57,8 +61,33 @@ function review(text) {
   return { hints:output.join(' · '), ask }
 }
 
-export function voiceControls({ $, notice, request, ready }) {
+export function voiceControls({ $, notice, request, changed }) {
   let job, original, confirmed
+  const selector = $('voice-model')
+  const label = id => id==='whisper-large-v3-turbo'?'Whisper Large v3 Turbo':'SenseVoice'
+  let models = [], preference
+  try { preference = localStorage.getItem('weave.voice-model') } catch {}
+  const phase = () => models.find(m=>m.id===selector.value)?.status
+  const ready = () => ['standby','ready','waking'].includes(phase())
+  function description() {
+    if (!selector.value) return '未配置'
+    const state = ready()?'本机识别可用': ['checking','loading'].includes(phase())?'正在校验和加载':'暂不可用，请检查本地模型'
+    return label(selector.value)+' · '+state
+  }
+  function updateModels(available) {
+    if (JSON.stringify(available)!==JSON.stringify(models)) {
+      models=available
+      selector.replaceChildren(...models.map((m,i)=>new Option(label(m.id)+(i?'':'（主机默认）'),m.id)))
+      if (preference && models.some(m=>m.id===preference)) selector.value=preference
+    }
+    $('voice-health').textContent=description()
+    $('mic').title=description()
+  }
+  selector.onchange = () => {
+    preference = selector.value
+    try { localStorage.setItem('weave.voice-model',preference) } catch {}
+    changed()
+  }
   for (const id of ['voice-mode','strategy']) {
     const key='weave.'+id
     try {
@@ -148,14 +177,14 @@ export function voiceControls({ $, notice, request, ready }) {
   }
   function begin() {
     if (!ready()) {
-      notice('本机 SenseVoice 未就绪。不会自动上传录音，请使用文字。')
+      notice(description()+'。可在设置中选择其他本机模型或使用文字。')
       return
     }
     notice()
     text.readOnly = true
     $('discard').hidden = false
     $('send').disabled = $('mic').disabled = $('upload').disabled = true
-    return job = { input:text.value, abort:new AbortController() }
+    return job = { input:text.value, model:selector.value, abort:new AbortController() }
   }
   function fail(j, error) {
     if (j !== job) return
@@ -168,12 +197,12 @@ export function voiceControls({ $, notice, request, ready }) {
     stopTracks(j)
     $('mic').disabled = true
     $('mic').lastChild.textContent = '识别中'
-    status('正在本机识别，不会把录音发给模型。')
+    status(label(j.model)+' 正在本机识别，不会上传到云端。')
     try {
       const data = await wave(blob)
       if (job !== j) return
       const result = await request('/asr/transcribe',data,crypto.randomUUID(),
-        AbortSignal.any([j.abort.signal,AbortSignal.timeout(95000)]))
+        AbortSignal.any([j.abort.signal,AbortSignal.timeout(95000)]),j.model)
       if (job !== j) return
       preview(j,result)
     } catch (error) { fail(j,error) }
@@ -248,7 +277,7 @@ export function voiceControls({ $, notice, request, ready }) {
         j.live=await liveInput(j.stream,j.abort.signal,
           value=>{if (job===j)status('临时字幕 · '+value)},
           (value,confirm)=>{j.confirm=confirm;preview(j,{text:value,original:value,changes:[],sensitive:[]})},
-          error=>fail(j,error))
+          error=>fail(j,error),j.model)
         if(job!==j)return stopTracks(j)
         j.timeout=setTimeout(()=>j.live.stop(),58000)
         $('mic').disabled=false
@@ -271,5 +300,5 @@ export function voiceControls({ $, notice, request, ready }) {
     } catch (error) { fail(j,error) }
   }
   window.addEventListener('pagehide',() => finish(true))
-  return { ready, busy:needsReview, cancelPreview, leave, restore }
+  return { updateModels, description, busy:needsReview, cancelPreview, leave, restore }
 }

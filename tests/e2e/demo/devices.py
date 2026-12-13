@@ -2,7 +2,6 @@
 import base64
 import hashlib
 import json
-import os
 from pathlib import Path
 import shutil
 import socket
@@ -10,7 +9,7 @@ import subprocess
 import tempfile
 
 from playwright.sync_api import expect, sync_playwright
-from verify import ARCHIVE, OUT, web
+from verify import profile_env, ARCHIVE, OUT, web
 
 
 def certificate(home):
@@ -82,7 +81,7 @@ def check(browser, home, login, base, origin):
 def run():
     with tempfile.TemporaryDirectory(prefix='weave-devices-') as tmp,sync_playwright() as pw:
         home=Path(tmp)
-        env={'HOME':tmp,'DSH_HOME':str(home/'profile'),'PATH':os.environ['PATH']}
+        env = profile_env(home, home/'profile')
         config,spki=certificate(home)
         patch=home/'gateway.yml'
         patch.write_text(json.dumps([{'id':'weave','config':{'mobile':{'gateway':config}}}]))

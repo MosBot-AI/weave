@@ -1,6 +1,5 @@
 """T22. Observe browser and Node socket attempts with all model assets preloaded."""
 import argparse
-import os
 import shutil
 import subprocess
 import tempfile
@@ -9,7 +8,7 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 from playwright.sync_api import sync_playwright, expect
-from verify import ARCHIVE, ROOT, web
+from verify import profile_env, ARCHIVE, ROOT, web
 
 
 def open_comparison(page,base,slow):
@@ -61,7 +60,7 @@ def run(slow=False):
         models=profile/'speech-to-text/sensevoice/models'
         models.parent.mkdir(parents=True)
         models.symlink_to(Path.home()/'.dsh/speech-to-text/sensevoice/models',target_is_directory=True)
-        env={'HOME':tmp,'DSH_HOME':str(profile),'PATH':os.environ['PATH'],'DSH_TELEMETRY_DISABLED':'1'}
+        env = profile_env(home, profile)
         path=home/ARCHIVE.name
         shutil.copyfile(ARCHIVE,path)
         subprocess.run(['dsh','web','--help'],cwd=home,env=env,check=True,stdout=subprocess.DEVNULL)

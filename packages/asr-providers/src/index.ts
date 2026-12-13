@@ -8,18 +8,13 @@ export interface SpeechRegistry {
   transcribe(spec: { provider: { info: ProviderInfo } }, signal: AbortSignal): Promise<{ text: string }>
 }
 
-export class LocalSenseVoice implements BatchProvider {
-  readonly id = 'sensevoice-local'
+export abstract class LocalRecognizer implements BatchProvider {
+  abstract readonly id: string
+  abstract status(): string
+  protected abstract decode(wave:Buffer,signal:AbortSignal,language:string): Promise<string>
+  protected readonly language: string = 'auto'
   readonly location = 'host-local'
   private busy = false
-
-  constructor(private readonly registry: () => SpeechRegistry | undefined) {}
-
-  status() {
-    const info = this.registry()?.snapshot().providers.find(p =>
-      p.id === this.id && p.location === this.location)
-    return info?.preparation?.phase ?? 'unavailable'
-  }
 
   capabilities() {
     const phase=this.status()
@@ -33,7 +28,7 @@ export class LocalSenseVoice implements BatchProvider {
   }
 
   async transcribe(bytes: Uint8Array, signal: AbortSignal) {
-    return this.local(bytes,signal,'auto')
+    return this.local(bytes,signal,this.language)
   }
 
   // The two local candidates are language hints on one engine. No unrelated
@@ -59,22 +54,44 @@ export class LocalSenseVoice implements BatchProvider {
     signal.throwIfAborted()
     if (!admitted && this.busy) throw new VoiceError('speech_busy')
     const audio = normalizeWave(bytes)
-    const registry = this.registry()
-    if (!registry || !['ready', 'standby', 'waking'].includes(this.status())) {
-      throw new VoiceError('local_speech_unavailable')
-    }
+    if (!this.capabilities().batch) throw new VoiceError('local_speech_unavailable')
     this.busy = true
     try {
-      const spec = registry.resolve({ providerId: this.id, audio, language })
-      if (spec.provider.info.id !== this.id || spec.provider.info.location !== this.location) {
-        throw new VoiceError('local_speech_unavailable')
-      }
-      const result = await registry.transcribe(spec, signal)
+      const text = await this.decode(audio,signal,language)
       signal.throwIfAborted()
-      if (!result.text.trim()) throw new VoiceError('no_speech')
-      return result.text.trim()
+      if (!text.trim()) throw new VoiceError('no_speech')
+      return text.trim()
     } finally {
       if (!admitted) this.busy = false
     }
   }
+}
+
+export class LocalSenseVoice extends LocalRecognizer {
+  readonly id = 'sensevoice-local'
+  constructor(private readonly registry: () => SpeechRegistry | undefined) { super() }
+
+  status() {
+    const info = this.registry()?.snapshot().providers.find(p =>
+      p.id === this.id && p.location === this.location)
+    return info?.preparation?.phase ?? 'unavailable'
+  }
+
+  protected async decode(audio:Buffer,signal:AbortSignal,language:string) {
+    const registry = this.registry()
+    if (!registry) throw new VoiceError('local_speech_unavailable')
+    const spec = registry.resolve({ providerId: this.id, audio, language })
+    if (spec.provider.info.id !== this.id || spec.provider.info.location !== this.location) {
+      throw new VoiceError('local_speech_unavailable')
+    }
+    return (await registry.transcribe(spec, signal)).text
+  }
+}
+
+// The order comes only from the owner's private host configuration. A missing
+// provider is an error, never implicit consent to switch recognition engines.
+export function selectRecognizer(providers: readonly LocalRecognizer[], requested?:unknown) {
+  const selected = requested === undefined ? providers[0] : providers.find(p => p.id === requested)
+  if (!selected) throw new VoiceError('local_speech_unavailable')
+  return selected
 }
