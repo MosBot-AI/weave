@@ -1,5 +1,7 @@
 # Weave documentation
 
+[W10 weekly scheduling and W14 retest](scheduler-acceptance.md)
+
 [Backup, recovery and retest](recovery.md)
 
 [W14 review fixes and retest](w14-review.md)

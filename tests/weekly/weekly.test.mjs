@@ -14,9 +14,11 @@ function setup(t, missed='skip') {
   const path=join(dir,'tasks.sqlite')
   const timer=clock('2026-12-11T19:59:00+08:00')
   const pending = new Set()
+  const notices = []
   const options={
     path, directory:dir, owner:'me', now:timer.now, model:()=>undefined,
     limits:{dailyTokens:50000,maxRunSeconds:300,maxConcurrentRuns:2},
+    onQueued:()=>notices.push(timer.now()),
     timer(fn, ms) {
       const job={fn,ms}
       pending.add(job)
@@ -45,7 +47,7 @@ function setup(t, missed='skip') {
     assert.ok(claim)
     return store.complete('me',claim,compare(claim.draft))
   }
-  return {store,w,mutate,timer,plan,id,skill,current,pending,options,control,complete}
+  return {store,w,mutate,timer,plan,id,skill,current,pending,options,control,complete,notices}
 }
 
 test('T14: source re-read, delivery, read receipt, skip once and pause/resume',async t=>{
@@ -86,9 +88,11 @@ test('T16: a stale callback cannot claim a moved Friday or replace its pinned sk
   mutate(()=>w.save({...plan,time:'20:05'},{id,revision:1}))
   assert.throws(()=>mutate(()=>w.save(plan,{id,revision:1})),{code:'revision_conflict'})
   w.arm()
+  const [replacement]=pending
   timer.advance(60000)
   old.fn()
   await settle()
+  assert.deepEqual([...pending],[replacement])
   assert.equal(store.list('me').length,0)
   timer.advance(300000)
   await Promise.all([w.tick(),w.tick()])
@@ -98,11 +102,12 @@ test('T16: a stale callback cannot claim a moved Friday or replace its pinned sk
 })
 
 test('pause or change during read prevents old work. Suppression keeps work private',async t=>{
-  const {w,timer,control,store,complete}=setup(t)
+  const {w,timer,control,store,complete,notices}=setup(t)
   timer.advance(60000)
   const loading=w.tick()
   control('pause')
   await loading
+  assert.equal(notices.length,0)
   assert.equal(store.list('me').length,0)
   control('resume')
   control('suppress')
@@ -183,4 +188,70 @@ test('T20: spending and tokens survive restart, reset at Shanghai midnight and r
   assert.equal(fresh.claim('me'),null)
   assert.equal(fresh.get('me',r.task_id).error_code,'retry_exhausted')
   fresh.close()
+})
+
+
+test('T03/T06/T16: no orphaned timer after stale, repeated or paused callbacks and shutdown', async t=>{
+  const {w,pending,control,timer,mutate,plan,id,store,notices}=setup(t)
+  const [beforeEdit]=pending
+  mutate(()=>w.save({...plan,time:'20:05'},{id,revision:1}))
+  w.arm()
+  const [afterEdit]=pending
+  timer.advance(60000)
+  beforeEdit.fn()
+  await settle()
+  assert.equal(pending.size,1)
+  assert.ok(pending.has(afterEdit))
+  control('pause')
+  afterEdit.fn()
+  assert.equal(pending.size,0)
+  control('resume')
+  const [current]=pending
+  // Model the host removing its one-shot registration before dispatch.
+  pending.delete(current)
+  current.fn()
+  const [next]=pending
+  assert.equal(next.ms,300000)
+  current.fn()
+  beforeEdit.fn()
+  assert.deepEqual([...pending],[next])
+  store.close()
+  next.fn()
+  assert.equal(pending.size,0)
+  assert.deepEqual(notices,[])
+})
+
+test('T03/T16/T19: a skipped slot stays closed across edits and a Shanghai midnight wake', async t=>{
+  const {w,pending,control,timer,mutate,plan,id,store,notices,complete}=setup(t,'latest')
+  const [beforeSkip]=pending
+  control('skip')
+  const [beforeEdit]=pending
+  mutate(()=>w.save({...plan,time:'20:05'},{id,revision:2}))
+  w.arm()
+  timer.advance(6*60000)
+  beforeEdit.fn()
+  beforeSkip.fn()
+  await w.tick()
+  assert.equal(w.state().routines[0].next_due,timer.now()+week)
+  assert.equal(store.list('me').length,0)
+  mutate(()=>w.save({...plan,weekday:1,time:'00:00'},{id,revision:3}))
+  w.arm()
+  const midnight=Date.parse('2026-12-14T00:00:00+08:00')
+  assert.equal(w.state().routines[0].next_due,midnight)
+  timer.advance(midnight-timer.now())
+  await Promise.all([w.tick(),w.tick()])
+  beforeEdit.fn()
+  beforeSkip.fn()
+  await settle()
+  assert.deepEqual(notices,[midnight])
+  complete()
+  assert.equal(pending.size,1)
+  assert.deepEqual(w.state().activity.map(a=>a.status),['delivered','skipped'])
+  assert.equal(w.state().routines[0].next_due,midnight+week)
+  control('pause')
+  timer.advance(2*week+1)
+  control('resume')
+  await w.tick()
+  assert.equal(w.state().routines[0].next_due,midnight+3*week)
+  assert.equal(store.list('me').length,1)
 })

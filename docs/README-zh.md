@@ -1,5 +1,7 @@
 # Weave 文档
 
+[W10 周报调度与 W14 复测](scheduler-acceptance-zh.md)
+
 [备份恢复与复测](recovery-zh.md)
 
 [W14 复核修复与复测](w14-review-zh.md)

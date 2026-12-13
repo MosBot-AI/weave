@@ -254,10 +254,19 @@ export class Weekly {
     const due = this.db.prepare('SELECT min(next_due) AS due FROM routines r WHERE owner=? AND enabled=1 AND NOT EXISTS(SELECT 1 FROM event_rules e WHERE e.owner=r.owner AND e.routine_id=r.id)')
       .get(this.owner)?.due
     if (typeof due !== 'number') return
-    this.cancelTimer = this.options.timer(() => {
+    // Disposing a host timer may race with a callback already queued for dispatch.
+    // Only the current registration may clear its handle or wake the queue.
+    let active = true
+    const cancel = this.options.timer(() => {
+      if (!active || this.closed) return
+      active = false
       this.cancelTimer = undefined
       this.tick().catch(() => this.arm(30000))
     }, retryMs ?? Math.max(1, Math.min(2_147_000_000, due - this.options.now())))
+    this.cancelTimer = () => {
+      active = false
+      cancel()
+    }
   }
 
   async tick() {
@@ -278,9 +287,9 @@ export class Weekly {
           try { input = await this.material(r.input) } catch { /* Record the gap without invented evidence. */ }
         }
         if (this.closed) return
-        transaction(this.db, () => {
+        const queued = transaction(this.db, () => {
           const current = this.routine(r.id)
-          if (!current.enabled || current.revision !== r.revision || current.slot !== r.slot) return
+          if (!current.enabled || current.revision !== r.revision || current.slot !== r.slot) return false
           // Only the most recent slot is eligible for catch-up.
           for (let i = 0; i < count; i++) {
             this.record(r, 'gap-' + (r.slot + i * week), r.next_due + i * week, 'missed')
@@ -291,8 +300,9 @@ export class Weekly {
             WHERE owner=? AND id=?`).run(slot + week, scheduled + week, input ? 'queued' : skip ? 'missed' : 'source_unavailable',
               Number(Boolean(input) || skip), this.owner, r.id)
           this.db.exec('UPDATE workspace_meta SET revision=revision+1; UPDATE safety.identity SET revision=revision+1;')
+          return Boolean(input)
         })
-        if (input) this.options.onQueued?.()
+        if (queued) this.options.onQueued?.()
       }
     } finally {
       this.ticking = false
@@ -407,5 +417,6 @@ export class Weekly {
     this.watcher?.close()
     clearTimeout(this.debounce)
     this.cancelTimer?.()
+    this.cancelTimer = undefined
   }
 }
