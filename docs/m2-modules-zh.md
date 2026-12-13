@@ -2,7 +2,7 @@
 
 [English](m2-modules.md) · [验收计划](implementation-guide-zh.md)
 
-2026-12-13 · Node.js `26.15.0` · DSH `0.3.0-rc.1` · macOS arm64。以下结果只覆盖各模块。W08 和 W14 本机预览已获人工确认，W21 仍须人工验收。
+2026-12-13 · Node.js `26.15.0` · DSH `0.3.0-rc.1` · macOS arm64。以下结果只覆盖各模块。用户已确认 W08 演示、W14 和 [W21](m2-handoff-zh.md) 本机预览通过。
 
 | 工单 | 实现 | 自动验收和限制 |
 | --- | --- | --- |

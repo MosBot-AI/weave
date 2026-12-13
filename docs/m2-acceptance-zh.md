@@ -2,7 +2,7 @@
 
 [English](m2-acceptance.md) · [实施验收标准](implementation-guide-zh.md) · [回执修复](m2-modules-zh.md)
 
-**2026-12-13 · 本机预览的自动复验通过，可交 W21 人工复核。** W20 不批准发布。入口为[主会话](http://127.0.0.1:3080/weave/)、[目标](http://127.0.0.1:3080/weave/#goals)与[收件箱](http://127.0.0.1:3080/weave/#inbox)。
+**2026-12-13 · 本机预览的自动复验通过，用户随后已确认 [W21 本机预览](m2-handoff-zh.md)通过。** W20 不批准发布。入口为[主会话](http://127.0.0.1:3080/weave/)、[目标](http://127.0.0.1:3080/weave/#goals)与[收件箱](http://127.0.0.1:3080/weave/#inbox)。
 
 - 候选代码 [b6366bf](https://github.com/MosBot-AI/weave/commit/b6366bfa182855a257eb9dc616937ba793f4ecfe)。两次打包结果一致，固定 `dsh-plugin-weave-0.2.0-rc.1.tgz`（176995 字节），SHA-256 为 `689ea676c3f74b05b375ba04ad039d4887615af892d02c57612e14dbe3dd8bfd`。其后只补验证和说明，任何重新打包都需重新验收。
 - macOS arm64、DSH 0.3.0-rc.1、Cordis 4.2.0、Node 26.15.0、pnpm 10.34.5、无头 Chrome、Python Playwright、OpenSSL、Swift 和本机 SenseVoice。浏览器及 DSH 测试使用同一安装包和临时配置，模块检查使用同一提交对应的构建。

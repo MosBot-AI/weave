@@ -4,7 +4,7 @@
 
 ## [Unreleased]
 
-Local candidate [0.2.0-rc.1](docs/m2-handoff.md) awaits W21 human review. It uses the exact W20-tested archive. No public release.
+Local candidate [0.2.0-rc.1](docs/m2-handoff.md) passed W21 human acceptance for local preview on 2026-12-13. It uses the exact W20-tested archive. No public release.
 
 ### Added
 

@@ -2,7 +2,7 @@
 
 [简体中文](m2-acceptance-zh.md) · [Acceptance criteria](implementation-guide.md) · [Receipt fix](m2-modules.md)
 
-**2026-12-13 · Automated retest passed for local preview. Ready for W21 human review.** W20 does not authorize publication. Start in [Main chat](http://127.0.0.1:3080/weave/), [Goals](http://127.0.0.1:3080/weave/#goals) or [Inbox](http://127.0.0.1:3080/weave/#inbox).
+**2026-12-13 · Automated retest passed for local preview. The owner subsequently accepted [W21](m2-handoff.md) for local preview.** W20 does not authorize publication. Start in [Main chat](http://127.0.0.1:3080/weave/), [Goals](http://127.0.0.1:3080/weave/#goals) or [Inbox](http://127.0.0.1:3080/weave/#inbox).
 
 - Candidate code [b6366bf](https://github.com/MosBot-AI/weave/commit/b6366bfa182855a257eb9dc616937ba793f4ecfe). Two builds matched. Pinned `dsh-plugin-weave-0.2.0-rc.1.tgz` (176995 bytes), SHA-256 `689ea676c3f74b05b375ba04ad039d4887615af892d02c57612e14dbe3dd8bfd`. Subsequent evidence and documentation do not change the package. Retest any repack.
 - macOS arm64, DSH 0.3.0-rc.1, Cordis 4.2.0, Node 26.15.0, pnpm 10.34.5, headless Chrome, Python Playwright, OpenSSL, Swift and local SenseVoice. Browser and DSH tests used this archive with disposable profiles. Module tests used the matching workspace build.

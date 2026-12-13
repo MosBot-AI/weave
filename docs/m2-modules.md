@@ -2,7 +2,7 @@
 
 [简体中文](m2-modules-zh.md) · [Acceptance plan](implementation-guide.md)
 
-2026-12-13 · Node.js `26.15.0` · DSH `0.3.0-rc.1` · macOS arm64. Scope is limited to individual modules. W08 and the W14 local preview were approved. W21 still requires human review.
+2026-12-13 · Node.js `26.15.0` · DSH `0.3.0-rc.1` · macOS arm64. Scope is limited to individual modules. The owner approved W08 and the W14 and [W21](m2-handoff.md) local previews.
 
 | Task | Implementation | Automated evidence and limits |
 | --- | --- | --- |

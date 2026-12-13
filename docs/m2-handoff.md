@@ -2,7 +2,7 @@
 
 [简体中文](m2-handoff-zh.md) · [Usage](../README.md) · [W20 evidence](m2-acceptance.md) · [Changelog](../CHANGELOG.md)
 
-**W21 · 2026-12-13 · Awaiting human review.** This is an unpublished local preview. No package publication, public release or main-branch merge has been performed for this candidate.
+**W21 · 2026-12-13 · The owner accepted the local preview.** Approval covers the exact W20-tested archive below with the documented limitations and the waiver of additional live speech checks. No package publication, public release or main-branch merge has been performed for this candidate.
 
 | Delivery | Verified value |
 | --- | --- |

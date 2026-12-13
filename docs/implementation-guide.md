@@ -2,7 +2,7 @@
 
 [简体中文](implementation-guide-zh.md) · [Full plan](implementation-plan.md) · [Runtime contracts](runtime-contracts.md) · [Task manifest](implementation-tasks.json) · [Offline demo](design-review.html)
 
-**2026-12-13 · Initial tasks started. Milestone acceptance is pending.** [MosBot-AI/weave](https://github.com/MosBot-AI/weave) is a single-user, self-hosted DeepSeek Harness (DSH) plugin. W01 pins the actual TypeScript, Node.js, pnpm and Cordis versions.
+**2026-12-13 · The owner accepted the [W21 local preview](m2-handoff.md). Public release remains separate.** [MosBot-AI/weave](https://github.com/MosBot-AI/weave) is a single-user, self-hosted DeepSeek Harness (DSH) plugin. W01 pins the actual TypeScript, Node.js, pnpm and Cordis versions.
 
 **The main conversation is the entry point.** Home always opens the owner’s primary thread. Side chats persist and stop independently with separate context. A quote includes only the deliberately selected message. Preview or remove it, or place a side conclusion in the main draft for explicit submission. Preserve legacy chats without merging them into the main thread. History remains accessible subject to deletion. Model context is bounded by size and privacy. Comparison is a tool.
 

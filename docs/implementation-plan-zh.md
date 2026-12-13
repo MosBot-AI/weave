@@ -2,7 +2,7 @@
 
 [English](implementation-plan.md) · [开工单](implementation-guide-zh.md) · [运行契约](runtime-contracts-zh.md) · [任务清单](implementation-tasks-zh.json) · [产品评审与离线演示](design-review-zh.html)
 
-**2026-12-13 · 首批工单已启动，尚未通过里程碑验收。** [MosBot-AI/weave](https://github.com/MosBot-AI/weave) 是单用户自托管的 DeepSeek Harness（DSH）插件。TypeScript、Node.js、pnpm 和 Cordis 的实际版本由 W01 锁定。
+**2026-12-13 · 用户已确认 [W21 本机预览版](m2-handoff-zh.md)通过验收。公开发布另行决定。** [MosBot-AI/weave](https://github.com/MosBot-AI/weave) 是单用户自托管的 DeepSeek Harness（DSH）插件。TypeScript、Node.js、pnpm 和 Cordis 的实际版本由 W01 锁定。
 
 **主会话是产品入口。** 首页始终回到当前主人的主会话。旁聊独立保存、独立停止，默认不共享上下文。引用只携带明确选择的原消息，用户可预览、移除，或把旁聊结论放回主会话草稿，确认后才发送。升级保留既有对话，不自动串入主会话。聊天历史可回看，模型每次使用的上下文仍有长度与隐私限制。资料对比是一个工具。
 
