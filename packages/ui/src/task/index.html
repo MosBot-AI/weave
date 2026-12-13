@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#faf8f3">
+  <title>资料对比 · Weave</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header class="mast">
+    <div class="wrap bar">
+      <div class="wordmark">
+        <svg width="40" height="34" aria-hidden="true" viewBox="0 0 40 34" fill="none" stroke-width="4.5">
+          <path d="M2 6 12 28 22 6 32 28 39 12" stroke="currentColor" stroke-linejoin="round"/>
+          <path d="M2 23 11 6 21 28 31 6 38 20" stroke="#d55c37" stroke-linejoin="round"/>
+          <path d="M5 12.6 10 23.6M15 21.4 20 10.4M25 12.6 30 23.6" stroke="currentColor"/>
+        </svg>
+        Weave
+      </div>
+      <span id="connection" role="status">连接中</span>
+      <button class="secondary" id="history" aria-haspopup="dialog">
+        <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2.2 7M3 4v7h7M12 7v5l3 2"/></svg>
+        任务记录 <span id="count"></span>
+      </button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <aside id="notice" role="alert" hidden>
+      <span id="message"></span>
+      <button class="link" id="refresh" hidden>重新连接</button>
+    </aside>
+    <section id="editor" aria-labelledby="headline">
+      <div class="intro">
+        <div>
+          <h1 id="headline" tabindex="-1">两期资料，<em>哪些变了？</em></h1>
+          <p>对比同一产品的价格和交期，逐项核对原文。</p>
+        </div>
+        <svg class="weave" aria-hidden="true" viewBox="0 0 380 118" fill="none">
+          <defs>
+            <path id="thread" d="M4 84C91 84 99 -14 181 62S287 100 375 15"/>
+            <g id="yarn" stroke-width="1.35">
+              <use href="#thread"/><use href="#thread" y="3"/><use href="#thread" y="6"/>
+              <use href="#thread" y="9"/><use href="#thread" y="12"/><use href="#thread" y="15"/>
+              <use href="#thread" y="18"/>
+            </g>
+            <clipPath id="over"><path d="M143 0h86v118h-86z"/></clipPath>
+          </defs>
+          <use href="#yarn" stroke="#d45b32"/>
+          <use href="#yarn" stroke="#463453" transform="translate(0 118) scale(1 -1)"/>
+          <use href="#yarn" stroke="#d45b32" clip-path="url(#over)"/>
+        </svg>
+      </div>
+      <form id="form">
+        <div class="row">
+          <label for="instruction">对比要求</label>
+          <span class="tag" id="sample">合成示例 · 可编辑</span>
+          <button class="link" type="button" id="restore" hidden>填入合成示例</button>
+          <button class="link" type="button" id="clear">清空</button>
+        </div>
+        <textarea id="instruction" required rows="1" maxlength="4096" placeholder="例如，比较 A1 的交期和价格，列出依据。">对比 A1 的交期和价格，指出变化并附上原文依据。</textarea>
+        <div class="columns">
+          <fieldset>
+            <legend>上期资料</legend>
+            <div class="period" aria-hidden="true">上期资料</div>
+            <label for="prev-label">来源标记</label>
+            <input id="prev-label" maxlength="512" value="A1 报价单 · 第 49 周" placeholder="例如，上周的报价单">
+            <label for="prev-text">原文</label>
+            <textarea id="prev-text" rows="3" maxlength="32768" placeholder="粘贴上期的价格和交期…">A1: lead time 6 weeks, price 50 CNY.</textarea>
+          </fieldset>
+          <fieldset class="current">
+            <legend>本期资料</legend>
+            <div class="period" aria-hidden="true">本期资料</div>
+            <label for="curr-label">来源标记</label>
+            <input id="curr-label" maxlength="512" value="A1 报价单 · 第 50 周" placeholder="例如，本周的报价单">
+            <label for="curr-text">原文</label>
+            <textarea id="curr-text" rows="3" maxlength="32768" placeholder="粘贴本期的价格和交期…">A1: lead time 7 weeks, price 50 CNY.</textarea>
+          </fieldset>
+        </div>
+        <div class="actions">
+          <p><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></svg>仅比较粘贴的内容，不打开来源链接。</p>
+          <button class="primary" type="submit" id="submit">
+            <span id="submit-label">开始对比</span>
+            <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>
+          </button>
+        </div>
+      </form>
+    </section>
+    <section id="detail" aria-labelledby="task-title" hidden>
+      <div class="row">
+        <button class="link" id="back">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12H4m7 7-7-7 7-7"/></svg>
+          返回编辑
+        </button>
+        <button class="secondary" id="stop" hidden>停止任务</button>
+      </div>
+      <div class="paper">
+        <div class="meta">
+          <span id="status" role="status"></span>
+          <time id="updated"></time>
+        </div>
+        <h1 id="task-title" tabindex="-1"></h1>
+        <div id="result" aria-live="polite"></div>
+      </div>
+    </section>
+  </main>
+  <dialog id="drawer" aria-labelledby="history-title">
+    <div class="row">
+      <h2 id="history-title">任务记录</h2>
+      <button id="close" class="secondary" aria-label="关闭记录">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5"/></svg>
+      </button>
+    </div>
+    <p id="sync"></p>
+    <div id="list"></div>
+  </dialog>
+</body>
+</html>

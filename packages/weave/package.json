@@ -4,15 +4,33 @@
   "private": false,
   "license": "Apache-2.0",
   "type": "module",
-  "main": "./dist/index.js",
+  "main": "./dist/plugin.js",
   "types": "./dist/index.d.ts",
   "files": [
-    "dist"
+    "dist/plugin.js",
+    "dist/*.d.ts",
+    "dist/weave.schema.json",
+    "dist/task",
+    "cordis.patch.yml"
   ],
   "peerDependencies": {
-    "@deepseek-ai/cordis": "4.1.0"
+    "@deepseek-ai/cordis": "4.2.0"
   },
   "dependencies": {
     "zod": "4.4.3"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "engines": {
+    "node": "^24.22.3 || >=26.13.1",
+    "dsh": "0.3.0-rc.1"
+  },
+  "devDependencies": {
+    "@weave/core": "workspace:*",
+    "@weave/mobile-api": "workspace:*",
+    "@weave/ui": "workspace:*"
   }
 }

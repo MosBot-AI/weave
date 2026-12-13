@@ -1,34 +1,84 @@
 import type { Context } from '@deepseek-ai/cordis'
+import { mkdirSync, readFileSync } from 'node:fs'
+import type { IncomingMessage, ServerResponse } from 'node:http'
+import { join } from 'node:path'
+import { TaskStore } from '@weave/core'
+import { createMobileApi } from '@weave/mobile-api'
+export { Config, configSchema } from './config.js'
 
 export const name = 'weave'
-const active = new Set<AbortController>()
-
-export function activeInstances(): number {
-  return active.size
-}
+type Peer = { principal: { kind: string }, signal: AbortSignal }
+type Handler = (req: IncomingMessage, res: ServerResponse, peer?: Peer) => Promise<void> | void
 
 interface HostWebServer {
-  register(route: { kind: 'exact', path: string, resource: () => Promise<Response> }): () => void
+  readonly host: string
+  getOrigin(): string
+  register(route: { kind: 'exact' | 'prefix', path: string, auth: 'required' | 'anonymous', handler: Handler }): () => void
+}
+
+const assets = new Map([
+  ['/weave/', ['index.html', 'text/html']],
+  ['/weave/app.js', ['app.js', 'text/javascript']],
+  ['/weave/style.css', ['style.css', 'text/css']],
+])
+
+function page(req: IncomingMessage, res: ServerResponse) {
+  const path = req.url?.split('?')[0] ?? ''
+  res.setHeader('Cache-Control', 'no-store')
+  if (req.method !== 'GET' && req.method !== 'HEAD') return void res.writeHead(405).end()
+  if (path === '/weave') return void res.writeHead(308, { Location: '/weave/' }).end()
+  const asset = assets.get(path)
+  if (!asset) return void res.writeHead(404).end()
+  const [file, mime] = asset
+  const bytes = readFileSync(new URL('./task/' + file, import.meta.url))
+  res.writeHead(200, {
+    'Content-Type': mime + '; charset=utf-8',
+    'X-Content-Type-Options': 'nosniff',
+    'Referrer-Policy': 'no-referrer',
+    'Content-Security-Policy': "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'; form-action 'none'",
+  })
+  res.end(req.method === 'GET' ? bytes : undefined)
 }
 
 export function apply(ctx: Context) {
-  ctx.effect(() => {
-    const lifetime = new AbortController()
-    active.add(lifetime)
-    return () => {
-      lifetime.abort()
-      active.delete(lifetime)
-    }
-  })
-
   ctx.inject(['webServer'], web => {
     const server = web.get('webServer') as HostWebServer
+    // Only liveness is public. Probe-only profiles need no user storage.
     web.effect(() => server.register({
-      kind: 'exact',
-      path: '/api/v1/weave/health',
-      resource: async () => Response.json({ status: 'ok' }, { headers: { 'cache-control': 'no-store' } }),
+      kind: 'exact', path: '/api/v1/weave/health', auth: 'anonymous',
+      handler(req, res) {
+        if (req.method !== 'GET' && req.method !== 'HEAD') return void res.writeHead(405).end()
+        res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' })
+        res.end('{"status":"ok"}')
+      },
     }))
+    if (server.host !== '127.0.0.1') return
+    web.inject(['connection'], local => {
+      const root = (local as Context & { dshHomePath?: (name: string) => string }).dshHomePath?.('weave')
+      if (!root) throw new Error('Weave requires DSH home storage')
+      const origin = server.getOrigin()
+      mkdirSync(root, { recursive: true, mode: 0o700 })
+      const store = new TaskStore(join(root, 'tasks.sqlite'))
+      // A brief queue window lets the owner stop an accidental submission.
+      const api = createMobileApi({ store, owner: 'local-owner', origin, processDelayMs: 1800 })
+      local.effect(() => () => {
+        api.close()
+        store.close()
+      })
+      function mount(path: string, handler: Handler) {
+        local.effect(() => server.register({
+          kind: 'prefix', path, auth: 'required',
+          handler(req, res, peer) {
+            if (!peer || peer.signal.aborted || peer.principal.kind !== 'owner' ||
+                req.headers.host !== new URL(origin).host || req.socket.remoteAddress !== '127.0.0.1') {
+              return void res.writeHead(403).end()
+            }
+            return handler(req, res, peer)
+          },
+        }))
+      }
+      mount('/weave', page)
+      mount('/api/v1/weave', (req, res, peer) => api.handle(req, res, peer?.signal))
+    })
   })
 }
-
-export { Config, configSchema } from './config.js'

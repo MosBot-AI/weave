@@ -8,5 +8,8 @@
   "types": "./dist/index.d.ts",
   "files": [
     "dist"
-  ]
+  ],
+  "dependencies": {
+    "@weave/core": "workspace:*"
+  }
 }

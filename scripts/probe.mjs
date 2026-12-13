@@ -7,6 +7,7 @@ import { delimiter, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const fromRoot = path => fileURLToPath(new URL('../' + path, import.meta.url))
+const { weave } = JSON.parse(readFileSync(fromRoot('package.json'), 'utf8'))
 const reportPath = fromRoot('out/compatibility.json')
 mkdirSync(fromRoot('out'), { recursive: true })
 const executable = process.env.DSH_BIN || process.env.PATH.split(delimiter)
@@ -26,12 +27,13 @@ const options = {
 try {
   assert.ok(executable, 'Set DSH_BIN to the installed DSH Node CLI entry point')
   const bin = realpathSync(resolve(executable))
-  const plugin = fromRoot('packages/weave/dist/index.js')
+  const plugin = fromRoot('packages/weave/dist/plugin.js')
   const hash = path => createHash('sha256').update(readFileSync(path)).digest('hex')
   report.cliEntrySha256 = hash(bin)
   report.pluginEntrySha256 = hash(plugin)
   report.dshCli = execFileSync(process.execPath, [bin, '--version'], options).trim()
-  assert.equal(report.dshCli, '0.2.2-rc.1', 'Unverified host version. Recheck compatibility first.')
+  assert.equal(report.dshCli, weave.dshVersion, 'Unverified host version. Recheck compatibility first.')
+  report.releaseRevision = weave.dshRevision
   execFileSync(process.execPath, [fromRoot('scripts/probe-host.mjs'), bin, plugin], options)
   Object.assign(report, JSON.parse(readFileSync(join(home, 'host-result.json'), 'utf8')))
 } finally {
