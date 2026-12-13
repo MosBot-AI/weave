@@ -21,9 +21,8 @@
     <button id="new-chat" data-icon="plus">开旁聊</button>
     <nav aria-label="工作区">
       <a href="#chat" id="primary-link" data-icon="chat">主会话</a>
+      <a href="#goals" data-icon="plan">目标</a>
       <a href="#inbox" data-icon="inbox">收件箱<span id="unread" hidden></span></a>
-      <a href="#routines" data-icon="routine">技能与例程</a>
-      <a href="compare/" data-icon="columns">资料对比</a>
       <a href="#memory" data-icon="book">记忆</a>
     </nav>
     <h2 class="recent-title">旁聊与历史</h2>
@@ -80,10 +79,11 @@
           <div id="reference" hidden></div>
           <textarea id="prompt" aria-label="交办内容" maxlength="8000" rows="4" placeholder="说说你的要求，或粘贴需要整理的内容…" required></textarea>
           <div id="voice-preview" hidden>
-            <div id="raw"></div><div id="diff"></div><strong id="fields"></strong>
+            <div id="raw"></div><div id="alternatives"></div><div id="diff"></div><strong id="fields"></strong>
             <div class="actions"><button type="button" id="original">采用原文</button><button type="button" id="confirm" class="solid">确认当前草稿</button></div>
           </div>
           <div class="compose-actions">
+            <button type="button" class="plain" id="chat-goal" data-icon="plus" title="目标或单次任务" aria-label="目标或单次任务"></button>
             <button type="button" class="plain" id="mic" data-icon="mic" title="本机语音识别">说话</button>
             <button type="button" class="plain" id="upload" data-icon="audio" title="选择录音文件" aria-label="选择录音文件"></button>
             <input type="file" id="file" accept="audio/*" hidden>
@@ -113,7 +113,7 @@
       </section>
     </section>
     <section id="memory" class="content" hidden>
-      <h1>记忆</h1><p>保存在本机。发送时勾选“附上记忆”，才会把有效偏好和事实交给模型。</p>
+      <div class="between"><h1>记忆</h1><button id="exchange">导出与更新</button></div><p>保存在本机。发送时勾选“附上记忆”，才会把有效偏好和事实交给模型。</p>
       <form class="paper panel" id="persona-form">
         <label>助理回复偏好<textarea id="persona" rows="2" maxlength="2000" placeholder="例如，先用简短中文给结论，再列步骤。"></textarea></label>
         <div class="actions"><button>保存偏好</button></div>
@@ -126,21 +126,44 @@
         </div>
         <div class="actions"><button type="reset" id="note-reset" hidden>取消修改</button><button class="solid" id="save-note">保存记忆</button></div>
       </form>
-      <div id="notes"></div>
+      <input id="find-note" type="search" aria-label="搜索记忆" placeholder="搜索记忆" maxlength="200"><p id="no-matches" hidden>没有匹配的记忆。</p><div id="notes"></div>
     </section>
-    <section id="routines" class="content" hidden>
-      <div class="between"><h1>技能与例程</h1><button id="add-skill" data-icon="plus">保存做法</button></div>
-      <p>保存一次比较用到的方法，再选择什么时候重复执行。只交付到本人的收件箱。</p>
-      <section><h2>每周例程</h2><div id="routine-list"></div></section>
-      <section><h2>我的技能</h2><div id="skills"></div></section>
+    <section id="goals" class="content" hidden>
+      <div id="goal-index">
+        <div class="between"><h1>目标</h1><button class="solid" id="add-goal" data-icon="plus">新建目标</button></div>
+        <p>正在做什么、下一步怎么走，以及哪里需要你决定。</p>
+        <div id="filters"></div>
+        <div id="goals-list"></div>
+        <a href="compare/" class="feature" data-icon="columns"><div><strong>只做一次资料对比</strong><p>直接查看两期原文，不建立长期目标。</p></div></a>
+      </div>
+      <div id="goal-detail" hidden></div>
     </section>
     <section id="inbox" class="content" hidden>
       <h1>收件箱</h1><p>周报和手动运行结果只留在本机。这里也会记录跳过和未完成的原因。</p>
-      <div id="reports"></div>
+      <div id="work-tabs"></div><div id="reports"></div><div id="work-items"></div>
     </section>
     <section id="settings" class="content" hidden>
       <h1>设置</h1>
       <div class="paper panel"><h2>模型与数据</h2><div id="model-status"></div></div>
+      <div id="voice-settings" class="paper panel">
+        <h2>语音输入</h2>
+        <label>识别方式<select id="voice-mode">
+          <option value="batch">整段识别</option><option value="stream">实时字幕 · 本机分段</option>
+        </select></label>
+        <label>整段录音的识别策略<select id="strategy">
+          <option value="">自动语言 · 一次识别</option>
+          <option value="fallback">主备 · 自动语言失败后再试中文</option>
+          <option value="router">按语言选择 · 优先中文</option>
+          <option value="cascade">先自动识别，再用中文复核</option>
+          <option value="parallel_ensemble">保留两份候选供选择</option>
+        </select></label>
+        <p>本浏览器生效。两种语言设置均使用本机 SenseVoice，不会把录音发到云端。实时字幕仅显示最近片段，停止后整段转写，不支持语音通话。</p>
+      </div>
+      <section id="skill-settings">
+        <div class="between"><h2>技能</h2><button id="add-skill" data-icon="plus">保存做法</button></div>
+        <p>修改做法会新建版本，不会改变已安排的跟踪。</p>
+        <div id="skills"></div>
+      </section>
       <div class="paper panel" id="devices" hidden></div>
       <form class="paper panel" id="terms-form">
         <label>本机语音词典<textarea id="terms" rows="5" maxlength="2000" placeholder="每行一组，例如&#10;维夫=Weave"></textarea></label>

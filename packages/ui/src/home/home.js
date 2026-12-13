@@ -1,3 +1,4 @@
+import { workbench } from './work.js'
 import { devicesPanel } from './devices.js'
 import { pairedOrigin, authorized } from './session.js'
 import { voiceControls } from './voice.js'
@@ -39,10 +40,12 @@ for (const item of document.querySelectorAll('[data-icon]')) {
   svg.append(path)
   item.prepend(svg)
 }
-const labels = {chat:'主会话', memory:'记忆', routines:'技能与例程', inbox:'收件箱', settings:'设置'}
+const labels = {chat:'主会话', memory:'记忆', goals:'目标', inbox:'收件箱', settings:'设置'}
 const errors = {
   unknown_price:'缺少每次调用的费用上限，已停止调用。', cost_limit:'当天费用预留不足，请明天再试。',
   invalid_request:'请检查输入是否完整。', invalid_memory:'记忆内容或到期时间有误。', revision_conflict:'内容已被修改，请刷新后核对。',
+  change_trigger_first:'请先切回每周计划，再修改资料范围。', goal_ended:'此目标已经结束。',
+  memory_conflict:'记忆版本存在冲突，请重新导出最新内容。',invalid_memory_file:'文件格式有误，请使用导出的文件编辑。',
   source_unavailable:'未读取到两份资料。请检查目录中的 previous.txt 和 current.txt。',
   invalid_source:'请先完成一次有效对比。', timer_unavailable:'宿主定时器不可用。', budget_exceeded:'已达到当天模型额度，请明天再试。',
   invalid_glossary:'每行请填写一组“识别词=正确写法”。', model_unavailable:'当前 DSH 未提供指定模型，请检查模型设置。',
@@ -83,7 +86,7 @@ async function request(path, body, key = crypto.randomUUID(), signal) {
     cache:'no-store', redirect:'error', credentials:'same-origin',
     signal:signal ?? AbortSignal.timeout(12000),
     ...(body && {method:'POST',body:wav ? body : JSON.stringify(body),
-      headers:{'Idempotency-Key':key,'Content-Type':wav ? 'audio/wav' : 'application/json'}}),
+      headers:{'Idempotency-Key':key,'Content-Type':wav ? 'audio/wav' : 'application/json',...(wav && $('strategy').value ? {'X-Weave-Strategy':$('strategy').value} : {})}}),
   })
   if (!response.ok) {
     const code = (await response.json().catch(() => null))?.error?.code
@@ -110,6 +113,7 @@ async function execute(control, action) {
 
 function showView() {
   menu(false)
+  if (/^#routines(\/|$)/.test(location.hash)) history.replaceState(null,'',location.hash.replace('#routines','#goals'))
   const [page] = location.hash.slice(1).split('/')
   current = Object.hasOwn(labels, page) ? page : 'chat'
   if (current!=='chat') thread=undefined
@@ -275,6 +279,10 @@ function renderChat() {
           editNote({ text:turn.reply.slice(0,2000),kind:'fact' })
           location.hash = 'memory'
         }))
+      if (!state.device || state.device.grants.includes('manage')) row.append(button('设为目标',()=>weekly.fromTurn(turn,thread)))
+      if (!state.device) row.append(button('审阅草稿',()=>work.draft(turn.reply)))
+      const linked=weekly.chatCard(turn,thread)
+      if (linked)response.append(linked)
       response.append(row)
     } else if (turn.status !== 'running') {
       response.append(button('重新编辑',() => { $('prompt').value = turn.prompt; $('prompt').focus() }))
@@ -316,6 +324,7 @@ $('compose').onsubmit = event => {
   const text = $('prompt').value.trim()
   if (!text) return
   if (current!=='chat' || !state.mainThread) return
+  if (!reference && weekly.intake(text,thread,()=>{ $('prompt').value='' })) return
   const body = {text, thread, side:!thread, route:state.model.route, useMemory:$('include-memory').checked,
     quote:reference ? {id:reference.id,role:reference.role} : undefined}
   if (pending?.body !== JSON.stringify(body)) pending = { body:JSON.stringify(body), key:crypto.randomUUID() }
@@ -383,6 +392,7 @@ function renderNotes() {
   notes.replaceChildren()
   for (const n of state.memory) {
     const card = el('article','','panel paper')
+    card.dataset.note=n.id
     const meta = el('div',kind[n.kind] + (n.expires_at ? ' · 到期 '+time(new Date(n.expires_at)) : ''),'meta')
     const row = el('div','','actions')
     row.append(button('编辑',() => editNote(n)),button('遗忘',async () => {
@@ -400,12 +410,13 @@ function renderNotes() {
 
 const devices=devicesPanel({$,el,button,request,modal,notice})
 const weekly = weeklyControls({ $, el, button, modal, request, refresh, time, notice })
+const work=workbench({$,el,button,modal,request,refresh,notice,weekly})
 function permissions() {
   $('devices').hidden = pairedOrigin
   if (!pairedOrigin || !state.device) return
   const has = key => state.device.grants.includes(key)
   for (const [selector, scope] of [['a[href="#chat"]','chat'],['a[href="#memory"]','memory'],
-      ['a[href="#inbox"]','reports'],['a[href="#routines"]','reports'],['a[href="compare/"]','tasks']]) {
+      ['a[href="#inbox"]','reports'],['a[href="#goals"]','reports'],['a[href="compare/"]','tasks']]) {
     for (const a of document.querySelectorAll(selector)) a.hidden=!has(scope)
   }
   document.querySelectorAll('a[href="/"]').forEach(a=>a.hidden=true)
@@ -414,12 +425,18 @@ function permissions() {
   $('mic').hidden=$('upload').hidden=!has('speech')
   $('add-skill').hidden=!has('manage')
   if (!has('chat')) $('back-main').hidden=true
-  for (const item of document.querySelectorAll('#routines .actions')) item.hidden=!has('manage')
-  const blocked = { chat:'chat',memory:'memory',routines:'reports',inbox:'reports' }[current]
+  $('voice-settings').hidden=!has('speech')
+  $('skill-settings').hidden=!has('reports')
+  const blocked = { chat:'chat',memory:'memory',goals:'reports',inbox:'reports' }[current]
   $('limited').hidden=!blocked || has(blocked)
   if (!$('limited').hidden) {
     $(current).hidden=true
     $('device-links').replaceChildren()
+    if (has('tasks')) {
+      const compare=el('a','资料对比','entry')
+      compare.href='compare/'
+      $('device-links').append(compare)
+    }
     for (const a of document.querySelectorAll('nav a:not([hidden]),a[href="#settings"]')) {
       const link=el('a',a.textContent,'entry')
       link.href=a.href
@@ -439,9 +456,10 @@ function render() {
     $('recent').append(a)
   }
   if (!$('recent').children.length) $('recent').append(el('p','还没有旁聊'))
+  weekly.render(state)
   renderChat()
   renderNotes()
-  weekly.render(state)
+  work.render(state)
   permissions()
   const model = state.model
   $('model-status').replaceChildren(

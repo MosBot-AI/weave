@@ -59,7 +59,7 @@ def run():
             expect(page.locator('#voice-preview')).to_be_visible(timeout=60000)
             page.click('#confirm')
             assert page.locator('#prompt').input_value()
-            page.click('nav a[href="compare/"]')
+            page.click('#ideas a[href="compare/"]')
             page.click('#submit')
             expect(page.locator('#status')).to_have_text('已完成',timeout=15000)
             page.reload()

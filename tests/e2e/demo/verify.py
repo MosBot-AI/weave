@@ -55,7 +55,7 @@ def visit(browser, login, base):
         raise RuntimeError('DSH login failed') from None
     assert page.goto(base + '/weave/', wait_until='domcontentloaded').status == 200
     expect(page.locator('#online')).to_have_text('本机已连接')
-    page.locator('nav a[href="compare/"]').evaluate('a => a.click()')
+    page.locator('#ideas a[href="compare/"]').evaluate('a => a.click()')
     expect(page.locator('#connection')).to_have_text('已连接')
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
     return page

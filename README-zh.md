@@ -4,18 +4,20 @@
 
 [English](README.md) · [文档](docs/README-zh.md) · [开发版验收记录](docs/assistant-acceptance-zh.md)
 
-在已登录 DSH Web 的浏览器中打开 [Weave 助理](http://127.0.0.1:3080/weave/)。当前开发版为 `0.1.0-beta.2`，默认仅支持本机主人会话。
+在已登录 DSH Web 的浏览器中打开 [Weave 助理](http://127.0.0.1:3080/weave/)。当前开发版为 `0.2.0-dev.1`，默认仅支持本机主人会话。
 
 [设备配对和权限说明](docs/device-access-zh.md)
 
+[目标使用与验收](docs/goals-zh.md)
+
 ## 先试一件事
 
-- **对话**　直接交办整理、起草或规划任务。点击发送后，DSH 经 `opencode-go/deepseek-v4.1-flash` 处理本条文字和本对话最近最多 24 轮上下文。模型在外部服务运行，没有文件、命令或外发工具。它不会仅凭一段对话自动建立例程。
+- **对话**　直接交办整理、起草或规划任务。点击发送后，DSH 经 `opencode-go/deepseek-v4.1-flash` 处理本条文字和本对话最近最多 24 轮上下文。模型在外部服务运行，没有文件、命令或外发工具。它不会仅凭一段对话自动开始跟踪。
 - **说话**　点击“说话”录制，或选择 60 秒以内的音频文件。本机 SenseVoice 转写后先核对原文、时间、否定词和对象。可修改单字或使用“设置”里的词典，例如 `维夫=Weave`。确认草稿后仍需手动发送。未准备模型时保留文字输入，不上传录音。
 - **记忆**　保存偏好、事实或待确认内容，可修改、到期或遗忘。只有勾选“附上记忆”才会把回复偏好与有效的已确认内容一起发给模型。已发送的历史对话和旧备份不会随遗忘自动清除。
-- **周报**　在[资料对比](http://127.0.0.1:3080/weave/compare/)中点击“开始对比”，再选“以后照这次做”。保存技能后另行确认例程。可试运行一次、改期、跳过、暂停、恢复或仅取消下次投递。结果保存在私有收件箱。
+- **目标**　在主会话点加号或[创建目标](http://127.0.0.1:3080/weave/#goals)，记录步骤或安排每周跟踪。只比较一次无需建立目标。保存方法是可选操作，在设置里管理版本。
 
-比较技能只处理同一产品有明确单位的交期和报价，例如“上期 A1：交期 6 周，报价 50 元。”“本期 A1：交期 7 周，报价 50 元。”它不调用外部模型。固定快照会重复比较同一对资料。要处理新数据，选择“每次重新读取本机目录”，预先在 `$DSH_HOME/weave/sources/` 下放入 `previous.txt` 和 `current.txt` 两份 UTF-8 文件。文件由你更新。缺失时例程暂停。
+比较技能只处理同一产品有明确单位的交期和报价，例如“上期 A1：交期 6 周，报价 50 元。”“本期 A1：交期 7 周，报价 50 元。”它不调用外部模型。固定快照会重复比较同一对资料。要处理新数据，选择“每次读取更新的本机文件”，预先在 `$DSH_HOME/weave/sources/` 下放入 `previous.txt` 和 `current.txt` 两份 UTF-8 文件。文件由你更新。缺失时跟踪暂停。
 
 每周按北京时间唤醒，需要 DSH Web 常驻。可以关闭页面。停机错过的时段默认跳过，也可只补最近一次。这里使用 DSH 宿主中的 Cordis 定时器，不会另建原生聊天提醒。
 
@@ -26,7 +28,7 @@
 ```sh
 pnpm install --frozen-lockfile
 pnpm pack:plugin
-dsh plugin --profile web add "$PWD/out/dsh-plugin-weave-0.1.0-beta.2.tgz" --ignore-scripts
+dsh plugin --profile web add "$PWD/out/dsh-plugin-weave-0.2.0-dev.1.tgz" --ignore-scripts
 ```
 
 重启现有 Web 服务。没有运行中的服务时，可用 `dsh web --host 127.0.0.1 --port 3080` 启动。请勿分享含令牌的启动地址。若返回 401，请回到 DSH 已登录的浏览器。选择的模型需要在 DSH 的模型设置中配置可用的 OpenCode Go 账号。语音需要 DSH 本机 SenseVoice INT8、词表和 Silero VAD 资源。
@@ -39,4 +41,4 @@ node scripts/backup.mjs create ~/.dsh/weave/tasks.sqlite /private/tmp/weave-back
 node scripts/backup.mjs verify /private/tmp/weave-backup ~/.dsh/weave/tasks.sqlite.safety /private/tmp/weave-restore
 ```
 
-旧快照与最新日志不符时，旧对话会被清除，旧记忆修订会被移除，例程保持暂停。无法核验日志时停止恢复。卸载用 `dsh plugin --profile web remove dsh-plugin-weave`，然后重启。默认保留用户数据。回滚代码时使用之前的已验证包并先核对数据兼容性。
+旧快照与最新日志不符时，旧对话会被清除，旧记忆修订会被移除，目标保持暂停。无法核验日志时停止恢复。卸载用 `dsh plugin --profile web remove dsh-plugin-weave`，然后重启。默认保留用户数据。回滚代码时使用之前的已验证包并先核对数据兼容性。

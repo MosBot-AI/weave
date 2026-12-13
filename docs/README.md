@@ -10,6 +10,7 @@ Weave is an early-stage self-hosted personal assistant plugin for DeepSeek Harne
 
 | Question | Start here |
 | --- | --- |
+| Where do I see progress and next steps? | [Goals and acceptance](goals.md) |
 | Connect HTTP, events and voice | [Protocols and acceptance](transport.md) |
 | What has been tested in M2? | [Module acceptance](m2-modules.md) |
 | How can I pair or revoke a phone? | [Device access and acceptance](device-access.md) |

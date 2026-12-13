@@ -182,3 +182,36 @@ dialog .solid { margin-top: 18px }
 .earlier {margin:0 auto 20px}
 #heading {color:var(--plum)}
 @media(max-width:440px) { #back-main {padding:2px 4px;font-size:12px} .bar {gap:5px} #section-name{flex-shrink:0} }
+#filters {display:flex;gap:6px;flex-wrap:wrap; margin:24px 0 18px}
+#filters button {font-size:13px; padding:7px 11px; border-radius:30px}
+#filters [aria-pressed=true] {background:var(--plum);color:white}
+.goal {display:flex; justify-content:space-between; gap:16px; color:inherit; text-decoration:none; border-left:4px solid #b35836}
+.goal span {white-space:nowrap; color:var(--accent)}
+.goal h3 {margin:0}
+.goal-title {padding:0; font-size:18px; font-weight:650; color:var(--plum)}
+.next-step {margin:20px 0 10px; padding:12px 15px; border-left:3px solid #348464; color:#245b48; background:#edf3ef}
+.chat-card {margin-top:10px;white-space:normal}
+#goal-detail h1 {font-size:30px;overflow-wrap:anywhere}
+#goal-detail h3 {margin-top:18px}
+#goal-detail .strip {margin-top:12px}
+#skill-settings {margin:30px 0}
+dialog label.option {display:flex}
+@media(max-width:450px){.compose-actions .plain {padding-inline:4px} #filters{gap:3px} #filters button{padding:6px 8px}}
+.more-options {margin-top:12px; color:var(--quiet);font-size:14px}
+summary {cursor:pointer}
+#goal-detail>.panel:first-of-type>.actions {justify-content:flex-start}
+#goal-detail>.panel:first-of-type>.actions button:last-child {margin-left:auto}
+#goal-detail>.panel:first-of-type .solid {padding:9px 17px}
+#goal-detail h1 {font-size:clamp(23px,4vw,32px)}
+#goal-detail .strip .actions {justify-content:flex-start}
+#goal-detail .strip .actions button {padding:5px 10px}
+#goal-detail>article:last-of-type>p {font-size:13px}
+
+#find-note {margin-top:24px;background:white}
+#work-tabs {display:flex;gap:10px;margin:18px 0 10px;flex-wrap:wrap}
+#work-tabs button[aria-pressed=true] {background:#e7e0e9;color:var(--plum);font-weight:600}
+#work-items textarea {margin-top:10px}
+#voice-settings label {margin-top:14px}
+#alternatives button {display:block;text-align:left;font-size:13px;margin:8px 0}
+.message button {margin:2px 1px 0;padding:4px 5px}
+.message-actions {gap:3px}

@@ -1,3 +1,4 @@
+import { liveInput } from './live.js'
 // Decode locally before upload. DSH accepts one clean, mono PCM16 WAV.
 async function wave(blob) {
   if (!blob.size || blob.size > 12 * 1024 * 1024) throw new Error('请选择小于 12 MB 的音频。')
@@ -45,6 +46,14 @@ function review(text) {
 
 export function voiceControls({ $, notice, request, ready }) {
   let job, original
+  for (const id of ['voice-mode','strategy']) {
+    const key='weave.'+id
+    try {
+      const saved=localStorage.getItem(key)
+      if ([...$(id).options].some(o=>o.value===saved)) $(id).value=saved
+    } catch {}
+    $(id).onchange=()=>{try {localStorage.setItem(key,$(id).value)} catch {}}
+  }
   const text = $('prompt')
   const status = message => $('voice-status').textContent = message
   const stopTracks = j => {
@@ -95,6 +104,15 @@ export function voiceControls({ $, notice, request, ready }) {
       const result = await request('/asr/transcribe',data,crypto.randomUUID(),
         AbortSignal.any([j.abort.signal,AbortSignal.timeout(95000)]))
       if (job !== j) return
+      preview(j,result)
+    } catch (error) { fail(j,error) }
+  }
+  function preview(j,result) {
+      if (job!==j || j.shown) return
+      j.shown=true
+      stopTracks(j)
+      $('mic').disabled=true
+      $('alternatives').replaceChildren()
       const prefix = j.input ? j.input + '\n' : ''
       original = prefix + result.original
       text.readOnly = false
@@ -103,6 +121,16 @@ export function voiceControls({ $, notice, request, ready }) {
       $('diff').textContent = [result.changes.map(t => t.heard+' → '+t.intended).join('，'),
         result.sensitive.length ? '关键语义有改动，请检查。' : '请核对时间、否定词和对象。'].filter(Boolean).join('\n')
       const updateHints = () => $('fields').textContent = review(text.value)
+      if (result.alternatives?.length>1) {
+        for(const entry of result.alternatives) {
+          const candidate=document.createElement('button')
+          candidate.type='button'
+          candidate.textContent=(entry.provider.endsWith('-zh')?'中文提示':'自动语言')+' · '+entry.text
+          candidate.onclick=()=>{ text.value=prefix+entry.text;updateHints() }
+          $('alternatives').append(candidate)
+        }
+        if (result.disputed.length) $('diff').textContent+=' 候选在关键字段上有分歧，请选择。'
+      }
       updateHints()
       text.addEventListener('input',updateHints,{signal:j.abort.signal})
       $('voice-preview').hidden = false
@@ -110,10 +138,9 @@ export function voiceControls({ $, notice, request, ready }) {
       $('discard').textContent = '撤销'
       status('可直接修改文字。确认草稿后仍需手动发送。')
       text.focus()
-    } catch (error) { fail(j,error) }
   }
   $('discard').onclick = () => finish(true)
-  $('confirm').onclick = () => { finish(false);text.focus() }
+  $('confirm').onclick = () => { job?.confirm?.();finish(false);text.focus() }
   $('original').onclick = () => { text.value = original;text.dispatchEvent(new Event('input'));text.focus() }
   $('upload').onclick = () => $('file').click()
   $('file').onchange = () => {
@@ -124,6 +151,12 @@ export function voiceControls({ $, notice, request, ready }) {
     if (j) transcribe(j,file)
   }
   $('mic').onclick = async () => {
+    if (job?.live) {
+      $('mic').disabled=true
+      status('正在核对整段录音…')
+      job.live.stop()
+      return
+    }
     if (job?.recording?.state === 'recording') return job.recording.stop()
     if (job) return
     const j = begin()
@@ -133,6 +166,19 @@ export function voiceControls({ $, notice, request, ready }) {
       $('discard').textContent = '取消'
       j.stream = await navigator.mediaDevices.getUserMedia({audio:true})
       if (job !== j) return stopTracks(j)
+      if ($('voice-mode').value==='stream') {
+        j.live=await liveInput(j.stream,j.abort.signal,
+          value=>{if (job===j)status('临时字幕 · '+value)},
+          (value,confirm)=>{j.confirm=confirm;preview(j,{text:value,original:value,changes:[],sensitive:[]})},
+          error=>fail(j,error))
+        if(job!==j)return stopTracks(j)
+        j.timeout=setTimeout(()=>j.live.stop(),58000)
+        $('mic').disabled=false
+        $('mic').dataset.recording='true'
+        $('mic').lastChild.textContent='结束录音'
+        status('正在本机识别，字幕可能更新。')
+        return
+      }
       const recorder = j.recording = new MediaRecorder(j.stream)
       const chunks = []
       recorder.ondataavailable = e => chunks.push(e.data)

@@ -391,9 +391,16 @@
         38
       ],
       "title": "Workbench integration",
-      "done": "Connect goals, suggestions, activity, approvals, routines, settings, live captions and interruption. Show source status and history.",
+      "done": "Use the same goal ID in main chat and Goals. Group tasks, progress, decisions, sources and history. Put skills under Settings. Connect suggestions, activity, approvals, captions and interruption.",
       "scope": [
-        "packages/ui"
+        "packages/ui",
+        "packages/core/src/goals",
+        "packages/core/src/routines",
+        "packages/core/src/assistant",
+        "packages/weave/src",
+        "packages/mobile-api",
+        "tests/goals",
+        "tests/e2e/demo"
       ],
       "acceptance": "automated"
     },
@@ -517,7 +524,7 @@
       "gate": "M2",
       "task": "W19",
       "title": "Workbench and recovery",
-      "pass": "Switch between activity and suggestions, pause and adjust speech. Q injects upgrade failure. Restored UI agrees with storage and old actions stay held."
+      "pass": "One-off comparison and saving a method never enable tracking. Cross-client edits, skip, pause, resume and end retain history. Preserve links and versions. Switch activity and suggestions, adjust speech and hold old actions on rollback."
     },
     {
       "id": "T12",

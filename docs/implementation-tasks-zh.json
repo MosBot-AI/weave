@@ -391,9 +391,16 @@
         38
       ],
       "title": "工作台最终联调",
-      "done": "接通目标、建议、活动、审批、例程、设置、实时字幕和中断，展示来源状态与历史。",
+      "done": "主会话与目标共用同一目标 ID，聚合任务、进度、决定、来源和历史。技能移至设置。接通建议、活动、审批、字幕和中断。",
       "scope": [
-        "packages/ui"
+        "packages/ui",
+        "packages/core/src/goals",
+        "packages/core/src/routines",
+        "packages/core/src/assistant",
+        "packages/weave/src",
+        "packages/mobile-api",
+        "tests/goals",
+        "tests/e2e/demo"
       ],
       "acceptance": "automated"
     },
@@ -517,7 +524,7 @@
       "gate": "M2",
       "task": "W19",
       "title": "工作台与恢复",
-      "pass": "切换活动与建议，暂停例程并调整语音。Q 注入升级失败，恢复后界面一致且旧动作不自动重发。"
+      "pass": "单次对比或仅保存做法不自动跟踪。跨端调整、跳过、暂停、恢复、结束后保留历史。旧链接和技能版本有效。切换活动与建议、调整语音，升级回滚后旧操作不重发。"
     },
     {
       "id": "T12",

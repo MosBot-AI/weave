@@ -96,7 +96,7 @@ function renderArtifact(artifact) {
   }
   if (allowManage && artifact.changes.length) {
     const teach = element('a', '以后照这次做 →', 'teach')
-    teach.href = '../#routines/save/' + encodeURIComponent(selected)
+    teach.href = '../#goals/save/' + encodeURIComponent(selected)
     region.append(teach)
   }
   for (const gap of artifact.gaps) region.append(element('p', gap, 'gap'))

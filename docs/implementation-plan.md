@@ -6,6 +6,8 @@
 
 **The main conversation is the entry point.** Home always opens the owner’s primary thread. Side chats persist and stop independently with separate context. A quote includes only the deliberately selected message. Preview or remove it, or place a side conclusion in the main draft for explicit submission. Preserve legacy chats without merging them into the main thread. History remains accessible subject to deletion. Model context is bounded by size and privacy. Comparison is a tool.
 
+**Check progress in Goals.** Primary navigation contains Main chat, Goals, Inbox, Memory and Settings. Goals show in-progress, ongoing, decision and completed views. One-off work needs no setup. Save methods optionally and manage versions in Settings. Confirm sources, timing and private delivery before tracking. Suggestions alone create no work.
+
 **M1 succeeds when next week’s report follows the method the user approved this week.** The user submits a text or voice request, checks the sources, narrows the comparison to price and lead time, saves the method as a skill and requests Fridays at 20:00 (Asia/Shanghai). With the page closed, the resident host reads new material and delivers the next report to the owner’s private inbox. The user can continue on another device, skip once, pause and resume. M1 delivers results only to the owner’s private inbox. Model calls still require permission for the data destination.
 
 | Elapsed | Goal | Evidence |
@@ -64,7 +66,7 @@ W11 uses real batch speech from W06. While W09 and W10 are under development, W1
 | W16 | C | W10 | 16–32 | Advanced routines and handoffs | Add event baselines, skill rollback, preview vs live run, joined handoffs, approval, stop and unknown receipt reconciliation. |
 | W17 | D | W11 W13 | 22–34 | API and push | Integrate real audio, WS, push, approval and handoff endpoints. Produce OpenAPI, event docs and a buildable client. |
 | W18 | E | W13 | 22–34 | Speech orchestration | Test fallback, routing, cascade and parallel strategies independently for privacy, timeouts, cost and correction quality. |
-| W19 | F | W12 W15 W16 W17 W18 | 34–38 | Workbench integration | Connect goals, suggestions, activity, approvals, routines, settings, live captions and interruption. Show source status and history. |
+| W19 | F | W12 W15 W16 W17 W18 | 34–38 | Workbench integration | Use the same goal ID in main chat and Goals. Group tasks, progress, decisions, sources and history. Put skills under Settings. Connect suggestions, activity, approvals, captions and interruption. |
 | W20 | Q | W14 W15 W16 W17 W18 W19 | 38–46 | Cross-module verification | Rerun M1 and M2 on one candidate. Drill upgrade rollback, lost receipts and disconnects. Record device and service evidence separately. |
 | W21 | A | W20 | 46–48 | M2 delivery | Check the tested archive version and digest. Provide bilingual instructions, capability status, limits and recovery steps. Retest any repack. |
 
@@ -417,7 +419,7 @@ Replay midnight, missed triggers, time zones, expiring grants and pause/resume w
 | T08 | M2 | W16 | Handoff and approval | Join required handoffs once. Never infer consent from source data. Rejection, expiry or edits invalidate approval. Drop a receipt and observe at most one controlled send. |
 | T09 | M2 | W18 | Four speech strategies | Exercise each strategy with stream loss, late results, cancellation, timeouts and absent scores. Preserve consent boundaries and edits. |
 | T10 | M2 | W17 | Public interfaces | Build the client and pair, submit, subscribe, reconnect and recover expired cursors via snapshot. Keep sensitive text out of push. |
-| T11 | M2 | W19 | Workbench and recovery | Switch between activity and suggestions, pause and adjust speech. Q injects upgrade failure. Restored UI agrees with storage and old actions stay held. |
+| T11 | M2 | W19 | Workbench and recovery | One-off comparison and saving a method never enable tracking. Cross-client edits, skip, pause, resume and end retain history. Preserve links and versions. Switch activity and suggestions, adjust speech and hold old actions on rollback. |
 | T12 | M2 | W15 | External memory | Restrict grants and reject stale index access. Outages and import conflicts preserve newer content. Run one contract suite on a second implementation. |
 | T13 | conditional | W20 | Devices and online services | Test each claimed real microphone, lock screen, network change, push, cloud ASR, external memory and live delivery. Mark missing access unverified and disable that path. |
 | T14 | M1 | W14 | Weekly journey | Submit, correct, save a skill and schedule Friday 20:00. Use new data for one private report. Skip one week, run the next, pause with no wake-up and resume with the next time shown. |

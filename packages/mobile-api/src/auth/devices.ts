@@ -139,6 +139,8 @@ export function requireGrant(device: Device, method: string, path: string) {
     if (has('tasks') && /^\/(tasks|events|snapshot|drafts)(\/|$)/.test(path)) return
   }
   if (method === 'POST' || method === 'PATCH') {
+    if (has('submit') && path==='/goals/once')return
+    if (has('manage') && path.startsWith('/goals/'))return
     if (has('submit') && /^\/(tasks|drafts)(\/|$)/.test(path)) return
     if (has('manage') && /^\/(skills|routines)(\/|$)/.test(path)) return
     if (has('reports') && path === '/inbox/read') return
@@ -153,6 +155,8 @@ export function projectHome(data: Record<string, unknown>, device: Device) {
   const has = (g: Grant) => device.grants.includes(g)
   const model = has('chat') ? data.model : {available:false, used:0, limit:0, route:'未授权'}
   return {
+    goals:has('reports') ? data.goals : [], hidden:has('reports') ? data.hidden : [],
+    links:has('chat') && has('tasks') ? data.links : [],
     device, model, mainThread:has('chat')?data.mainThread:undefined, threads:has('chat')?data.threads:[], turns: has('chat') ? data.turns : [], speech: has('speech') ? data.speech : 'unavailable',
     persona: has('memory') ? data.persona : undefined, memory: has('memory') ? data.memory : [],
     glossary: has('memory') ? data.glossary : undefined, skills: has('reports') ? data.skills : [],

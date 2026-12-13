@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import type { AssistantRoutes } from '@weave/mobile-api'
-import { decodeNotes, encodeNotes, MODEL, TaskStoreError, type Workspace } from '@weave/core'
+import { parseDraftInput, decodeNotes, encodeNotes, MODEL, TaskStoreError, type Workspace } from '@weave/core'
 import type { LocalSenseVoice } from '@weave/asr-providers'
 import { VoiceError } from '@weave/asr-core'
 import { suggest, type Term } from '@weave/input-corrector'
@@ -33,6 +33,18 @@ const routine = z.strictObject({
 })
 const control = z.strictObject({ ...prior.shape, action: z.enum(['pause','resume','skip','suppress','run']) })
 
+const title=z.string().trim().min(1).max(80)
+const track=z.strictObject({
+  title,instructions:note,thread:id.optional(),method:skill.shape.method,product:z.string().regex(/^[a-zA-Z][a-zA-Z0-9_-]{0,31}$/).optional(),
+  skill:z.strictObject({id,version:z.int().positive()}).optional(),
+  prior:z.strictObject({id,revision,schedule_revision:revision}).optional(),
+  time:routine.shape.time,weekday:routine.shape.weekday,missed:routine.shape.missed,input:routine.shape.input,
+  confirmed:z.literal(true),destination:z.literal('private_inbox'),
+})
+const editGoal=z.strictObject({
+  id,revision,action:z.enum(['pin','end','pause','resume','step','adjust']),
+  instructions:note.optional(),title:title.optional(),step:id.optional(),schedule_revision:revision.optional(),
+})
 function glossary(text: string): Term[] {
   if (!text) return []
   const terms = text.split('\n').filter(line => line.trim()).map(line => {
@@ -76,20 +88,37 @@ export function assistantRoutes(store: Workspace, speech: LocalSenseVoice, lifet
           const {turn}=z.strictObject({turn:id}).parse(body)
           return store.chat.threads.locate(turn)
         }
+        const tracking=path==='/goals/track'?track.parse(body):null
         const plan = path === '/routines' ? routine.parse(body) : null
         const op = path === '/routines/control' ? control.parse(body) : null
         const selected = op?.action === 'run'
           ? store.weekly.state().routines.find(row => row.id === op.id) : null
         if (op?.action === 'run' && !selected) throw new TaskStoreError(404, 'routine_missing')
-        const source = trigger?.mode==='event' ? 'directory' : selected?.input ?? plan?.input
+        const source = trigger?.mode==='event' ? 'directory' : selected?.input ?? tracking?.input ?? plan?.input
         const input = source ? await store.weekly.material(String(source)) : undefined
         if (signal.aborted || lifetime.aborted) throw new TaskStoreError(403, 'inactive_session')
         const result = store.mutate(path, key, body, () => {
+          if(path==='/goals/once'){
+            const {thread,...input}=body
+            return store.goals.once(parseDraftInput(input),key,id.optional().parse(thread))
+          }
+          if(path==='/goals/manual'){
+            const item=z.strictObject({title,instructions:note,steps:z.array(note).min(1).max(20),thread:id.optional()}).parse(body)
+            return store.goals.manual(item.title,item.instructions,item.steps,item.thread)
+          }
+          if(tracking)return store.goals.track(tracking)
+          if(path==='/goals/change'){
+            const args=editGoal.parse(body)
+            return store.goals.revise(args.id,args.revision,args.action,args)
+          }
           if (path === '/skills') {
             const value = skill.parse(body)
             return store.weekly.saveSkill(value.name, value.method, value.prior)
           }
-          if (trigger) return store.weekly.setTrigger(trigger.id,trigger.revision,trigger.mode,true,input)
+          if (trigger) {
+            store.goals.recordControl(trigger.id,trigger.mode)
+            return store.weekly.setTrigger(trigger.id,trigger.revision,trigger.mode,true,input)
+          }
           if (path==='/approvals') {
             const data=z.strictObject({body:z.string().trim().min(1).max(8000),target:note,prior:prior.optional()}).parse(body)
             return store.approvals.draft({account:'local-owner',action:'review-draft',scope:'local-only',
@@ -113,8 +142,14 @@ export function assistantRoutes(store: Workspace, speech: LocalSenseVoice, lifet
             const data=z.strictObject({id,revision,action:z.enum(['complete','return']),output:note}).parse(body)
             return store.handoffs.settle(data.id,store.owner,data.revision,data.action,data.output)
           }
-          if (plan) return store.weekly.save(plan, plan.prior)
+          if (plan) {
+            if(plan.prior)store.goals.recordControl(plan.prior.id,'adjusted')
+            const saved=store.weekly.save(plan,plan.prior)
+            store.goals.adopt()
+            return saved
+          }
           if (op) {
+            store.goals.recordControl(op.id,op.action)
             if (op.action === 'run') return store.weekly.run(op.id, op.revision, input!)
             return store.weekly.control(op.id, op.revision, op.action)
           }
@@ -164,7 +199,7 @@ export function assistantRoutes(store: Workspace, speech: LocalSenseVoice, lifet
           }
           throw new TaskStoreError(404, 'not_found')
         })
-        if (plan || op || trigger) store.weekly.arm()
+        if (plan || op || trigger || tracking || path==='/goals/change') store.weekly.arm()
         return { id: result }
       } catch (error) {
         if (error instanceof z.ZodError) throw new TaskStoreError(400, 'invalid_request')

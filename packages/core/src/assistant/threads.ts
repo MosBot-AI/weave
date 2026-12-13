@@ -47,7 +47,7 @@ export class Threads {
 
   private project(row: Turn) {
     const {context,quoteId,quoteRole,quoteText,sourceThread,...turn}=row
-    return {...turn,sharedMemory:Boolean(context),reply:this.partial(row.id)??turn.reply,
+    return {...turn,sharedMemory:Boolean(context && context!=='local-action'),reply:this.partial(row.id)??turn.reply,
       quote:quoteId?{id:quoteId,role:quoteRole,thread:sourceThread,excerpt:quoteText?.slice(0,180)??null}:undefined}
   }
 

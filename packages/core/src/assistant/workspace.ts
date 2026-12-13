@@ -6,6 +6,7 @@ import { importEdits } from '../memory/exchange.js'
 import type { MemoryEntry } from '../contracts/index.js'
 import { initMemory, LocalMemory } from '../memory/index.js'
 import type { ProviderContext, TaskStop, ComparisonArtifact, NotificationProvider } from '../contracts/index.js'
+import { Goals } from '../goals/index.js'
 import { Weekly, type HostTimer } from '../routines/index.js'
 import { Handoffs } from '../handoff/index.js'
 import { Approvals } from '../approvals/index.js'
@@ -31,6 +32,7 @@ export class Workspace extends TaskStore {
   readonly handoffs: Handoffs
   readonly chat: Chat
   readonly weekly: Weekly
+  readonly goals: Goals
   private readonly alerts = new AbortController()
   constructor(options: WorkspaceOptions) {
     super(options.path, { now: options.now, maxRetries: options.limits.maxRetries })
@@ -75,6 +77,7 @@ export class Workspace extends TaskStore {
         owner, timer: options.timer, directory: options.directory, now: this.now,
         context: scope => this.context(scope), onQueued: options.onQueued,
       })
+      this.goals = new Goals(this.db,owner,this,this.weekly,this.chat,this.now)
       this.restored = Boolean(identity && identity.revision !== proof?.revision)
       if (this.restored) {
         this.quarantine()
@@ -138,7 +141,7 @@ export class Workspace extends TaskStore {
     const memory = this.memory.list(this.context('personal'))
     const persona = this.memory.list(this.context('persona'))[0]
     const glossary = this.memory.list(this.context('glossary'))[0]
-    return { ...this.weekly.state(), approvals:this.approvals.list(), handoffs:this.handoffs.list(), mainThread:this.chat.threads.main, threads:this.chat.threads.list(), memory, persona, glossary, turns: this.chat.history(), model: this.chat.usage() }
+    return { ...this.goals.state(), ...this.weekly.state(), approvals:this.approvals.list(), handoffs:this.handoffs.list(), mainThread:this.chat.threads.main, threads:this.chat.threads.list(), memory, persona, glossary, turns: this.chat.history(), model: this.chat.usage() }
   }
 
   send(text: string, thread: string | undefined, useMemory: boolean, signal: AbortSignal, options?:ConversationOptions) {

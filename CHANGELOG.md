@@ -6,6 +6,7 @@
 
 ### Added
 
+- Added Goals to navigation. One-off work, saving a method and tracking are separate. Existing plans retain IDs and history. Manage skills under Settings. Added live captions, note search and import, draft review and file-change triggers.
 - Carried main-thread quotes and side chats into M2. Added an HTTP contract, Swift example, authenticated audio frames and opt-in generic notifications.
 - Added one persistent main thread, isolated side chats and individual quotes. Legacy chats stay separate. Returning a quote requires explicit submission.
 

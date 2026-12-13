@@ -207,8 +207,10 @@ export class Weekly {
 
   private enqueue(r: Routine, slot: string, due: number, material: Omit<DraftInput, 'text'>) {
     const method = this.skill(r.skill_id, r.skill_version).method
+    const product=this.db.prepare('SELECT product FROM goals WHERE owner=? AND id=?').get(this.owner,r.id)?.product
+    const text = product ? String(product)+' '+instructions[method] : instructions[method]
     const key = 'weekly:' + r.id + ':' + slot
-    const draft = this.tasks.createDraft(this.owner, { text: instructions[method], ...material }, key)
+    const draft = this.tasks.createDraft(this.owner, { text, ...material }, key)
     const result = this.tasks.commit(this.owner, {
       draft_id: draft.draft_id, expected_revision: draft.revision, idempotency_key: key,
     })
