@@ -19,12 +19,12 @@ ARCHIVE = OUT / f'dsh-plugin-weave-{VERSION}.tgz'
 
 
 @contextmanager
-def web(home, env):
+def web(home, env, extra_args=()):
     # The start URL is a credential. Keep it out of output and screenshots.
     log = home / 'startup.log'
     with log.open('w') as output:
         server = subprocess.Popen(
-            ['dsh', 'web', '--host', '127.0.0.1', '--port', '0', '--no-open'],
+            ['dsh', 'web', *extra_args, '--host', '127.0.0.1', '--port', '0', '--no-open'],
             cwd=home, env=env, stdout=output, stderr=subprocess.STDOUT)
         try:
             for _ in range(300):
@@ -54,6 +54,8 @@ def visit(browser, login, base):
     except Exception:
         raise RuntimeError('DSH login failed') from None
     assert page.goto(base + '/weave/', wait_until='domcontentloaded').status == 200
+    expect(page.locator('#online')).to_have_text('本机已连接')
+    page.locator('nav a[href="compare/"]').evaluate('a => a.click()')
     expect(page.locator('#connection')).to_have_text('已连接')
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
     return page

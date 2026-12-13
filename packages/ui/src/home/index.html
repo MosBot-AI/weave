@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#fcfbf8">
+  <title>Weave · 个人助理</title>
+  <link rel="stylesheet" href="./home.css">
+  <script type="module" src="./home.js"></script>
+</head>
+<body>
+  <aside id="sidebar">
+    <div class="brand">
+      <svg width="40" height="36" viewBox="0 0 40 34" fill="none" stroke-width="4.5" aria-hidden="true">
+        <path d="M2 6 12 28 22 6 32 28 39 12" stroke="currentColor" stroke-linejoin="round"/>
+        <path d="M2 23 11 6 21 28 31 6 38 20" stroke="#d55c37" stroke-linejoin="round"/>
+        <path d="M5 12.6 10 23.6M15 21.4 20 10.4M25 12.6 30 23.6" stroke="currentColor"/>
+      </svg>Weave
+      <button id="hide-menu" class="plain mobile" data-icon="x" aria-label="关闭菜单"></button>
+    </div>
+    <button id="new-chat" data-icon="plus">新对话</button>
+    <nav aria-label="工作区">
+      <a href="#chat" data-icon="chat">助理</a>
+      <a href="#inbox" data-icon="inbox">收件箱<span id="unread" hidden></span></a>
+      <a href="#routines" data-icon="routine">技能与例程</a>
+      <a href="compare/" data-icon="columns">资料对比</a>
+      <a href="#memory" data-icon="book">记忆</a>
+    </nav>
+    <h2 class="recent-title">最近对话</h2>
+    <div id="recent"></div>
+    <div class="side-bottom">
+      <a href="#settings" data-icon="settings">设置</a>
+      <a href="/" data-icon="back">返回 DSH</a>
+    </div>
+  </aside>
+  <button id="shade" hidden aria-label="收起菜单"></button>
+  <main>
+    <header class="bar">
+      <button class="plain mobile" id="menu" data-icon="menu" aria-label="打开菜单"></button>
+      <strong id="section-name">个人助理</strong>
+      <span id="online" role="status">正在连接</span>
+      <button class="plain mobile" data-icon="plus" id="mobile-new" aria-label="新对话"></button>
+    </header>
+    <div id="notice" hidden role="alert"></div>
+    <section id="chat" class="content">
+      <div id="welcome">
+        <div class="hero">
+          <div>
+            <div class="eyebrow" id="date"></div>
+            <h1>今天想做<em>点什么？</em></h1>
+          </div>
+          <svg class="ribbon" aria-hidden="true" viewBox="0 0 320 120" fill="none">
+            <defs>
+              <path id="thread" d="M3 80 C60 80 77 -20 156 54 S269 96 317 10"/>
+              <g id="yarn" stroke-width="1.25">
+                <use href="#thread"/><use href="#thread" y="3"/><use href="#thread" y="6"/>
+                <use href="#thread" y="9"/><use href="#thread" y="12"/><use href="#thread" y="15"/>
+                <use href="#thread" y="18"/><use href="#thread" y="21"/>
+              </g>
+              <clipPath id="over"><path d="M74 0h116v120H74z"/></clipPath>
+            </defs>
+            <use href="#yarn" stroke="#d45b32"/>
+            <use href="#yarn" stroke="#463453" transform="translate(0 120) scale(1 -1)"/>
+            <use href="#yarn" stroke="#d45b32" clip-path="url(#over)"/>
+          </svg>
+        </div>
+      </div>
+      <div id="conversation" hidden>
+        <div class="between"><h2 id="subject"></h2><button class="plain" id="erase" data-icon="trash">删除对话</button></div>
+        <div id="messages" aria-live="polite"></div>
+      </div>
+      <div class="composer-shell">
+        <form id="compose" class="paper">
+          <textarea id="prompt" aria-label="交办内容" maxlength="8000" rows="4" placeholder="说说你的要求，或粘贴需要整理的内容…" required></textarea>
+          <div id="voice-preview" hidden>
+            <div id="raw"></div><div id="diff"></div>
+            <div class="actions"><button type="button" id="original">采用原文</button><button type="button" id="confirm" class="solid">确认当前草稿</button></div>
+          </div>
+          <div class="compose-actions">
+            <button type="button" class="plain" id="mic" data-icon="mic" title="本机语音识别">说话</button>
+            <button type="button" class="plain" id="upload" data-icon="audio" title="选择录音文件" aria-label="选择录音文件"></button>
+            <input type="file" id="file" accept="audio/*" hidden>
+            <label id="memory-label"><input type="checkbox" id="include-memory">附上记忆</label>
+            <button type="button" class="plain" id="discard" hidden>取消录音</button>
+            <button id="send" class="solid" data-icon="send">发送</button>
+            <button id="stop-chat" class="solid" type="button" data-icon="stop" hidden>停止</button>
+          </div>
+        </form>
+        <div class="disclosure">
+          <span>DeepSeek V4.1 Flash · OpenCode Go</span>
+          <button class="plain" id="disclose">发送哪些内容？</button>
+        </div>
+        <div class="hint" id="voice-status" role="status"></div>
+      </div>
+      <section id="ideas">
+        <h2>从这里开始</h2>
+        <div class="suggestions">
+          <button class="paper" data-icon="note" data-template="把下面的会议记录整理为结论、负责人和下一步，缺失的信息请标为待确认。&#10;&#10;">整理会议纪要</button>
+          <button class="paper" data-icon="mail" data-template="帮我起草一封简短的邮件，语气自然。收件人和要点如下：&#10;&#10;">起草邮件</button>
+          <button class="paper" data-icon="plan" data-template="请帮我拆解以下目标，列出优先级和本周可执行的步骤：&#10;&#10;">拆解计划</button>
+        </div>
+        <a href="compare/" class="feature" data-icon="columns">
+          <div><strong>对比两期资料</strong><p>只在本机核对交期、报价和原文</p></div>
+          <span data-icon="arrow"></span>
+        </a>
+      </section>
+    </section>
+    <section id="memory" class="content" hidden>
+      <h1>记忆</h1><p>保存在本机。发送时勾选“附上记忆”，才会把有效偏好和事实交给模型。</p>
+      <form class="paper panel" id="persona-form">
+        <label>助理回复偏好<textarea id="persona" rows="2" maxlength="2000" placeholder="例如，先用简短中文给结论，再列步骤。"></textarea></label>
+        <div class="actions"><button>保存偏好</button></div>
+      </form>
+      <form class="paper panel" id="note-form">
+        <label id="note-title">记一件事<textarea id="note" maxlength="2000" rows="3" required placeholder="输入想让助理记住的内容"></textarea></label>
+        <div class="fields">
+          <label>类别<select id="kind"><option value="preference">偏好</option><option value="fact">事实</option><option value="hypothesis">待确认（不发给模型）</option></select></label>
+          <label>到期时间（可选）<input type="datetime-local" id="expire"></label>
+        </div>
+        <div class="actions"><button type="reset" id="note-reset" hidden>取消修改</button><button class="solid" id="save-note">保存记忆</button></div>
+      </form>
+      <div id="notes"></div>
+    </section>
+    <section id="routines" class="content" hidden>
+      <div class="between"><h1>技能与例程</h1><button id="add-skill" data-icon="plus">保存做法</button></div>
+      <p>保存一次比较用到的方法，再选择什么时候重复执行。只交付到本人的收件箱。</p>
+      <section><h2>每周例程</h2><div id="routine-list"></div></section>
+      <section><h2>我的技能</h2><div id="skills"></div></section>
+    </section>
+    <section id="inbox" class="content" hidden>
+      <h1>收件箱</h1><p>周报和手动运行结果只留在本机。这里也会记录跳过和未完成的原因。</p>
+      <div id="reports"></div>
+    </section>
+    <section id="settings" class="content" hidden>
+      <h1>设置</h1>
+      <div class="paper panel"><h2>模型与数据</h2><div id="model-status"></div></div>
+      <form class="paper panel" id="terms-form">
+        <label>本机语音词典<textarea id="terms" rows="5" maxlength="2000" placeholder="每行一组，例如&#10;维夫=Weave"></textarea></label>
+        <p>格式为“识别词=正确写法”。只修改候选草稿，不自动发送。</p>
+        <div class="actions"><button class="solid">保存词典</button></div>
+      </form>
+      <div class="meta"><span>Weave {{VERSION}}</span><a href="/">打开 DSH</a></div>
+    </section>
+  </main>
+  <dialog id="modal"><div class="between"><h2 id="modal-title"></h2><button class="plain" data-icon="x" id="close" aria-label="关闭"></button></div><div id="modal-body"></div></dialog>
+</body>
+</html>

@@ -37,13 +37,17 @@ export const Config = z.strictObject({
     refreshTtlDays: positive.default(30),
   }).prefault({}),
   models: z.strictObject({
-    assistant: label.default('host-local'),
+    assistant: z.enum(['opencode-go/deepseek-v4.1-flash', 'host-local', 'disabled']).default('opencode-go/deepseek-v4.1-flash'),
     research: label.default('host-local'),
     correction: label.default('disabled'),
     memory: label.default('disabled'),
   }).prefault({}),
   budgets: z.strictObject({
     dailyCost: z.number().nonnegative().default(0),
+    // The selected Go plan uses the owner's existing subscription. For metered
+    // deployments require a configured upper bound before admitting a call.
+    billing: z.enum(['subscription','metered']).default('subscription'),
+    maxCallCost: z.number().positive().optional(),
     currency: z.string().regex(/^[A-Z]{3}$/).default('CNY'),
     dailyTokens: positive.default(50000),
     maxConcurrentRuns: positive.default(2),

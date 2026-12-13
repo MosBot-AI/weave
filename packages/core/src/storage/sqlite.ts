@@ -56,6 +56,8 @@ const initialSchema = `
 `
 
 export function transaction<T>(db: DatabaseSync, work: () => T, mode: 'write' | 'read' = 'write'): T {
+  // Compound workspace commands join the outer synchronous write transaction.
+  if (db.isTransaction) return work()
   db.exec(mode === 'write' ? 'BEGIN IMMEDIATE' : 'BEGIN')
   try {
     const result = work()

@@ -19,3 +19,9 @@ await writeFile(dist + '/task/index.html', html.replace('{{VERSION}}', version))
 for (const name of ['app.js', 'style.css']) {
   await copyFile('packages/ui/src/task/' + name, dist + '/task/' + name)
 }
+
+const home = await readFile('packages/ui/src/home/index.html', 'utf8')
+await writeFile(dist + '/task/home.html', home.replace('{{VERSION}}', version))
+for (const name of ['home.js', 'home.css', 'voice.js', 'weekly.js']) {
+  await copyFile('packages/ui/src/home/' + name, dist + '/task/' + name)
+}

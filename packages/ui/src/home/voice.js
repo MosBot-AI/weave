@@ -1,0 +1,128 @@
+// Decode locally before upload. DSH accepts one clean, mono PCM16 WAV.
+async function wave(blob) {
+  if (!blob.size || blob.size > 12 * 1024 * 1024) throw new Error('请选择小于 12 MB 的音频。')
+  const decoder = new OfflineAudioContext(1, 1, 16000)
+  const audio = await decoder.decodeAudioData(await blob.arrayBuffer())
+  if (audio.duration < 0.1 || audio.duration > 60) throw new Error('音频长度应在 0.1 到 60 秒之间。')
+  const samples = new Float32Array(audio.length)
+  for (let i = 0; i < audio.numberOfChannels; i++) {
+    const channel = audio.getChannelData(i)
+    for (let j = 0; j < samples.length; j++) samples[j] += channel[j] / audio.numberOfChannels
+  }
+  const buffer = new ArrayBuffer(44 + samples.length * 2)
+  const view = new DataView(buffer)
+  for (const [index, text] of [[0, 'RIFF'], [8, 'WAVEfmt '], [36, 'data']]) {
+    for (let i = 0; i < text.length; i++) view.setUint8(index + i, text.charCodeAt(i))
+  }
+  for (const [i, n] of [[4,buffer.byteLength-8],[16,16],[24,16000],[28,32000],[40,buffer.byteLength-44]]) {
+    view.setUint32(i,n,true)
+  }
+  for (const [i, n] of [[20,1],[22,1],[32,2],[34,16]]) view.setUint16(i,n,true)
+  samples.forEach((value, i) => view.setInt16(44 + i * 2, Math.max(-32768,Math.min(32767,Math.round(value * 32768))),true))
+  return new Blob([buffer], { type:'audio/wav' })
+}
+
+export function voiceControls({ $, notice, request, ready }) {
+  let job, original
+  const text = $('prompt')
+  const status = message => $('voice-status').textContent = message
+  const stopTracks = j => {
+    clearTimeout(j.timeout)
+    j.stream?.getTracks().forEach(t => t.stop())
+  }
+  function finish(restore) {
+    if (!job) return
+    const old = job
+    job = null
+    old.abort.abort()
+    if (old.recording?.state === 'recording') old.recording.stop()
+    stopTracks(old)
+    if (restore) text.value = old.input
+    $('voice-preview').hidden = $('discard').hidden = true
+    $('mic').disabled = $('upload').disabled = $('send').disabled = false
+    $('mic').dataset.recording = 'false'
+    $('mic').lastChild.textContent = '说话'
+    text.readOnly = false
+    status('')
+  }
+  function begin() {
+    if (!ready()) {
+      notice('本机 SenseVoice 未就绪。不会自动上传录音，请使用文字。')
+      return
+    }
+    notice()
+    text.readOnly = true
+    $('discard').hidden = false
+    $('send').disabled = $('mic').disabled = $('upload').disabled = true
+    return job = { input:text.value, page:location.hash, abort:new AbortController() }
+  }
+  function fail(j, error) {
+    if (j !== job) return
+    finish(true)
+    notice(error.name === 'NotAllowedError' ? '未允许麦克风，可继续输入文字。' :
+      error.status || error.name === 'Error' ? error.message : '未能录音或识别，已保留原有文字。')
+  }
+  async function transcribe(j, blob) {
+    if (j !== job) return
+    stopTracks(j)
+    $('mic').disabled = true
+    $('mic').lastChild.textContent = '识别中'
+    status('正在本机识别，不会把录音发给模型。')
+    try {
+      const data = await wave(blob)
+      if (job !== j) return
+      const result = await request('/asr/transcribe',data,crypto.randomUUID(),
+        AbortSignal.any([j.abort.signal,AbortSignal.timeout(95000)]))
+      if (job !== j) return
+      const prefix = j.input ? j.input + '\n' : ''
+      original = prefix + result.original
+      text.readOnly = false
+      text.value = prefix + result.text
+      $('raw').textContent = '原文 · '+result.original
+      $('diff').textContent = [result.changes.map(t => t.heard+' → '+t.intended).join('，'),
+        result.sensitive.length ? '关键语义有改动，请检查。' : '请核对时间、否定词和对象。'].filter(Boolean).join('\n')
+      $('voice-preview').hidden = false
+      $('mic').lastChild.textContent = '待确认'
+      $('discard').textContent = '撤销'
+      status('可直接修改文字。确认草稿后仍需手动发送。')
+      text.focus()
+    } catch (error) { fail(j,error) }
+  }
+  $('discard').onclick = () => finish(true)
+  $('confirm').onclick = () => { finish(false);text.focus() }
+  $('original').onclick = () => { text.value = original;text.focus() }
+  $('upload').onclick = () => $('file').click()
+  $('file').onchange = () => {
+    const file = $('file').files[0]
+    $('file').value = ''
+    if (!file || job) return
+    const j = begin()
+    if (j) transcribe(j,file)
+  }
+  $('mic').onclick = async () => {
+    if (job?.recording?.state === 'recording') return job.recording.stop()
+    if (job) return
+    const j = begin()
+    if (!j) return
+    try {
+      status('等待麦克风权限…')
+      $('discard').textContent = '取消'
+      j.stream = await navigator.mediaDevices.getUserMedia({audio:true})
+      if (job !== j) return stopTracks(j)
+      const recorder = j.recording = new MediaRecorder(j.stream)
+      const chunks = []
+      recorder.ondataavailable = e => chunks.push(e.data)
+      recorder.onerror = e => fail(j,e.error)
+      recorder.onstop = () => transcribe(j,new Blob(chunks,{type:recorder.mimeType}))
+      recorder.start()
+      j.timeout = setTimeout(() => { if (recorder.state === 'recording') recorder.stop() },58000)
+      $('mic').disabled = false
+      $('mic').dataset.recording = 'true'
+      $('mic').lastChild.textContent = '结束录音'
+      status('正在录音，最长 58 秒。')
+    } catch (error) { fail(j,error) }
+  }
+  window.addEventListener('pagehide',() => finish(true))
+  window.addEventListener('hashchange',() => { if (job && job.page !== location.hash) finish(true) })
+  return { ready,busy:() => Boolean(job) }
+}

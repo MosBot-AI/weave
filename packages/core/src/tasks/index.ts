@@ -60,12 +60,15 @@ function checkRevision(actual: number, expected: number) {
 // Commands receive the authenticated owner from the host, never the request body.
 // No async callbacks or remote effects run inside these transactions.
 export class TaskStore {
-  private readonly db: DatabaseSync
-  private readonly now: () => number
+  protected readonly db: DatabaseSync
+  protected readonly now: () => number
   private readonly leaseMs: number
+  private readonly maxRetries: number
 
-  constructor(path: string, options: { now?: () => number, leaseMs?: number } = {}) {
+  constructor(path: string, options: { now?: () => number, leaseMs?: number, maxRetries?: number } = {}) {
     this.now = options.now ?? Date.now
+    this.maxRetries = options.maxRetries ?? 2
+    if (!Number.isSafeInteger(this.maxRetries) || this.maxRetries < 0) throw new RangeError('Invalid retry count')
     this.leaseMs = options.leaseMs ?? 30_000
     if (!Number.isSafeInteger(this.leaseMs) || this.leaseMs < 1) throw new RangeError('Invalid lease')
     this.db = openStore(path)
@@ -75,7 +78,7 @@ export class TaskStore {
     if (this.db.isOpen) this.db.close()
   }
 
-  private command(owner: string, operation: string, target: string, key: string,
+  protected command(owner: string, operation: string, target: string, key: string,
     payload: object, write: () => string): string {
     requireOwner(owner)
     const identity = [owner, operation, target, digest(parseIdempotencyKey(key))]
@@ -222,6 +225,10 @@ export class TaskStore {
     for (const row of expired) {
       // Only pure comparisons run in this queue. No dispatch occurs before
       // completion. A future effectful queue must reconcile receipts separately.
+      if (row.attempt > this.maxRetries) {
+        this.transition(owner, row, 'failed', now, 'retry_exhausted')
+        continue
+      }
       this.transition(owner, row, 'queued', now, 'lease_expired', {
         leaseExpired: true, fenced: true, restartable: true, effectsSettled: true,
       })

@@ -9,22 +9,27 @@ function json(res: ServerResponse, status: number, value: unknown) {
   res.end(JSON.stringify(value))
 }
 
-async function readBody(req: IncomingMessage) {
-  if (req.headers['content-type']?.split(';')[0].trim().toLowerCase() !== 'application/json') {
-    throw new TaskStoreError(415, 'json_required')
-  }
+async function bytes(req: IncomingMessage, limit: number) {
   const chunks: Buffer[] = []
   let length = 0
   for await (const chunk of req.iterator({ destroyOnReturn: false })) {
     length += chunk.length
-    if (length > 256 * 1024) {
+    if (length > limit) {
       req.resume()
       throw new TaskStoreError(413, 'too_large')
     }
     chunks.push(chunk)
   }
+  return Buffer.concat(chunks)
+}
+
+async function readBody(req: IncomingMessage) {
+  if (req.headers['content-type']?.split(';')[0].trim().toLowerCase() !== 'application/json') {
+    throw new TaskStoreError(415, 'json_required')
+  }
+  const body = await bytes(req, 256 * 1024)
   try {
-    const value: unknown = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(Buffer.concat(chunks)))
+    const value: unknown = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(body))
     if (!value || typeof value !== 'object' || Array.isArray(value)) throw new ContractError()
     return value as Record<string, unknown>
   } catch {
@@ -32,7 +37,14 @@ async function readBody(req: IncomingMessage) {
   }
 }
 
+export interface AssistantRoutes {
+  home(): unknown
+  command(path: string, body: Record<string, unknown>, key: string, signal: AbortSignal): Promise<unknown>
+  transcribe(data: Uint8Array, signal: AbortSignal): Promise<unknown>
+}
+
 export interface ApiOptions {
+  assistant?: AssistantRoutes
   store: TaskStore
   owner: string
   origin: string
@@ -40,7 +52,7 @@ export interface ApiOptions {
 }
 
 // Host authentication is mandatory before dispatch. Do not infer an owner from client data.
-export function createMobileApi({ store, owner, origin, processDelayMs = 0 }: ApiOptions) {
+export function createMobileApi({ store, owner, origin, assistant, processDelayMs = 0 }: ApiOptions) {
   const local = new URL(origin)
   if (local.hostname !== '127.0.0.1' || local.origin !== origin || !owner.trim()) {
     throw new Error('Only an explicit loopback owner is supported')
@@ -89,6 +101,7 @@ export function createMobileApi({ store, owner, origin, processDelayMs = 0 }: Ap
       const url = new URL(req.url, origin)
       const path = url.pathname.slice('/api/v1/weave'.length)
       if (req.method === 'GET') {
+        if (path === '/home' && assistant) return json(res, 200, assistant.home())
         if (path === '/snapshot') return json(res, 200, store.snapshot(owner))
         if (path === '/tasks') return json(res, 200, { tasks: store.list(owner) })
         const resource = /^\/(tasks|drafts)\/([\w-]+)$/.exec(path)
@@ -103,6 +116,15 @@ export function createMobileApi({ store, owner, origin, processDelayMs = 0 }: Ap
         }
       } else if (write) {
         const key = parseIdempotencyKey(req.headers['idempotency-key'])
+        if (assistant && path === '/asr/transcribe' && req.method === 'POST') {
+          if (req.headers['content-type'] !== 'audio/wav') throw new TaskStoreError(415, 'wav_required')
+          const data = await bytes(req, 1_925_000)
+          if (closed || signal?.aborted) throw new TaskStoreError(403, 'inactive_session')
+          const caller = new AbortController()
+          res.once('close', () => caller.abort())
+          const combined = signal ? AbortSignal.any([signal, caller.signal]) : caller.signal
+          return json(res, 200, await assistant.transcribe(data, combined))
+        }
         const body = await readBody(req)
         if (closed || signal?.aborted) throw new TaskStoreError(403, 'inactive_session')
         if (req.method === 'PATCH') {
@@ -111,6 +133,10 @@ export function createMobileApi({ store, owner, origin, processDelayMs = 0 }: Ap
           const { expected_revision, ...input } = body
           if (typeof expected_revision !== 'number') throw new ContractError()
           return json(res, 200, store.updateDraft(owner, match[1], parseDraftInput(input), expected_revision, key))
+        }
+        if (assistant && /^\/(assistant|memory|skills|routines|inbox|persona|glossary)(\/|$)/.test(path)) {
+          const reply = await assistant.command(path, body, key, signal ?? new AbortController().signal)
+          return json(res, 200, reply)
         }
         if (path === '/drafts') return json(res, 201, store.createDraft(owner, parseDraftInput(body), key))
         const commit = /^\/drafts\/([\w-]+)\/commit$/.exec(path)
@@ -138,6 +164,7 @@ export function createMobileApi({ store, owner, origin, processDelayMs = 0 }: Ap
   }
   return {
     handle,
+    wake() { streams.notify(); schedule() },
     close() {
       closed = true
       clearInterval(recovery)

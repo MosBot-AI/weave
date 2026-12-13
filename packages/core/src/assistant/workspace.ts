@@ -1,0 +1,137 @@
+import { randomUUID } from 'node:crypto'
+import { closeSync, openSync, existsSync } from 'node:fs'
+import { transaction } from '../storage/sqlite.js'
+import { TaskStore, TaskStoreError, type TaskClaim } from '../tasks/index.js'
+import { initMemory, LocalMemory } from '../memory/index.js'
+import type { ProviderContext, TaskStop, ComparisonArtifact } from '../contracts/index.js'
+import { Weekly, type HostTimer } from '../routines/index.js'
+import { Chat, type Limits, type ModelCall } from './chat.js'
+
+export interface WorkspaceOptions {
+  path: string
+  owner: string
+  now?: () => number
+  limits: Limits
+  model: () => ModelCall | undefined
+  timer?: HostTimer
+  directory?: string
+  onQueued?: () => void
+}
+
+export class Workspace extends TaskStore {
+  readonly owner: string
+  readonly memory: LocalMemory
+  readonly chat: Chat
+  readonly weekly: Weekly
+  constructor(options: WorkspaceOptions) {
+    super(options.path, { now: options.now, maxRetries: options.limits.maxRetries })
+    const { owner, path } = options
+    this.owner = owner
+    try {
+      const ledger = path === ':memory:' ? path : path + '.safety'
+      const existing = this.db.prepare("SELECT 1 FROM sqlite_master WHERE name='workspace_meta'").get()
+      if (ledger !== ':memory:') {
+        if (existing && !existsSync(ledger)) throw new Error('Missing safety journal. Keep this backup isolated.')
+        closeSync(openSync(ledger, 'a', 0o600))
+      }
+      this.db.prepare('ATTACH DATABASE ? AS safety').run(ledger)
+      this.db.exec(`
+        CREATE TABLE IF NOT EXISTS workspace_meta(id TEXT PRIMARY KEY,revision INTEGER NOT NULL) STRICT;
+        CREATE TABLE IF NOT EXISTS safety.identity(id TEXT PRIMARY KEY,revision INTEGER NOT NULL) STRICT;
+      `)
+      const identity = this.db.prepare('SELECT * FROM workspace_meta').get()
+      const proof = this.db.prepare('SELECT * FROM safety.identity').get()
+      if (identity && (identity.id !== proof?.id || Number(identity.revision) > Number(proof.revision))) {
+        throw new Error('Safety journal mismatch. Keep this backup isolated.')
+      }
+      this.memory = new LocalMemory(this.db, this.now)
+      transaction(this.db, () => {
+        if (!identity) {
+          if (proof) throw new Error('Workspace missing. Retain the safety journal for recovery.')
+          const id = randomUUID()
+          this.db.prepare('INSERT INTO workspace_meta VALUES(?,0)').run(id)
+          this.db.prepare('INSERT INTO safety.identity VALUES(?,0)').run(id)
+        }
+        initMemory(this.db)
+        this.memory.reconcile()
+      })
+      this.chat = new Chat(this.db, owner, options.model, options.limits, this.now)
+      this.weekly = new Weekly(this.db, this, {
+        owner, timer: options.timer, directory: options.directory, now: this.now,
+        context: scope => this.context(scope), onQueued: options.onQueued,
+      })
+      if (identity && identity.revision !== proof?.revision) {
+        this.quarantine()
+      }
+      this.weekly.arm()
+    } catch (error) {
+      super.close()
+      throw error
+    }
+  }
+
+  private checkpoint<T>(work: () => T) {
+    return transaction(this.db, () => {
+      const result = work()
+      this.db.exec('UPDATE workspace_meta SET revision=revision+1; UPDATE safety.identity SET revision=revision+1;')
+      return result
+    })
+  }
+
+  override stop(owner: string, command: TaskStop) {
+    return this.checkpoint(() => super.stop(owner, command))
+  }
+
+  override complete(owner: string, claim: TaskClaim, result: ComparisonArtifact) {
+    return this.checkpoint(() => super.complete(owner, claim, result))
+  }
+
+  private quarantine() {
+    transaction(this.db, () => {
+      this.db.exec(`
+        DELETE FROM turns;
+        UPDATE delivery_outbox SET state='cancelled' WHERE state='pending';
+        UPDATE runs SET state='cancelled',lease_until=NULL,token=token+1
+          WHERE state NOT IN ('completed','failed','cancelled');
+        UPDATE workspace_meta SET revision=(SELECT revision FROM safety.identity);
+      `)
+      if (this.db.prepare("SELECT 1 FROM sqlite_master WHERE name='routines'").get()) {
+        this.db.exec("UPDATE routines SET enabled=0,revision=revision+1")
+      }
+    })
+  }
+
+  context(scope: string): ProviderContext {
+    return {
+      owner: this.owner, scope, trace_id: randomUUID(), destinations: [],
+      signal: new AbortController().signal, deadline: this.now() + 5000,
+    }
+  }
+
+  // Keep the safety watermark and user operation in a single rollback-journal commit.
+  mutate(operation: string, key: string, payload: object, fn: () => string) {
+    return this.command(this.owner, operation, 'personal', key, payload, () => this.checkpoint(fn))
+  }
+
+  getPersonal() {
+    const memory = this.memory.list(this.context('personal'))
+    const persona = this.memory.list(this.context('persona'))[0]
+    const glossary = this.memory.list(this.context('glossary'))[0]
+    return { ...this.weekly.state(), memory, persona, glossary, turns: this.chat.history(), model: this.chat.usage() }
+  }
+
+  send(text: string, thread: string | undefined, useMemory: boolean, signal: AbortSignal) {
+    const notes = useMemory ? this.memory.list(this.context('personal'))
+      .filter(n => n.confirmed && n.kind !== 'hypothesis').map(n => n.text) : []
+    const persona = useMemory ? this.memory.list(this.context('persona'))[0]?.text : undefined
+    const context = notes.length || persona ? JSON.stringify({ persona, notes }) : ''
+    if (context.length > 6000) throw new TaskStoreError(413, 'memory_too_large')
+    return this.chat.start(text, thread, context, signal)
+  }
+
+  close() {
+    this.weekly.close()
+    this.chat.close()
+    super.close()
+  }
+}

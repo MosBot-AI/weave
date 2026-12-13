@@ -2,8 +2,12 @@ import type { Context } from '@deepseek-ai/cordis'
 import { mkdirSync, readFileSync } from 'node:fs'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { join } from 'node:path'
-import { TaskStore } from '@weave/core'
+import { MODEL, Workspace } from '@weave/core'
 import { createMobileApi } from '@weave/mobile-api'
+import { speech } from './speech.js'
+import { dshModel } from './model.js'
+import { assistantRoutes } from './assistant.js'
+import { Config } from './config.js'
 export { Config, configSchema } from './config.js'
 
 export const name = 'weave'
@@ -17,16 +21,21 @@ interface HostWebServer {
 }
 
 const assets = new Map([
-  ['/weave/', ['index.html', 'text/html']],
-  ['/weave/app.js', ['app.js', 'text/javascript']],
-  ['/weave/style.css', ['style.css', 'text/css']],
+  ['/weave/', ['home.html', 'text/html']],
+  ['/weave/home.css', ['home.css', 'text/css']],
+  ['/weave/home.js', ['home.js', 'text/javascript']],
+  ['/weave/voice.js', ['voice.js', 'text/javascript']],
+  ['/weave/weekly.js', ['weekly.js', 'text/javascript']],
+  ['/weave/compare/', ['index.html', 'text/html']],
+  ['/weave/compare/app.js', ['app.js', 'text/javascript']],
+  ['/weave/compare/style.css', ['style.css', 'text/css']],
 ])
 
 function page(req: IncomingMessage, res: ServerResponse) {
   const path = req.url?.split('?')[0] ?? ''
   res.setHeader('Cache-Control', 'no-store')
   if (req.method !== 'GET' && req.method !== 'HEAD') return void res.writeHead(405).end()
-  if (path === '/weave') return void res.writeHead(308, { Location: '/weave/' }).end()
+  if (path === '/weave' || path === '/weave/compare') return void res.writeHead(308, { Location: path + '/' }).end()
   const asset = assets.get(path)
   if (!asset) return void res.writeHead(404).end()
   const [file, mime] = asset
@@ -40,7 +49,7 @@ function page(req: IncomingMessage, res: ServerResponse) {
   res.end(req.method === 'GET' ? bytes : undefined)
 }
 
-export function apply(ctx: Context) {
+export function apply(ctx: Context, config: Config = Config.parse({})) {
   ctx.inject(['webServer'], web => {
     const server = web.get('webServer') as HostWebServer
     // Only liveness is public. Probe-only profiles need no user storage.
@@ -58,10 +67,23 @@ export function apply(ctx: Context) {
       if (!root) throw new Error('Weave requires DSH home storage')
       const origin = server.getOrigin()
       mkdirSync(root, { recursive: true, mode: 0o700 })
-      const store = new TaskStore(join(root, 'tasks.sqlite'))
+      const owner = 'local-owner'
+      const lifetime = new AbortController()
+      const timer = local.get('timer') as { timeout(fn: () => void, ms: number): () => void } | undefined
+      const directory = join(root, 'sources')
+      mkdirSync(directory, { recursive: true, mode: 0o700 })
+      const store: Workspace = new Workspace({
+        directory, timer: timer ? (fn, ms) => timer.timeout(fn, ms) : undefined,
+        onQueued: () => api.wake(),
+        path: join(root, 'tasks.sqlite'), owner, limits: config.budgets,
+        model: () => config.models.assistant === MODEL ? dshModel(local) : undefined,
+      })
+      const voice = speech(local, join(root, '..', 'speech-to-text', 'sensevoice'))
+      const assistant = assistantRoutes(store, voice, lifetime.signal)
       // A brief queue window lets the owner stop an accidental submission.
-      const api = createMobileApi({ store, owner: 'local-owner', origin, processDelayMs: 1800 })
+      const api = createMobileApi({ store, owner, assistant, origin, processDelayMs: 1800 })
       local.effect(() => () => {
+        lifetime.abort()
         api.close()
         store.close()
       })

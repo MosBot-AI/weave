@@ -32,7 +32,7 @@ export class DirectorySourceProvider implements SourceProvider {
   readonly #directoryId: string
   #revoked = false
 
-  constructor(grant: DirectoryGrant) {
+  constructor(grant: DirectoryGrant, private readonly now: () => number = Date.now) {
     const files = new Set(grant.files)
     if (!grant.owner.trim() || !grant.scope.trim() || !files.size || [...files].some(name =>
       !name.trim() || name.length > 255 || name === '.' || name === '..' || /[\\/:\x00-\x1f]/.test(name))) {
@@ -60,7 +60,7 @@ export class DirectorySourceProvider implements SourceProvider {
       throw new SourceError('permission_revoked')
     }
     if (ctx.signal.aborted) throw new SourceError('cancelled')
-    if (!Number.isFinite(ctx.deadline) || Date.now() >= ctx.deadline) throw new SourceError('deadline_exceeded')
+    if (!Number.isFinite(ctx.deadline) || this.now() >= ctx.deadline) throw new SourceError('deadline_exceeded')
   }
 
   async #checkRoot() {
@@ -108,7 +108,7 @@ export class DirectorySourceProvider implements SourceProvider {
         return {
           source_id: name, revision, digest, quote,
           locator: 'directory:' + encodeURIComponent(name) + '#' + revision,
-          observed_at: new Date().toISOString(),
+          observed_at: new Date(this.now()).toISOString(),
         }
       } finally {
         await file.close()
