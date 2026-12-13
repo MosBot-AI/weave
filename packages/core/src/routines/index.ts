@@ -1,4 +1,5 @@
-import { randomUUID } from 'node:crypto'
+import { watch, type FSWatcher } from 'node:fs'
+import { createHash, randomUUID } from 'node:crypto'
 import type { DatabaseSync } from 'node:sqlite'
 import type { DraftInput, SourceRecord, ProviderContext } from '../contracts/index.js'
 import { DirectorySourceProvider } from '../sources/index.js'
@@ -65,6 +66,13 @@ export function initRoutines(db: DatabaseSync) {
       slot INTEGER NOT NULL, last TEXT NOT NULL, PRIMARY KEY(owner,id),
       FOREIGN KEY(owner,skill_id,skill_version) REFERENCES skills
     ) STRICT;
+    CREATE TABLE IF NOT EXISTS event_rules (
+      owner TEXT NOT NULL,routine_id TEXT NOT NULL,cursor TEXT NOT NULL,
+      PRIMARY KEY(owner,routine_id),FOREIGN KEY(owner,routine_id) REFERENCES routines
+    ) STRICT;
+    CREATE TABLE IF NOT EXISTS source_events (
+      owner TEXT NOT NULL,routine_id TEXT NOT NULL,digest TEXT NOT NULL, PRIMARY KEY(owner,routine_id,digest)
+    ) STRICT;
     CREATE TABLE IF NOT EXISTS occurrences (
       owner TEXT NOT NULL, routine_id TEXT NOT NULL, slot TEXT NOT NULL, occurrence_id TEXT NOT NULL,
       revision INTEGER NOT NULL, due INTEGER NOT NULL, status TEXT NOT NULL, task_id TEXT,
@@ -88,6 +96,8 @@ export function initRoutines(db: DatabaseSync) {
 }
 
 export class Weekly {
+  private watcher?: FSWatcher
+  private debounce?: NodeJS.Timeout
   private cancelTimer?: () => void
   private closed = false
   private ticking = false
@@ -150,6 +160,7 @@ export class Weekly {
     this.skill(plan.skill_id, plan.skill_version)
     if (plan.input !== 'directory') this.fromTask(plan.input)
     const existing = prior && this.routine(prior.id)
+    if (existing && this.eventMode(existing.id) && plan.input!=='directory') throw new TaskStoreError(409,'change_trigger_first')
     if (prior && prior.revision !== existing?.revision) throw new TaskStoreError(409, 'revision_conflict')
     const id = prior?.id ?? randomUUID()
     const next = nextSlot(this.options.now(), plan, existing?.slot)
@@ -171,6 +182,7 @@ export class Weekly {
   control(id: string, revision: number, op: 'pause' | 'resume' | 'skip' | 'suppress') {
     const r = this.routine(id)
     if (r.revision !== revision) throw new TaskStoreError(409, 'revision_conflict')
+    if (this.eventMode(id) && op!=='pause') throw new TaskStoreError(409,'confirm_trigger')
     if (op === 'resume' && !this.options.timer) throw new TaskStoreError(503, 'timer_unavailable')
     if (Boolean(r.enabled) === (op === 'resume')) throw new TaskStoreError(409, 'invalid_transition')
     const now = this.options.now()
@@ -223,7 +235,8 @@ export class Weekly {
 
   state() {
     const skills = this.db.prepare('SELECT id,version,name,method FROM skills WHERE owner=? ORDER BY rowid DESC').all(this.owner)
-    const routines = this.db.prepare('SELECT * FROM routines WHERE owner=? ORDER BY rowid DESC').all(this.owner)
+    const routines = this.db.prepare(`SELECT *,EXISTS(SELECT 1 FROM event_rules e WHERE e.owner=r.owner AND e.routine_id=r.id) AS event_mode
+      FROM routines r WHERE owner=? ORDER BY rowid DESC`).all(this.owner)
     const activity = this.db.prepare(`SELECT o.occurrence_id,o.routine_id,o.due,o.task_id,o.status,o.seen,r.title
       FROM occurrences o JOIN routines r ON r.owner=o.owner AND r.id=o.routine_id
       WHERE o.owner=? ORDER BY o.rowid DESC LIMIT 100`).all(this.owner)
@@ -235,7 +248,8 @@ export class Weekly {
     this.cancelTimer?.()
     this.cancelTimer = undefined
     if (this.closed || !this.options.timer || this.ticking) return
-    const due = this.db.prepare('SELECT min(next_due) AS due FROM routines WHERE owner=? AND enabled=1')
+    this.observeDirectory()
+    const due = this.db.prepare('SELECT min(next_due) AS due FROM routines r WHERE owner=? AND enabled=1 AND NOT EXISTS(SELECT 1 FROM event_rules e WHERE e.owner=r.owner AND e.routine_id=r.id)')
       .get(this.owner)?.due
     if (typeof due !== 'number') return
     this.cancelTimer = this.options.timer(() => {
@@ -249,7 +263,7 @@ export class Weekly {
     this.ticking = true
     try {
       const now = this.options.now()
-      const due = this.db.prepare('SELECT * FROM routines WHERE owner=? AND enabled=1 AND next_due<=?')
+      const due = this.db.prepare('SELECT * FROM routines r WHERE owner=? AND enabled=1 AND next_due<=? AND NOT EXISTS(SELECT 1 FROM event_rules e WHERE e.owner=r.owner AND e.routine_id=r.id)')
         .all(this.owner, now) as unknown as Routine[]
       for (const r of due) {
         const missed = now - r.next_due >= 60_000
@@ -281,8 +295,112 @@ export class Weekly {
     }
   }
 
+  private eventMode(id:string) {
+    return Boolean(this.db.prepare('SELECT 1 FROM event_rules WHERE owner=? AND routine_id=?').get(this.owner,id))
+  }
+
+  preview(id:string) {
+    const r=this.routine(id)
+    const skill=this.skill(r.skill_id,r.skill_version)
+    return { title:r.title, method:instructions[skill.method], version:skill.version,
+      destination:'private_inbox', enabled:Boolean(r.enabled), source:r.input,
+      trigger:this.eventMode(id)?'event':'weekly', next_due:this.eventMode(id)?null:r.next_due }
+  }
+
+  private digest(input:Omit<DraftInput,'text'>) {
+    if (!input.previous || !input.current) throw new TaskStoreError(409,'source_unavailable')
+    return createHash('sha256').update(JSON.stringify([input.previous,input.current])).digest('hex')
+  }
+
+  setTrigger(id:string,revision:number,mode:'event'|'weekly',confirmed:boolean,
+    baseline?:Omit<DraftInput,'text'>) {
+    const r=this.routine(id)
+    if (!confirmed || r.revision!==revision) throw new TaskStoreError(409,'confirm_trigger')
+    if (!this.options.timer) throw new TaskStoreError(503,'timer_unavailable')
+    if (mode==='event') {
+      if (!this.options.directory || r.input!=='directory' || !baseline) throw new TaskStoreError(409,'source_unavailable')
+      const cursor=this.digest(baseline)
+      this.db.prepare('INSERT OR REPLACE INTO event_rules VALUES(?,?,?)').run(this.owner,id,cursor)
+      this.db.prepare('INSERT OR IGNORE INTO source_events VALUES(?,?,?)').run(this.owner,id,cursor)
+    } else {
+      this.db.prepare('DELETE FROM event_rules WHERE owner=? AND routine_id=?').run(this.owner,id)
+    }
+    const next=nextSlot(this.options.now(),r,r.slot)
+    this.db.prepare('UPDATE routines SET enabled=1,revision=revision+1,last=?,slot=?,next_due=? WHERE owner=? AND id=?')
+      .run(mode,next.slot,next.due,this.owner,id)
+    return id
+  }
+
+  // The watcher is only a wake hint. Re-read the grant and validate versions on every wake.
+  private observeDirectory() {
+    const active = this.db.prepare(`SELECT 1 FROM event_rules e JOIN routines r ON r.owner=e.owner AND r.id=e.routine_id
+      WHERE e.owner=? AND r.enabled=1 LIMIT 1`).get(this.owner)
+    if (!active) {
+      this.watcher?.close()
+      this.watcher=undefined
+      clearTimeout(this.debounce)
+      return
+    }
+    if (!this.options.directory || this.watcher) return
+    const changed=()=>{
+      clearTimeout(this.debounce)
+      this.debounce=setTimeout(()=>this.checkEvents().catch(()=>this.sourceLost()),400).unref()
+    }
+    try {
+      this.watcher=watch(this.options.directory,{persistent:false},(_,file)=>{
+        if (!file || file==='previous.txt' || file==='current.txt') changed()
+      })
+      this.watcher.on('error',()=>this.sourceLost())
+      changed()
+    } catch { this.sourceLost() }
+  }
+
+  private sourceLost() {
+    if (this.closed) return
+    this.watcher?.close()
+    this.watcher=undefined
+    this.db.prepare(`UPDATE routines SET enabled=0,revision=revision+1,last='source_unavailable'
+      WHERE owner=? AND enabled=1 AND id IN (SELECT routine_id FROM event_rules WHERE owner=?)`).run(this.owner,this.owner)
+  }
+
+  async checkEvents() {
+    if (this.closed) return
+    const rows=this.db.prepare(`SELECT r.* FROM routines r JOIN event_rules e ON e.owner=r.owner AND e.routine_id=r.id
+      WHERE r.owner=? AND r.enabled=1`).all(this.owner) as unknown as Routine[]
+    for (const r of rows) {
+      if (this.closed) return
+      let input: Omit<DraftInput,'text'>|undefined
+      try { input=await this.material(r.input) } catch { /* record the gap on the current revision */ }
+      if (this.closed) return
+      const accepted=transaction(this.db,()=>{
+        const current=this.routine(r.id)
+        if (!current.enabled || current.revision!==r.revision || !this.eventMode(r.id)) return false
+        const now=this.options.now()
+        if (!input) {
+          this.record(r,'lost-'+r.revision,now,'source_unavailable')
+          this.db.prepare("UPDATE routines SET enabled=0,last='source_unavailable',revision=revision+1 WHERE owner=? AND id=?")
+            .run(this.owner,r.id)
+        } else {
+          const digest=this.digest(input)
+          const prior=this.db.prepare('SELECT cursor FROM event_rules WHERE owner=? AND routine_id=?').get(this.owner,r.id)
+          if (prior?.cursor===digest) return false
+          const added=this.db.prepare('INSERT OR IGNORE INTO source_events VALUES(?,?,?)').run(this.owner,r.id,digest)
+          this.db.prepare('UPDATE event_rules SET cursor=? WHERE owner=? AND routine_id=?').run(digest,this.owner,r.id)
+          if (!added.changes) return false
+          this.enqueue(r,'event-'+digest,now,input)
+          this.db.prepare("UPDATE routines SET last='queued' WHERE owner=? AND id=?").run(this.owner,r.id)
+        }
+        this.db.exec('UPDATE workspace_meta SET revision=revision+1; UPDATE safety.identity SET revision=revision+1;')
+        return !!input
+      })
+      if (accepted) this.options.onQueued?.()
+    }
+  }
+
   close() {
     this.closed = true
+    this.watcher?.close()
+    clearTimeout(this.debounce)
     this.cancelTimer?.()
   }
 }

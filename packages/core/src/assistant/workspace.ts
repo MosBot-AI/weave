@@ -7,6 +7,8 @@ import type { MemoryEntry } from '../contracts/index.js'
 import { initMemory, LocalMemory } from '../memory/index.js'
 import type { ProviderContext, TaskStop, ComparisonArtifact } from '../contracts/index.js'
 import { Weekly, type HostTimer } from '../routines/index.js'
+import { Handoffs } from '../handoff/index.js'
+import { Approvals } from '../approvals/index.js'
 import { Chat, type Limits, type ModelCall } from './chat.js'
 
 export interface WorkspaceOptions {
@@ -24,6 +26,8 @@ export class Workspace extends TaskStore {
   readonly restored: boolean
   readonly owner: string
   readonly memory: LocalMemory
+  readonly approvals: Approvals
+  readonly handoffs: Handoffs
   readonly chat: Chat
   readonly weekly: Weekly
   constructor(options: WorkspaceOptions) {
@@ -58,6 +62,8 @@ export class Workspace extends TaskStore {
         initMemory(this.db)
         this.memory.reconcile()
       })
+      this.approvals = new Approvals(this.db,owner,this.now)
+      this.handoffs = new Handoffs(this.db,owner,this.now)
       this.chat = new Chat(this.db, owner, options.model, options.limits, this.now)
       this.weekly = new Weekly(this.db, this, {
         owner, timer: options.timer, directory: options.directory, now: this.now,
@@ -99,6 +105,7 @@ export class Workspace extends TaskStore {
           WHERE state NOT IN ('completed','failed','cancelled');
         UPDATE workspace_meta SET revision=(SELECT revision FROM safety.identity);
       `)
+      this.approvals.invalidate()
       if (this.db.prepare("SELECT 1 FROM sqlite_master WHERE name='routines'").get()) {
         this.db.exec("UPDATE routines SET enabled=0,revision=revision+1")
       }
@@ -125,7 +132,7 @@ export class Workspace extends TaskStore {
     const memory = this.memory.list(this.context('personal'))
     const persona = this.memory.list(this.context('persona'))[0]
     const glossary = this.memory.list(this.context('glossary'))[0]
-    return { ...this.weekly.state(), memory, persona, glossary, turns: this.chat.history(), model: this.chat.usage() }
+    return { ...this.weekly.state(), approvals:this.approvals.list(), handoffs:this.handoffs.list(), memory, persona, glossary, turns: this.chat.history(), model: this.chat.usage() }
   }
 
   send(text: string, thread: string | undefined, useMemory: boolean, signal: AbortSignal) {

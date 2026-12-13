@@ -59,18 +59,49 @@ export function assistantRoutes(store: Workspace, speech: LocalSenseVoice, lifet
           const { format } = z.strictObject({format:z.enum(['markdown','jsonl'])}).parse(body)
           return { content:encodeNotes(store.memory.list(store.context('personal')),format) }
         }
+        if (path==='/routines/preview') {
+          const args=z.strictObject({id}).parse(body)
+          return store.weekly.preview(args.id)
+        }
+        const trigger=path==='/routines/trigger' ? z.strictObject({
+          id,revision,mode:z.enum(['weekly','event']),confirmed:z.literal(true),
+        }).parse(body) : undefined
         const plan = path === '/routines' ? routine.parse(body) : null
         const op = path === '/routines/control' ? control.parse(body) : null
         const selected = op?.action === 'run'
           ? store.weekly.state().routines.find(row => row.id === op.id) : null
         if (op?.action === 'run' && !selected) throw new TaskStoreError(404, 'routine_missing')
-        const source = selected?.input ?? plan?.input
+        const source = trigger?.mode==='event' ? 'directory' : selected?.input ?? plan?.input
         const input = source ? await store.weekly.material(String(source)) : undefined
         if (signal.aborted || lifetime.aborted) throw new TaskStoreError(403, 'inactive_session')
         const result = store.mutate(path, key, body, () => {
           if (path === '/skills') {
             const value = skill.parse(body)
             return store.weekly.saveSkill(value.name, value.method, value.prior)
+          }
+          if (trigger) return store.weekly.setTrigger(trigger.id,trigger.revision,trigger.mode,true,input)
+          if (path==='/approvals') {
+            const data=z.strictObject({body:z.string().trim().min(1).max(8000),target:note,prior:prior.optional()}).parse(body)
+            return store.approvals.draft({account:'local-owner',action:'review-draft',scope:'local-only',
+              target:data.target,body:data.body,attachments:[]},Date.now()+3600000,data.prior)
+          }
+          if (path==='/approvals/resolve') {
+            const data=z.strictObject({id,revision,digest:z.string().length(64),approve:z.boolean()}).parse(body)
+            return store.approvals.decide(store.owner,data.id,data.revision,data.digest,data.approve)
+          }
+          if (path==='/handoffs') {
+            const {task_id}=z.strictObject({task_id:id}).parse(body)
+            const report=store.get(store.owner,task_id).artifact
+            if (!report?.citations.length || !report.changes.length) throw new TaskStoreError(409,'invalid_source')
+            const deadline=Date.now()+24*3600000
+            return store.handoffs.start(task_id,[
+              {assignee:store.owner,input:task_id,expected:'核对两期出处',deadline,returnTo:store.owner},
+              {assignee:store.owner,input:task_id,expected:'确认结论或说明缺口',deadline,returnTo:store.owner},
+            ])
+          }
+          if (path==='/handoffs/settle') {
+            const data=z.strictObject({id,revision,action:z.enum(['complete','return']),output:note}).parse(body)
+            return store.handoffs.settle(data.id,store.owner,data.revision,data.action,data.output)
           }
           if (plan) return store.weekly.save(plan, plan.prior)
           if (op) {
@@ -123,7 +154,7 @@ export function assistantRoutes(store: Workspace, speech: LocalSenseVoice, lifet
           }
           throw new TaskStoreError(404, 'not_found')
         })
-        if (plan || op) store.weekly.arm()
+        if (plan || op || trigger) store.weekly.arm()
         return { id: result }
       } catch (error) {
         if (error instanceof z.ZodError) throw new TaskStoreError(400, 'invalid_request')

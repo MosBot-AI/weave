@@ -161,7 +161,7 @@ export function createMobileApi({ store, owner, origin, assistant, devices, proc
           if (typeof expected_revision !== 'number') throw new ContractError()
           return json(res, 200, store.updateDraft(owner, match[1], parseDraftInput(input), expected_revision, key))
         }
-        if (assistant && /^\/(assistant|memory|skills|routines|inbox|persona|glossary)(\/|$)/.test(path)) {
+        if (assistant && /^\/(assistant|memory|skills|routines|inbox|persona|glossary|approvals|handoffs)(\/|$)/.test(path)) {
           if (session && body.useMemory && !session.device.grants.includes('memory')) throw new TaskStoreError(403,'scope_denied')
           const reply = await assistant.command(path, body, key, signal ?? new AbortController().signal)
           return json(res, 200, reply)
