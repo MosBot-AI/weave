@@ -2,7 +2,9 @@
 
 [English](README.md) · [文档](docs/README-zh.md) · [开发版验收记录](docs/assistant-acceptance-zh.md)
 
-在已登录 DSH Web 的浏览器中打开 [Weave 助理](http://127.0.0.1:3080/weave/)。当前开发版为 `0.1.0-dev.2`，仅支持本机主人会话。
+在已登录 DSH Web 的浏览器中打开 [Weave 助理](http://127.0.0.1:3080/weave/)。当前开发版为 `0.1.0-dev.3`，默认仅支持本机主人会话。
+
+[设备配对和权限说明](docs/device-access-zh.md)
 
 ## 先试一件事
 
@@ -22,7 +24,7 @@
 ```sh
 pnpm install --frozen-lockfile
 pnpm pack:plugin
-dsh plugin --profile web add "$PWD/out/dsh-plugin-weave-0.1.0-dev.2.tgz" --ignore-scripts
+dsh plugin --profile web add "$PWD/out/dsh-plugin-weave-0.1.0-dev.3.tgz" --ignore-scripts
 ```
 
 重启现有 Web 服务。没有运行中的服务时，可用 `dsh web --host 127.0.0.1 --port 3080` 启动。请勿分享含令牌的启动地址。若返回 401，请回到 DSH 已登录的浏览器。选择的模型需要在 DSH 的模型设置中配置可用的 OpenCode Go 账号。语音需要 DSH 本机 SenseVoice INT8、词表和 Silero VAD 资源。
