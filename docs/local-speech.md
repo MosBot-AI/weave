@@ -63,3 +63,22 @@ Use Chrome, Python Playwright, OpenSSL, [the compiled Swift example](transport.m
   python3 -Bu tests/e2e/demo/upgrade.py /path/to/dsh-plugin-weave-0.1.0-beta.6.tgz
 )
 ```
+
+## Repeating the desktop microphone check
+
+Run [the review helper](../tests/e2e/demo/microphone.py) from this checkout. Pin the intended archive and checksum. The example selects the M1 artifact for W12. For the Whisper development build, use the dev.7 archive, its digest and the two model variables above, then append `--whisper`. Keep evidence for each engine and build separate. Both archives passed `--simulate` with local synthetic audio.
+
+```sh
+(
+  set -e
+  export WEAVE_TEST_ARCHIVE="/path/to/dsh-plugin-weave-0.1.0-beta.6.tgz"
+  export WEAVE_TEST_SHA256=4eb6ed98a85d49476feb80672d149bff601563a1c78c710e66578b0022a1f7f2
+  python3 -Bu tests/e2e/demo/microphone.py --simulate
+)
+```
+
+For an owner-approved recording session only, replace `--simulate` with `--interactive`. This opens a disposable Chrome window for up to 15 minutes. The helper never clicks the microphone or grants permission in interactive mode. It disables the chat model, blocks browser writes except local transcription, and reports flags without logging the transcript. Closing the window ends the test. Check the original on screen before changing it.
+
+1. Click Speak, say “早八点……不，晚上八点，只拟稿” and stop. Look for 20:00 and a draft-only indication. When uncertain, both Confirm and Send must stay disabled until a choice. Discard and repeat.
+2. Record “晚上九点，不要发给项目组”. Check the time, negation and recipient. Choose to keep the text and confirm. Edit the recipient to “小林”. Send must become unavailable. Change the negation, check again and discard.
+3. Report the archive digest, engine, real versus simulated input, completed attempts and observations. An interrupted recording is not a completed attempt. An exit code alone cannot approve a real recording.
