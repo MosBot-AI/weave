@@ -41,11 +41,15 @@ function review(text) {
     output.push(correction?'改口后时间候选：'+hints.at(-1)+'（请核实）':'时间候选：'+hints.join('、'))
   }
   if (/只拟稿|只起草|仅拟稿|只写草稿|仅草稿|仅起草|只拟草稿/.test(text)) output.push('仅草稿，不执行发送')
+  // A homophone is a reason to ask, never an automatic transcript correction.
+  else if (/[只知织治指止支制致][拟你尼][稿搞]/.test(text.replace(/[，、。 ]/g,''))) {
+    output.push('疑似“只拟稿”，请核对是否仅草稿、不发送')
+  }
   return output.join(' · ')
 }
 
 export function voiceControls({ $, notice, request, ready }) {
-  let job, original
+  let job, original, confirmed
   for (const id of ['voice-mode','strategy']) {
     const key='weave.'+id
     try {
@@ -75,6 +79,41 @@ export function voiceControls({ $, notice, request, ready }) {
     text.readOnly = false
     status('')
   }
+  // Confirmation belongs to an exact draft. Keep only text, never audio or a live session.
+  function needsReview() {
+    if (job) return true
+    if (!confirmed || confirmed.text === text.value) return false
+    job = { input:confirmed.text, recheck:true, abort:new AbortController() }
+    original = confirmed.original
+    $('raw').textContent = confirmed.raw
+    $('diff').textContent = '确认后文字已修改，请重新核对时间、否定词和对象。'
+    $('alternatives').replaceChildren()
+    $('fields').textContent = review(text.value)
+    $('voice-preview').hidden = $('discard').hidden = false
+    $('discard').textContent = '撤销修改'
+    $('mic').disabled = $('upload').disabled = $('send').disabled = true
+    $('mic').lastChild.textContent = '待确认'
+    status('请重新确认修改后的草稿。')
+    return true
+  }
+  text.addEventListener('input', () => {
+    if (job?.recheck) $('fields').textContent = review(text.value)
+    else needsReview()
+  })
+  function cancelPreview() {
+    if (job && !job.recheck) finish(true)
+  }
+  function leave() {
+    // Restore the outgoing input before the caller saves it and loads another thread.
+    if (job) finish(!job.recheck)
+    const snapshot = confirmed
+    confirmed = original = undefined
+    return snapshot
+  }
+  function restore(snapshot) {
+    confirmed = snapshot
+    needsReview()
+  }
   function begin() {
     if (!ready()) {
       notice('本机 SenseVoice 未就绪。不会自动上传录音，请使用文字。')
@@ -84,7 +123,7 @@ export function voiceControls({ $, notice, request, ready }) {
     text.readOnly = true
     $('discard').hidden = false
     $('send').disabled = $('mic').disabled = $('upload').disabled = true
-    return job = { input:text.value, page:location.hash, abort:new AbortController() }
+    return job = { input:text.value, abort:new AbortController() }
   }
   function fail(j, error) {
     if (j !== job) return
@@ -140,7 +179,13 @@ export function voiceControls({ $, notice, request, ready }) {
       text.focus()
   }
   $('discard').onclick = () => finish(true)
-  $('confirm').onclick = () => { job?.confirm?.();finish(false);text.focus() }
+  $('confirm').onclick = () => {
+    if (!job || $('voice-preview').hidden) return
+    job.confirm?.()
+    confirmed = { text:text.value, original, raw:$('raw').textContent }
+    finish(false)
+    text.focus()
+  }
   $('original').onclick = () => { text.value = original;text.dispatchEvent(new Event('input'));text.focus() }
   $('upload').onclick = () => $('file').click()
   $('file').onchange = () => {
@@ -193,6 +238,5 @@ export function voiceControls({ $, notice, request, ready }) {
     } catch (error) { fail(j,error) }
   }
   window.addEventListener('pagehide',() => finish(true))
-  window.addEventListener('hashchange',() => { if (job && job.page !== location.hash) finish(true) })
-  return { ready,busy:() => Boolean(job) }
+  return { ready, busy:needsReview, cancelPreview, leave, restore }
 }

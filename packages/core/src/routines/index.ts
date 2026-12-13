@@ -281,7 +281,10 @@ export class Weekly {
         transaction(this.db, () => {
           const current = this.routine(r.id)
           if (!current.enabled || current.revision !== r.revision || current.slot !== r.slot) return
-          if (count) this.record(r, 'gap-' + r.slot, r.next_due, 'missed')
+          // Only the most recent slot is eligible for catch-up.
+          for (let i = 0; i < count; i++) {
+            this.record(r, 'gap-' + (r.slot + i * week), r.next_due + i * week, 'missed')
+          }
           if (input) this.enqueue(r, String(slot), scheduled, input)
           else this.record(r, String(slot), scheduled, skip ? 'missed' : 'source_unavailable')
           this.db.prepare(`UPDATE routines SET slot=?,next_due=?,last=?,revision=revision+1,enabled=?

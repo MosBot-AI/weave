@@ -128,14 +128,19 @@ test('T19: missing input pauses with a gap and no artifact',async t=>{
 })
 
 for (const missed of ['skip','latest']) test('T19: restore after three weeks with policy '+missed,async t=>{
-  const {w,store,timer,options}=setup(t,missed)
+  const {store,timer,options}=setup(t,missed)
   store.close()
   timer.advance(3*week+180000)
   const db=new Workspace(options)
+  t.after(()=>db.close())
   await db.weekly.tick()
+  await db.weekly.tick()
+  const first=Date.parse('2026-12-11T20:00:00+08:00')
+  const {activity,routines}=db.weekly.state()
+  assert.deepEqual(activity.map(row=>[row.due,row.status]),[3,2,1,0].map(i=>
+    [first+i*week,i===3 && missed==='latest'?'queued':'missed']))
   assert.equal(db.list('me').length,missed==='skip'?0:1)
-  assert.ok(db.weekly.state().routines[0].next_due>timer.now())
-  db.close()
+  assert.equal(routines[0].next_due,first+4*week)
 })
 
 test('T21: restoring a stale database holds all pending actions and suspends timers',async t=>{

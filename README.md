@@ -4,7 +4,7 @@
 
 [简体中文](README-zh.md) · [Documentation](docs/README.md) · [Preview acceptance](docs/assistant-acceptance.md)
 
-Open [Weave Assistant](http://127.0.0.1:3080/weave/) in the browser signed in to DSH Web. Development preview `0.2.0-dev.1` defaults to local owner access only.
+Open [Weave Assistant](http://127.0.0.1:3080/weave/) in the browser signed in to DSH Web. Development preview `0.2.0-dev.2` defaults to local owner access only.
 
 [Device pairing and permissions](docs/device-access.md)
 
@@ -13,13 +13,13 @@ Open [Weave Assistant](http://127.0.0.1:3080/weave/) in the browser signed in to
 ## Try one task
 
 - **Conversation**　Ask for a summary, a draft or a plan. On Send, DSH forwards the text and up to 24 recent turns from that conversation via `opencode-go/deepseek-v4.1-flash`. The model runs externally without file, command or delivery tools. Conversation alone never creates a routine.
-- **Voice**　Record with “说话” or select an audio file of up to 60 seconds. Review local SenseVoice output for time, negation and recipient. Edit individual words or set glossary rules in Settings, for example `维夫=Weave`. Explicitly send after confirming the draft. If assets are missing, type instead. No cloud audio fallback.
+- **Voice**　Record with “说话” or select an audio file of up to 60 seconds. Review local SenseVoice output for time, negation and recipient. Edit individual words or set glossary rules in Settings, for example `维夫=Weave`. Editing a confirmed voice draft requires fresh confirmation. Send manually. Switching chats discards a pending recording preview and restores the previous draft in its original chat. If assets are missing, type instead. No cloud audio fallback.
 - **Memory**　Save, edit, expire or forget preferences, facts and unconfirmed ideas. Selecting “附上记忆” includes reply preferences and valid confirmed entries with a model request. Forgetting an entry does not erase previously sent conversations or older backups.
 - **Goals**　Use the plus button in main chat or [open Goals](http://127.0.0.1:3080/weave/#goals) to track steps or schedule weekly work. A one-off comparison needs no goal. Saving a method is optional. Manage versions in Settings.
 
 Comparison skills handle structured lead times and prices for one product, for example “A1: lead time 6 weeks, price 50 CNY.” and “A1: lead time 7 weeks, price 50 CNY.” They make no model calls. Fixed snapshots repeat the selected pair. For changing data, choose “每次读取更新的本机文件” and place two UTF-8 files in `$DSH_HOME/weave/sources/` named `previous.txt` and `current.txt`. You supply updates. Missing files pause the routine.
 
-Weekly schedules use Beijing time. DSH Web must stay running, but the page may close. Missed slots default to skip, or optionally catch up once for the latest. The Cordis timer inside DSH supplies wake-ups without creating native chat reminders.
+Weekly schedules use Beijing time. DSH Web must stay running, but the page may close. Each missed week has its own record. Recovery skips by default or catches up once for the latest week. The Cordis timer inside DSH supplies wake-ups without creating native chat reminders.
 
 ## Installation, tests and rollback
 
@@ -28,7 +28,7 @@ Skip installation if already installed. Use Node.js `26.15.0`, pnpm `10.34.5` an
 ```sh
 pnpm install --frozen-lockfile
 pnpm pack:plugin
-dsh plugin --profile web add "$PWD/out/dsh-plugin-weave-0.2.0-dev.1.tgz" --ignore-scripts
+dsh plugin --profile web add "$PWD/out/dsh-plugin-weave-0.2.0-dev.2.tgz" --ignore-scripts
 ```
 
 Restart the existing service. If none is running, start `dsh web --host 127.0.0.1 --port 3080`. Keep launch tokens private. For a 401, use the browser authenticated to DSH. The selected route requires an OpenCode Go account in DSH model settings. Local speech requires DSH SenseVoice INT8, tokens and Silero VAD assets.
