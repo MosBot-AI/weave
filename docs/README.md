@@ -1,5 +1,7 @@
 # Weave documentation
 
+[Voice review and slow-load retest](preview-retest.md)
+
 [W10 weekly scheduling and W14 retest](scheduler-acceptance.md)
 
 [Backup, recovery and retest](recovery.md)

@@ -2,16 +2,16 @@
 
 [Main conversation, side chats and quotes](docs/main-conversation.md)
 
-[简体中文](README-zh.md) · [Documentation](docs/README.md) · [W10 weekly scheduling and W14 retest](docs/scheduler-acceptance.md)
+[简体中文](README-zh.md) · [Documentation](docs/README.md) · [Voice review and slow-load retest](docs/preview-retest.md)
 
-Open [Weave Assistant](http://127.0.0.1:3080/weave/) in the browser signed in to DSH Web. Development preview `0.1.0-beta.5` defaults to local owner access only.
+Open [Weave Assistant](http://127.0.0.1:3080/weave/) in the browser signed in to DSH Web. Development preview `0.1.0-beta.6` defaults to local owner access only.
 
 [Device pairing and permissions](docs/device-access.md)
 
 ## Try one task
 
 - **Conversation**　Ask for a summary, a draft or a plan. On Send, DSH forwards the text and up to 24 recent turns from that conversation via `opencode-go/deepseek-v4.1-flash`. The model runs externally without file, command or delivery tools. Conversation alone never creates a routine.
-- **Voice**　Record with “说话” or select an audio file of up to 60 seconds. Review local SenseVoice output for time, negation and recipient. Edit individual words or set glossary rules in Settings, for example `维夫=Weave`. Editing a confirmed voice draft requires fresh confirmation. Send manually. Switching chats discards a pending recording preview and restores the previous draft in its original chat. If assets are missing, type instead. No cloud audio fallback.
+- **Voice**　Record with “说话” or select an audio file of up to 60 seconds. Review local SenseVoice output for time, negation and recipient. Edit individual words or set glossary rules in Settings, for example `维夫=Weave`. If asked whether this is draft-only, choose “补上” to append the restriction or “按当前文字” to keep your wording. Review again after edits. Send manually. Switching chats discards a pending recording preview and restores the previous draft in its original chat. If assets are missing, type instead. No cloud audio fallback.
 - **Memory**　Save, edit, expire or forget preferences, facts and unconfirmed ideas. Selecting “附上记忆” includes reply preferences and valid confirmed entries with a model request. Forgetting an entry does not erase previously sent conversations or older backups.
 - **Weekly reports**　Open [Compare](http://127.0.0.1:3080/weave/compare/), press “开始对比” and choose “以后照这次做”. Save the skill and separately confirm its routine. Run once, edit, skip, pause, resume or suppress one delivery. Find results in your private inbox.
 
@@ -26,7 +26,7 @@ Skip installation if already installed. Use Node.js `26.15.0`, pnpm `10.34.5` an
 ```sh
 pnpm install --frozen-lockfile
 pnpm pack:plugin
-dsh plugin --profile web add "$PWD/out/dsh-plugin-weave-0.1.0-beta.5.tgz" --ignore-scripts
+dsh plugin --profile web add "$PWD/out/dsh-plugin-weave-0.1.0-beta.6.tgz" --ignore-scripts
 ```
 
 Restart the existing service. If none is running, start `dsh web --host 127.0.0.1 --port 3080`. Keep launch tokens private. For a 401, use the browser authenticated to DSH. The selected route requires an OpenCode Go account in DSH model settings. Local speech requires DSH SenseVoice INT8, tokens and Silero VAD assets.

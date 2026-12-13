@@ -16,7 +16,7 @@ await mkdir(dist + '/task', { recursive: true })
 const { version } = JSON.parse(await readFile('packages/weave/package.json', 'utf8'))
 const html = await readFile('packages/ui/src/task/index.html', 'utf8')
 await writeFile(dist + '/task/index.html', html.replace('{{VERSION}}', version))
-for (const name of ['app.js', 'style.css']) {
+for (const name of ['app.js', 'load.js', 'style.css']) {
   await copyFile('packages/ui/src/task/' + name, dist + '/task/' + name)
 }
 

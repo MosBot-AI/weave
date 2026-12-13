@@ -31,6 +31,7 @@ const assets = new Map([
   ['/weave/devices.js', ['devices.js','text/javascript']],
   ['/weave/weekly.js', ['weekly.js', 'text/javascript']],
   ['/weave/compare/', ['index.html', 'text/html']],
+  ['/weave/compare/load.js', ['load.js', 'text/javascript']],
   ['/weave/compare/app.js', ['app.js', 'text/javascript']],
   ['/weave/compare/style.css', ['style.css', 'text/css']],
 ])

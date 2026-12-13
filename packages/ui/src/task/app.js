@@ -251,6 +251,7 @@ async function sync() {
     if (error.status === 401 || error.status === 403) {
       tasks.clear()
       syncedAt = null
+      controls()
       show(null)
     }
     notice(error.status ? failure(error) : '连接中断，当前显示的记录可能不是最新。', true)
@@ -302,8 +303,9 @@ function controls() {
   $('sample').hidden = !sample || frozen
   $('restore').hidden = sample || frozen
   $('clear').hidden = frozen || fields.every(field => !field.value)
-  $('submit').disabled = !allowSubmit || busy
-  $('submit-label').textContent = busy ? '提交中…' : pending?.draft_id ? '确认上次提交' : '开始对比'
+  $('submit').disabled = !syncedAt || !allowSubmit || busy
+  $('submit-label').textContent = !syncedAt ? '连接中…' : busy ? '提交中…' :
+    pending?.draft_id ? '确认上次提交' : '开始对比'
 }
 $('form').oninput = () => {
   for (const field of fields) field.setCustomValidity('')
@@ -344,7 +346,7 @@ function remember(operation) {
 
 $('form').onsubmit = async event => {
   event.preventDefault()
-  if (busy || !allowSubmit) return
+  if (!syncedAt || busy || !allowSubmit) return
   if (!window.isSecureContext) {
     notice('请使用本机回环地址或可信的 HTTPS 连接后再提交。')
     return

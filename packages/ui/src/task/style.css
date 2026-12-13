@@ -62,8 +62,9 @@ fieldset label { color: var(--muted); display: block; font-size: 13px; margin: 1
 .actions p .icon { width: 16px }
 .primary { background: var(--plum); color: white; font-size: 16px; min-width: 184px; min-height: 54px; padding: 0 24px; gap: 30px }
 .primary:hover { background: var(--ink) }
-#notice { display: flex; gap: 12px; align-items: center; justify-content: space-between; margin-top: 20px; border-radius: 8px; background: #f7e9dd; color: #883b24; padding: 12px 18px; font-size: 14px }
-#notice button { flex-shrink: 0 }
+#startup, #notice { display: flex; gap: 12px; align-items: center; justify-content: space-between; margin-top: 20px; border-radius: 8px; background: #f7e9dd; color: #883b24; padding: 12px 18px; font-size: 14px }
+#startup { flex-wrap: wrap }
+#startup button, #notice button { flex-shrink: 0 }
 #detail { margin-top: 32px; overflow-wrap: anywhere }
 .paper { margin-top: 14px; padding: clamp(20px, 4vw, 46px) }
 .meta { font-size: 13px; color: var(--muted); flex-wrap: wrap; gap: 12px }

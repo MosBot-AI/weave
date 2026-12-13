@@ -15,7 +15,7 @@ try {
   await mkdir(join(stage,'dist/task'),{recursive:true})
   const files = [
     'cordis.patch.yml','dist/plugin.js','dist/config.d.ts','dist/index.d.ts','dist/weave.schema.json',
-    ...['index.html','app.js','style.css','home.html','home.css','home.js','voice.js','weekly.js',
+    ...['index.html','app.js','load.js','style.css','home.html','home.css','home.js','voice.js','weekly.js',
       'pair.html','pair.js','devices.js','session.js'].map(name=>'dist/task/'+name),
   ]
   for(const file of files) await copyFile(join(source,file),join(stage,file))

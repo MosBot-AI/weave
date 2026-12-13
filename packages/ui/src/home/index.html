@@ -80,7 +80,12 @@
           <div id="reference" hidden></div>
           <textarea id="prompt" aria-label="交办内容" maxlength="8000" rows="4" placeholder="说说你的要求，或粘贴需要整理的内容…" required></textarea>
           <div id="voice-preview" hidden>
-            <div id="raw"></div><div id="diff"></div><strong id="fields"></strong>
+            <strong id="fields" role="status"></strong>
+            <div id="intent-review" role="group" aria-label="核对起草限制" hidden>
+              <button type="button" id="intent-draft">补上“只拟稿，不对外发送”</button>
+              <button type="button" id="intent-keep" aria-pressed="false">按当前文字，不补充</button>
+            </div>
+            <div id="voice-source"><div id="raw"></div><div id="diff"></div></div>
             <div class="actions"><button type="button" id="original">采用原文</button><button type="button" id="confirm" class="solid">确认当前草稿</button></div>
           </div>
           <div class="compose-actions">
