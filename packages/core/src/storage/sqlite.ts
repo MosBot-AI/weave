@@ -69,6 +69,26 @@ export function transaction<T>(db: DatabaseSync, work: () => T, mode: 'write' | 
   }
 }
 
+// Older restores only fenced runs. Repair the missing task revision and cursor
+// once, including on an ordinary restart of a previously restored workspace.
+export function reconcileCancellations(db: DatabaseSync, now: number) {
+  const stale = db.prepare(`SELECT t.owner,t.task_id,t.revision
+    FROM runs r JOIN tasks t USING(owner,task_id)
+    JOIN task_events e ON e.owner=t.owner AND e.task_id=t.task_id AND e.revision=t.revision
+    WHERE r.state='cancelled' AND e.state NOT IN ('completed','failed','cancelled')
+    ORDER BY t.rowid`).all()
+  if (!stale.length) return
+  const at = new Date(now).toISOString()
+  const update = db.prepare('UPDATE tasks SET revision=revision+1,updated_at=? WHERE owner=? AND task_id=?')
+  const record = db.prepare(`INSERT INTO task_events(owner,cursor,task_id,revision,state,actor,reason,changed_at)
+    SELECT ?,coalesce(max(cursor),0)+1,?,?,'cancelled','system','restore_quarantine',?
+    FROM task_events WHERE owner=?`)
+  for (const { owner, task_id, revision } of stale) {
+    update.run(at, owner, task_id)
+    record.run(owner, task_id, Number(revision)+1, at, owner)
+  }
+}
+
 export function openStore(path: string): DatabaseSync {
   // SQLite creates sidecars using the database file's permissions.
   if (path !== ':memory:') closeSync(openSync(path, 'a', 0o600))

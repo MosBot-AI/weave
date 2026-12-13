@@ -1,5 +1,7 @@
 # Weave documentation
 
+[Backup, recovery and retest](recovery.md)
+
 [W14 review fixes and retest](w14-review.md)
 
 [Main conversation, side chats and quotes](main-conversation.md)
