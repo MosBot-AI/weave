@@ -52,10 +52,11 @@ export interface ApiOptions {
   owner: string
   origin: string
   processDelayMs?: number
+  onResult?: (taskId:string)=>Promise<void>
 }
 
 // Host authentication is mandatory before dispatch. Do not infer an owner from client data.
-export function createMobileApi({ store, owner, origin, assistant, devices, processDelayMs = 0 }: ApiOptions) {
+export function createMobileApi({ store, owner, origin, assistant, devices, onResult, processDelayMs = 0 }: ApiOptions) {
   const local = new URL(origin)
   if (local.hostname !== '127.0.0.1' || local.origin !== origin || !owner.trim()) {
     throw new Error('Only an explicit loopback owner is supported')
@@ -74,6 +75,7 @@ export function createMobileApi({ store, owner, origin, assistant, devices, proc
         streams.notify()
         try {
           store.complete(owner, claim, compare(claim.draft))
+          if (onResult) void onResult(claim.task_id).catch(()=>console.warn('weave: notification unavailable'))
         } catch (error) {
           if (!(error instanceof TaskStoreError && error.code === 'lease_lost')) {
             store.fail(owner, claim, 'comparison_failed')

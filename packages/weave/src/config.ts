@@ -82,6 +82,7 @@ export const Config = z.strictObject({
     quietHours: z.tuple([wallTime, wallTime]).default(['22:00', '08:00']),
     dailySuggestionLimit: z.int().nonnegative().default(3),
   }).prefault({}),
+  pushEndpoint: z.url().optional(),
   approvals: z.strictObject({
     bindToRevision: z.literal(true).default(true),
     externalActionDefault: z.literal('require_confirmation').default('require_confirmation'),

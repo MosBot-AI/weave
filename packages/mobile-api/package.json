@@ -10,6 +10,11 @@
     "dist"
   ],
   "dependencies": {
-    "@weave/core": "workspace:*"
+    "@weave/core": "workspace:*",
+    "ws": "8.23.2",
+    "@weave/asr-core": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/ws": "8.18.2"
   }
 }

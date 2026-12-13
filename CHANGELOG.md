@@ -6,6 +6,7 @@
 
 ### Added
 
+- Carried main-thread quotes and side chats into M2. Added an HTTP contract, Swift example, authenticated audio frames and opt-in generic notifications.
 - Added one persistent main thread, isolated side chats and individual quotes. Legacy chats stay separate. Returning a quote requires explicit submission.
 
 - Added an opt-in scoped HTTPS gateway, one-time pairing, session rotation, live revocation and voice time review. LAN access defaults off.

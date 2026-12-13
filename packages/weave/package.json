@@ -1,6 +1,6 @@
 {
   "name": "dsh-plugin-weave",
-  "version": "0.1.0-beta.2",
+  "version": "0.2.0-dev.0",
   "private": false,
   "license": "Apache-2.0",
   "type": "module",
@@ -17,6 +17,7 @@
     "@deepseek-ai/cordis": "4.2.0"
   },
   "dependencies": {
+    "ws": "8.23.2",
     "zod": "4.4.3"
   },
   "dsh": {
@@ -29,13 +30,13 @@
     "dsh": "0.3.0-rc.1"
   },
   "devDependencies": {
-    "@weave/core": "workspace:*",
-    "@weave/mobile-api": "workspace:*",
-    "@weave/ui": "workspace:*",
     "@deepseek-ai/cordis": "4.2.0",
     "@weave/asr-core": "workspace:*",
     "@weave/asr-providers": "workspace:*",
-    "@weave/input-corrector": "workspace:*"
+    "@weave/core": "workspace:*",
+    "@weave/input-corrector": "workspace:*",
+    "@weave/mobile-api": "workspace:*",
+    "@weave/ui": "workspace:*"
   },
   "peerDependenciesMeta": {
     "@deepseek-ai/cordis": {

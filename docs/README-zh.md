@@ -10,6 +10,7 @@ Weave 是为 DeepSeek Harness（DSH）设计的自托管个人助理插件。当
 
 | 想了解什么 | 从这里开始 |
 | --- | --- |
+| 接入 HTTP、事件和语音 | [协议与验收](transport-zh.md) |
 | M2 各模块验证到哪一步 | [模块验收](m2-modules-zh.md) |
 | 如何配对手机和撤权 | [设备接入与验收](device-access-zh.md) |
 | 用户如何交办、保存做法、跳过本周或暂停 | [产品评审与离线演示](design-review-zh.html) |

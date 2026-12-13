@@ -3,7 +3,8 @@ import { mkdirSync, readFileSync } from 'node:fs'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { join } from 'node:path'
 import { MODEL, Workspace } from '@weave/core'
-import { createMobileApi, DeviceRegistry, startDeviceGateway } from '@weave/mobile-api'
+import type { Duplex } from 'node:stream'
+import { AvailabilityPush, voicePath, VoiceSockets, createMobileApi, DeviceRegistry, startDeviceGateway } from '@weave/mobile-api'
 import { speech } from './speech.js'
 import { dshModel } from './model.js'
 import { assistantRoutes } from './assistant.js'
@@ -11,12 +12,13 @@ import { Config } from './config.js'
 export { Config, configSchema } from './config.js'
 
 export const name = 'weave'
-type Peer = { principal: { kind: string }, signal: AbortSignal }
+type Peer = { id:string, principal: { kind: string }, signal: AbortSignal }
 type Handler = (req: IncomingMessage, res: ServerResponse, peer?: Peer) => Promise<void> | void
 
 interface HostWebServer {
   readonly host: string
   getOrigin(): string
+  registerUpgrade(route: {path:string, auth:'required', handler:(req:IncomingMessage,socket:Duplex,head:Buffer,peer?:Peer)=>void}):()=>void
   register(route: { kind: 'exact' | 'prefix', path: string, auth: 'required' | 'anonymous', handler: Handler }): () => void
 }
 
@@ -86,14 +88,25 @@ export function apply(ctx: Context, config: Config = Config.parse({})) {
         model: () => config.models.assistant === MODEL ? dshModel(local) : undefined,
       })
       const voice = speech(local, join(root, '..', 'speech-to-text', 'sensevoice'))
+      const sockets=new VoiceSockets((format,signal,emit)=>voice.stream(format,signal,emit,config.speech.vad.silenceMs))
+      local.effect(()=>server.registerUpgrade({
+        path:voicePath,auth:'required',handler(req,socket,head,peer) {
+          if (!peer || peer.principal.kind!=='owner' || req.socket.remoteAddress!=='127.0.0.1') return void socket.destroy()
+          sockets.upgrade(req,socket,head,origin,'owner:'+peer.id,peer.signal)
+        },
+      }))
       const assistant = assistantRoutes(store, voice, lifetime.signal)
       const registry = new DeviceRegistry(join(root, 'devices.sqlite'), config.mobile)
       if (store.restored) registry.revokeAll()
       const devices: { registry: DeviceRegistry, origin?: string } = { registry }
       // A brief queue window lets the owner stop an accidental submission.
-      const api = createMobileApi({ store, owner, assistant, devices, origin, processDelayMs: 1800 })
+      const push=config.pushEndpoint ? new AvailabilityPush(config.pushEndpoint) : undefined
+      const api = createMobileApi({ store, owner, assistant, devices, origin, processDelayMs: 1800,
+        onResult:push ? id=>store.notify(id,push) : undefined,
+      })
       local.effect(() => () => {
         lifetime.abort()
+        sockets.close()
         registry.close()
         api.close()
         store.close()
@@ -112,7 +125,7 @@ export function apply(ctx: Context, config: Config = Config.parse({})) {
       }
       if (config.mobile.gateway) {
         try {
-          const shutdown = await startDeviceGateway(config.mobile.gateway,registry,api.device,(req,res) => page(req,res,true))
+          const shutdown = await startDeviceGateway(config.mobile.gateway,registry,api.device,(req,res) => page(req,res,true),sockets)
           devices.origin = config.mobile.gateway.origin
           local.effect(() => shutdown)
         } catch {

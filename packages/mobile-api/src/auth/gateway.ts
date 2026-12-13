@@ -3,6 +3,7 @@ import type { IncomingMessage, ServerResponse } from 'node:http'
 import { createServer } from 'node:https'
 import { isIPv4 } from 'node:net'
 import { TaskStoreError } from '@weave/core'
+import type { VoiceSockets } from '../transport/voice.js'
 import { DeviceRegistry, type Device } from './devices.js'
 
 export interface DeviceGatewayConfig {
@@ -38,7 +39,7 @@ function issue(name: string, value: string, expires: number) {
 
 export async function startDeviceGateway(config: DeviceGatewayConfig, registry: DeviceRegistry,
     handle: (req: IncomingMessage, res: ServerResponse, session: DeviceSession) => Promise<void>,
-    page: (req: IncomingMessage, res: ServerResponse) => void) {
+    page: (req: IncomingMessage, res: ServerResponse) => void, voice?: VoiceSockets) {
   const endpoint = validateEndpoint(config)
   const server = createServer({
     cert: readFileSync(config.certFile), key: readFileSync(config.keyFile),
@@ -102,6 +103,13 @@ export async function startDeviceGateway(config: DeviceGatewayConfig, registry: 
       res.writeHead(failure.status,{'Content-Type':'application/json'})
       res.end(JSON.stringify({error:{code:failure.code}}))
     }
+  })
+  if (voice) server.on('upgrade',(req,socket,head)=>{
+    try {
+      const session=registry.authenticate(cookie(req,accessName))
+      if (!session.device.grants.includes('speech')) return void socket.destroy()
+      voice.upgrade(req,socket,head,config.origin,'device:'+session.device.id,session.signal)
+    } catch { socket.destroy() }
   })
   await new Promise<void>((resolve,reject)=>{
     server.once('error',reject)

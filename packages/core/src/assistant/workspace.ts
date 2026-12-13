@@ -5,7 +5,7 @@ import { TaskStore, TaskStoreError, type TaskClaim } from '../tasks/index.js'
 import { importEdits } from '../memory/exchange.js'
 import type { MemoryEntry } from '../contracts/index.js'
 import { initMemory, LocalMemory } from '../memory/index.js'
-import type { ProviderContext, TaskStop, ComparisonArtifact } from '../contracts/index.js'
+import type { ProviderContext, TaskStop, ComparisonArtifact, NotificationProvider } from '../contracts/index.js'
 import { Weekly, type HostTimer } from '../routines/index.js'
 import { Handoffs } from '../handoff/index.js'
 import { Approvals } from '../approvals/index.js'
@@ -31,6 +31,7 @@ export class Workspace extends TaskStore {
   readonly handoffs: Handoffs
   readonly chat: Chat
   readonly weekly: Weekly
+  private readonly alerts = new AbortController()
   constructor(options: WorkspaceOptions) {
     super(options.path, { now: options.now, maxRetries: options.limits.maxRetries })
     const { owner, path } = options
@@ -52,6 +53,10 @@ export class Workspace extends TaskStore {
       if (identity && (identity.id !== proof?.id || Number(identity.revision) > Number(proof.revision))) {
         throw new Error('Safety journal mismatch. Keep this backup isolated.')
       }
+      this.db.exec(`CREATE TABLE IF NOT EXISTS safety.push_receipts(
+        owner TEXT NOT NULL,delivery_id TEXT NOT NULL,status TEXT NOT NULL,
+        PRIMARY KEY(owner,delivery_id)
+      ) STRICT`)
       this.memory = new LocalMemory(this.db, this.now)
       transaction(this.db, () => {
         if (!identity) {
@@ -145,7 +150,24 @@ export class Workspace extends TaskStore {
     return this.chat.start(text, thread, context, signal,options)
   }
 
+  async notify(task:string, provider:NotificationProvider) {
+    const ticket=transaction(this.db,()=>{
+      const row=this.db.prepare(`SELECT o.delivery_id FROM delivery_outbox o JOIN runs r USING(owner,run_id)
+        WHERE r.owner=? AND r.task_id=? AND o.state='delivered'`).get(this.owner,task)
+      if (!row) return
+      const delivery=String(row.delivery_id)
+      const added=this.db.prepare("INSERT OR IGNORE INTO safety.push_receipts VALUES(?,?,'unknown')").run(this.owner,delivery)
+      return added.changes?delivery:undefined
+    })
+    if (!ticket) return
+    const ctx={...this.context('push'),signal:this.alerts.signal,destinations:[provider.id]}
+    const outcome=await provider.deliver(ctx,{task_id:task,delivery_id:ticket,destination:provider.id})
+    if(!this.alerts.signal.aborted) this.db.prepare('UPDATE safety.push_receipts SET status=? WHERE owner=? AND delivery_id=?')
+      .run(outcome,this.owner,ticket)
+  }
+
   close() {
+    this.alerts.abort()
     this.weekly.close()
     this.chat.close()
     super.close()
