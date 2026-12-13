@@ -1,0 +1,21 @@
+{
+  "name": "weave-workspace",
+  "private": true,
+  "packageManager": "pnpm@10.34.5",
+  "engines": {
+    "node": "26.7.0"
+  },
+  "scripts": {
+    "build": "tsc -b && node scripts/schema.mjs",
+    "typecheck": "tsc -b --force",
+    "test": "pnpm build && node --test \"tests/**/*.test.mjs\"",
+    "probe": "pnpm build && node scripts/probe.mjs",
+    "pack:plugin": "pnpm build && pnpm --filter dsh-plugin-weave pack --pack-destination out",
+    "test:audio": "node tests/fixtures/check-audio.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "esbuild": "0.25.12",
+    "typescript": "5.9.3"
+  }
+}
