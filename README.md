@@ -2,9 +2,9 @@
 
 [Main conversation, side chats and quotes](docs/main-conversation.md)
 
-[简体中文](README-zh.md) · [Documentation](docs/README.md) · [Preview acceptance](docs/assistant-acceptance.md)
+[简体中文](README-zh.md) · [Documentation](docs/README.md) · [W10 weekly scheduling and W14 retest](docs/scheduler-acceptance.md)
 
-Open [Weave Assistant](http://127.0.0.1:3080/weave/) in the browser signed in to DSH Web. Development preview `0.1.0-beta.4` defaults to local owner access only.
+Open [Weave Assistant](http://127.0.0.1:3080/weave/) in the browser signed in to DSH Web. Development preview `0.1.0-beta.5` defaults to local owner access only.
 
 [Device pairing and permissions](docs/device-access.md)
 
@@ -26,7 +26,7 @@ Skip installation if already installed. Use Node.js `26.15.0`, pnpm `10.34.5` an
 ```sh
 pnpm install --frozen-lockfile
 pnpm pack:plugin
-dsh plugin --profile web add "$PWD/out/dsh-plugin-weave-0.1.0-beta.4.tgz" --ignore-scripts
+dsh plugin --profile web add "$PWD/out/dsh-plugin-weave-0.1.0-beta.5.tgz" --ignore-scripts
 ```
 
 Restart the existing service. If none is running, start `dsh web --host 127.0.0.1 --port 3080`. Keep launch tokens private. For a 401, use the browser authenticated to DSH. The selected route requires an OpenCode Go account in DSH model settings. Local speech requires DSH SenseVoice INT8, tokens and Silero VAD assets.

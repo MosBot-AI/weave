@@ -24,3 +24,4 @@
 - Local voice review flags possible draft-only homophones and preserves the transcript. Editing a confirmed draft requires fresh confirmation.
 - Restart recovery records each missed weekly report and runs only the latest if requested. No migration is needed. Gaps already lost on older builds are not backfilled.
 - Restored tasks now report cancellation to reconnecting clients. Startup repairs missing cancellation events from earlier restores without replaying work.
+- Late weekly callbacks no longer create extra timers after rescheduling. Pausing or closing releases the active timer. A paused source read no longer wakes an empty queue.

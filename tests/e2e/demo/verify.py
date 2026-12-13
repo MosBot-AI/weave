@@ -39,7 +39,7 @@ if 'WEAVE_TEST_ARCHIVE' in os.environ or 'WEAVE_TEST_SHA256' in os.environ:
 
 
 @contextmanager
-def web(home, env, extra_args=()):
+def web(home, env, extra_args=(), *, expose_server=False):
     # The start URL is a credential. Keep it out of output and screenshots.
     log = home / 'startup.log'
     with log.open('w') as output:
@@ -50,7 +50,7 @@ def web(home, env, extra_args=()):
             for _ in range(300):
                 match = re.search(r'(http://127\.0\.0\.1:\d+)/\?\S+', log.read_text())
                 if match:
-                    yield match[0], match[1]
+                    yield (match[0], match[1], server) if expose_server else (match[0], match[1])
                     return
                 if server.poll() is not None:
                     break
