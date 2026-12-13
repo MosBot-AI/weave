@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import type { AssistantRoutes } from '@weave/mobile-api'
-import { MODEL, TaskStoreError, type Workspace } from '@weave/core'
+import { decodeNotes, encodeNotes, MODEL, TaskStoreError, type Workspace } from '@weave/core'
 import type { LocalSenseVoice } from '@weave/asr-providers'
 import { VoiceError } from '@weave/asr-core'
 import { suggest, type Term } from '@weave/input-corrector'
@@ -51,6 +51,14 @@ export function assistantRoutes(store: Workspace, speech: LocalSenseVoice, lifet
     },
     async command(path, body, key, signal) {
       try {
+        if (path === '/memory/search') {
+          const { query } = z.strictObject({ query: z.string().max(200) }).parse(body)
+          return { notes: store.memory.list(store.context('personal'),query) }
+        }
+        if (path === '/memory/export') {
+          const { format } = z.strictObject({format:z.enum(['markdown','jsonl'])}).parse(body)
+          return { content:encodeNotes(store.memory.list(store.context('personal')),format) }
+        }
         const plan = path === '/routines' ? routine.parse(body) : null
         const op = path === '/routines/control' ? control.parse(body) : null
         const selected = op?.action === 'run'
@@ -81,6 +89,10 @@ export function assistantRoutes(store: Workspace, speech: LocalSenseVoice, lifet
             if (path.endsWith('stop')) store.chat.cancel(target)
             else store.chat.clear(target)
             return target
+          }
+          if (path === '/memory/import') {
+            const file = z.strictObject({content:z.string().max(240000),format:z.enum(['markdown','jsonl'])}).parse(body)
+            return String(store.importNotes(decodeNotes(file.content,file.format)))
           }
           if (path === '/memory') {
             const entry = memory.parse(body)

@@ -24,6 +24,10 @@ export function initMemory(db: DatabaseSync) {
       PRIMARY KEY(owner,scope,id),
       FOREIGN KEY(owner,scope,id) REFERENCES notes ON DELETE CASCADE
     ) STRICT;
+    CREATE VIRTUAL TABLE IF NOT EXISTS note_search USING fts5(owner UNINDEXED, scope UNINDEXED, id UNINDEXED, text, tokenize='trigram');
+    CREATE TRIGGER IF NOT EXISTS erase_note_search AFTER DELETE ON notes BEGIN
+      DELETE FROM note_search WHERE owner=OLD.owner AND scope=OLD.scope AND id=OLD.id;
+    END;
     CREATE TABLE IF NOT EXISTS safety.versions (
       owner TEXT NOT NULL, scope TEXT NOT NULL, id TEXT NOT NULL, revision INTEGER NOT NULL,
       digest TEXT NOT NULL, PRIMARY KEY(owner,scope,id)
@@ -40,7 +44,7 @@ function hash(entry: MemoryEntry) {
 export class LocalMemory implements MemoryProvider {
   readonly id = 'sqlite'
   readonly version = 1
-  readonly capabilities = [] as const
+  readonly capabilities = ['full_text'] as const
 
   constructor(private readonly db: DatabaseSync, private readonly now: () => number) {}
 
@@ -52,6 +56,8 @@ export class LocalMemory implements MemoryProvider {
   }
 
   private index(owner: string, scope: string, entry: MemoryEntry) {
+    this.db.prepare('DELETE FROM note_search WHERE owner=? AND scope=? AND id=?').run(owner,scope,entry.id)
+    this.db.prepare('INSERT INTO note_search VALUES(?,?,?,?)').run(owner,scope,entry.id,entry.text.normalize('NFKC'))
     this.db.prepare('INSERT OR REPLACE INTO note_index VALUES(?,?,?,?)')
       .run(owner, scope, entry.id, entry.text.normalize('NFKC').toLowerCase())
   }
@@ -60,7 +66,7 @@ export class LocalMemory implements MemoryProvider {
   // Missing proof fails closed, including old backups made before deletion.
   reconcile() {
     transaction(this.db, () => {
-      this.db.exec('DELETE FROM note_index')
+      this.db.exec('DELETE FROM note_index; DELETE FROM note_search')
       const rows = this.db.prepare('SELECT * FROM notes').all() as (Row & { owner: string, scope: string })[]
       for (const row of rows) {
         const { owner, scope, ...value } = row
@@ -75,6 +81,14 @@ export class LocalMemory implements MemoryProvider {
 
   list(ctx: ProviderContext, query = '') {
     this.authorize(ctx)
+    const normalized=query.normalize('NFKC').trim()
+    if ([...normalized].length>=3) {
+      const rows=this.db.prepare(`SELECT ${columns} FROM notes WHERE owner=? AND scope=? AND (expires_at IS NULL OR expires_at>?)
+        AND id IN (SELECT id FROM note_search WHERE owner=? AND scope=? AND note_search MATCH ?)
+        ORDER BY rowid DESC`).all(ctx.owner,ctx.scope,new Date(this.now()).toISOString(),ctx.owner,ctx.scope,
+          '"'+normalized.replaceAll('"','""')+'"')
+      return (rows as Row[]).map(item)
+    }
     const rows = this.db.prepare(`SELECT ${columns} FROM notes JOIN note_index USING(owner,scope,id)
       WHERE owner=? AND scope=? AND (expires_at IS NULL OR expires_at>?)
       AND instr(searchable,?)>0 ORDER BY notes.rowid DESC`)

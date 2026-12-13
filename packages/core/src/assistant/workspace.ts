@@ -2,6 +2,8 @@ import { randomUUID } from 'node:crypto'
 import { closeSync, openSync, existsSync } from 'node:fs'
 import { transaction } from '../storage/sqlite.js'
 import { TaskStore, TaskStoreError, type TaskClaim } from '../tasks/index.js'
+import { importEdits } from '../memory/exchange.js'
+import type { MemoryEntry } from '../contracts/index.js'
 import { initMemory, LocalMemory } from '../memory/index.js'
 import type { ProviderContext, TaskStop, ComparisonArtifact } from '../contracts/index.js'
 import { Weekly, type HostTimer } from '../routines/index.js'
@@ -113,6 +115,10 @@ export class Workspace extends TaskStore {
   // Keep the safety watermark and user operation in a single rollback-journal commit.
   mutate(operation: string, key: string, payload: object, fn: () => string) {
     return this.command(this.owner, operation, 'personal', key, payload, () => this.checkpoint(fn))
+  }
+
+  importNotes(notes: MemoryEntry[]) {
+    return importEdits(this.db,this.memory,this.context('personal'),notes)
   }
 
   getPersonal() {
