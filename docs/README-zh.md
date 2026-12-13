@@ -1,5 +1,7 @@
 # Weave 文档
 
+[W20 跨模块验收](m2-acceptance-zh.md)
+
 [本机语音模型与复测](local-speech-zh.md)
 
 [语音核对与慢加载复测](preview-retest-zh.md)

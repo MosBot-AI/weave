@@ -1,5 +1,7 @@
 # Weave documentation
 
+[W20 cross-module acceptance](m2-acceptance.md)
+
 [Local speech models and retest](local-speech.md)
 
 [Voice review and slow-load retest](preview-retest.md)
