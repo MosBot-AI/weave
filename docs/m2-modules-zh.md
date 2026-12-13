@@ -2,7 +2,7 @@
 
 [English](m2-modules.md) · [验收计划](implementation-guide-zh.md)
 
-2026-12-13 · Node.js `26.15.0` · DSH `0.3.0-rc.1` · macOS arm64。以下结果只覆盖各模块。W08 尚待人工确认，W14、W21 未放行。
+2026-12-13 · Node.js `26.15.0` · DSH `0.3.0-rc.1` · macOS arm64。以下结果只覆盖各模块。W08 已获人工确认，W14、W21 仍须人工验收。
 
 | 工单 | 实现 | 自动验收和限制 |
 | --- | --- | --- |
@@ -20,3 +20,41 @@ node --test tests/stream/*.test.mjs tests/personal/*.test.mjs tests/workflows/*.
 ```
 
 本机识别器预热后，主备、路由、级联、并行的 P50/P95 分别为 115/145、113/127、233/247、225/244 毫秒。四种策略均保留了 20/20 个目标时间词和 10/20 个完整意图短语。样本不足以推断通用准确率。始终保留原文和人工确认。安装本机模型并生成合成语音后，用 `pnpm pack:plugin` 和 `python3 tests/e2e/demo/assistant.py --policies` 可复测，实际延迟会变化。
+
+## W18 / T09 语音隐私复测
+
+2026-12-13 · `0.2.0-dev.5` · DSH 0.3.0-rc.1、Node 26.15.0、macOS arm64、本机 SenseVoice 与合成音频。两次构建的 SHA-256 均为 `935119190a474126f6d990d42e490d666313a0b0e85d8f68c3edfe4f460d320d`。
+
+在 dev.4 上，级联第一步会把提供方的嵌套异常交给调用方。检查语音服务是否就绪时抛出的错误和非数字置信度字段也可能带出合成标记。网页接口已处理普通异常，未观察到数据传到进程外。
+
+策略层现已丢弃底层错误详情和无效置信度，在显示临时草稿前再次核对授权。[新增 23 项检查](../tests/voice/strategies.test.mjs) 均通过，覆盖断流、缺少置信度、取消、过期修改、超时与撤权。上述异常通过受控提供方模拟。
+
+| 本机策略 | P50 / P95 毫秒 | 晚间时间 | 完整意图短语 | 自动改字次数 |
+| --- | --- | --- | --- | --- |
+| fallback | 113 / 124 | 20/20 | 10/20 | 0 |
+| router | 115 / 121 | 20/20 | 10/20 | 0 |
+| cascade | 227 / 263 | 20/20 | 10/20 | 0 |
+| parallel_ensemble | 237 / 261 | 20/20 | 10/20 | 0 |
+
+计时覆盖预热后的本机推理和策略选择。80 条结果均须确认。测试配置未添加词典，两种本地语言提示的提供方费用配置都为零。原文仍可能识别错误。未验证真实麦克风、云端识别和外部计费。本次模块复测不能关闭 W20 或批准发布。
+
+134 项 Node 测试通过。下列命令使用本地模型、已有合成样本、Chrome、Python Playwright、OpenSSL 和 Swift，均以 0 退出。离线测试中浏览器和受监测的 Node 连接均未尝试访问非回环地址。
+
+```sh
+(
+  set -e
+  pnpm typecheck
+  pnpm test
+  pnpm test:audio
+  pnpm probe
+  pnpm pack:plugin
+  export WEAVE_TEST_ARCHIVE="$PWD/out/dsh-plugin-weave-0.2.0-dev.5.tgz"
+  export WEAVE_TEST_SHA256=935119190a474126f6d990d42e490d666313a0b0e85d8f68c3edfe4f460d320d
+  python3 -Bu tests/e2e/demo/assistant.py --audio --policies
+  python3 -Bu tests/e2e/demo/review.py
+  python3 -Bu tests/e2e/demo/offline.py
+  python3 -Bu tests/e2e/demo/lifecycle.py
+  swiftc -module-cache-path .weave/swift-cache examples/client/*.swift -o out/weave-client
+  python3 -Bu tests/e2e/demo/transport.py
+)
+```

@@ -100,6 +100,10 @@ def accept(home, env, browser, opts):
                         assert result.ok, (strategy,n,result.status)
                         r=result.json()
                         assert len(r['alternatives'])==(2 if strategy in ('cascade','parallel_ensemble') else 1)
+                        assert all(a['provider'] in ('sensevoice-local-auto','sensevoice-local-zh')
+                                   for a in r['alternatives'])
+                        # The fixture profile has no glossary. Preserve uncertain words for human review.
+                        assert r['requiresConfirmation'] and r['text']==r['original'] and not r['changes']
                         hour=[8,9,6,7,5][n//4]
                         intent=['只拟稿','别发给项目组','提醒我看周报','只给我看'][n%4]
                         observations.append((r['elapsedMs'],'晚上'+str(hour)+'点' in r['text'],intent in r['text']))

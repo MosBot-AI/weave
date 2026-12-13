@@ -2,7 +2,7 @@
 
 [简体中文](m2-modules-zh.md) · [Acceptance plan](implementation-guide.md)
 
-2026-12-13 · Node.js `26.15.0` · DSH `0.3.0-rc.1` · macOS arm64. Scope is limited to individual modules. W08 awaits human approval. W14 and W21 are not approved.
+2026-12-13 · Node.js `26.15.0` · DSH `0.3.0-rc.1` · macOS arm64. Scope is limited to individual modules. W08 was approved. W14 and W21 remain subject to human review.
 
 | Task | Implementation | Automated evidence and limits |
 | --- | --- | --- |
@@ -20,3 +20,41 @@ node --test tests/stream/*.test.mjs tests/personal/*.test.mjs tests/workflows/*.
 ```
 
 Warm P50/P95 latency for fallback, router, cascade and ensemble was 115/145, 113/127, 233/247 and 225/244 ms respectively. All four retained 20/20 target time phrases and 10/20 exact intent phrases. This sample cannot establish general accuracy. Keep original text and require explicit confirmation. After preparing local models and synthetic recordings, rerun `pnpm pack:plugin` and `python3 tests/e2e/demo/assistant.py --policies`. Timings will vary.
+
+## W18 / T09 speech privacy retest
+
+2026-12-13 · `0.2.0-dev.5` · DSH 0.3.0-rc.1, Node 26.15.0, macOS arm64, local SenseVoice and synthetic audio. Both builds matched SHA-256 `935119190a474126f6d990d42e490d666313a0b0e85d8f68c3edfe4f460d320d`.
+
+On dev.4 the first stage of a cascade could pass a provider's nested exception to its caller. A readiness error and nonnumeric confidence metadata also carried synthetic markers. The Web handler already handled generic failures. There was no observed disclosure outside the process.
+
+The strategy layer now drops raw errors and invalid confidence metadata and checks the grant again before emitting a provisional draft. [All 23 new cases](../tests/voice/strategies.test.mjs) passed, including stream loss, absent scores, cancellation, stale edits, timeout and revocation. These failure cases used controlled providers.
+
+| Local strategy | P50 / P95 in ms | Evening time | Exact intent | Automatic edits |
+| --- | --- | --- | --- | --- |
+| fallback | 113 / 124 | 20/20 | 10/20 | 0 |
+| router | 115 / 121 | 20/20 | 10/20 | 0 |
+| cascade | 227 / 263 | 20/20 | 10/20 | 0 |
+| parallel_ensemble | 237 / 261 | 20/20 | 10/20 | 0 |
+
+Timings cover warm local recognition and strategy selection. All 80 responses required confirmation. The test profile had no glossary. Both local language hints have zero configured provider cost. Exact wording can still be wrong. Real microphones, cloud ASR and external billing remain unverified. This module retest does not close W20 or approve a release.
+
+134 Node tests passed. All listed commands exited 0 with the local assets, existing synthetic fixtures, Chrome, Python Playwright, OpenSSL and Swift. The offline check observed zero non-loopback attempts from the browser and monitored Node sockets.
+
+```sh
+(
+  set -e
+  pnpm typecheck
+  pnpm test
+  pnpm test:audio
+  pnpm probe
+  pnpm pack:plugin
+  export WEAVE_TEST_ARCHIVE="$PWD/out/dsh-plugin-weave-0.2.0-dev.5.tgz"
+  export WEAVE_TEST_SHA256=935119190a474126f6d990d42e490d666313a0b0e85d8f68c3edfe4f460d320d
+  python3 -Bu tests/e2e/demo/assistant.py --audio --policies
+  python3 -Bu tests/e2e/demo/review.py
+  python3 -Bu tests/e2e/demo/offline.py
+  python3 -Bu tests/e2e/demo/lifecycle.py
+  swiftc -module-cache-path .weave/swift-cache examples/client/*.swift -o out/weave-client
+  python3 -Bu tests/e2e/demo/transport.py
+)
+```

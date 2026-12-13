@@ -70,9 +70,16 @@ export async function recognize(policy:Policy,decoders:Decoder[],audio:Uint8Arra
     if(deadline.signal.aborted)throw new PolicyError('timeout')
     if(!request.current())throw new PolicyError('stale')
   }
-  const allowed=(d:Decoder)=>request.granted(d) && (d.location==='host-local'||request.online)
-  const eligible=(d:Decoder)=>allowed(d) && d.ready() && (d.languages.includes(request.language) || d.languages.includes('auto'))
-    && Number.isSafeInteger(d.cost) && d.cost!>=0
+  const allowed=(d:Decoder)=>{
+    try { return (d.location==='host-local'||d.location==='cloud' && request.online) && request.granted(d) }
+    catch { return false }
+  }
+  const eligible=(d:Decoder)=>{
+    try {
+      return allowed(d) && d.ready() && (d.languages.includes(request.language) || d.languages.includes('auto'))
+        && Number.isSafeInteger(d.cost) && d.cost!>=0
+    } catch { return false }
+  }
   async function call(d:Decoder):Promise<Outcome> {
     ensure()
     if (!eligible(d)) throw new PolicyError('unavailable')
@@ -84,11 +91,20 @@ export async function recognize(policy:Policy,decoders:Decoder[],audio:Uint8Arra
       if (calls>=request.maxCalls || spent+d.cost!>request.maxCost) throw new PolicyError('over_budget')
       spent+=d.cost!
       calls++
-      const candidate=await d.decode(audio,signal)
+      // Provider errors and metadata can contain private, nested diagnostics.
+      // Only explicitly selected fields may leave this boundary.
+      let selected:Candidate
+      try {
+        const {text,confidence}=await d.decode(audio,signal)
+        selected={provider:d.id,text:typeof text==='string'?text.trim():'',
+          confidence:Number.isFinite(confidence)?confidence:undefined}
+      } catch {
+        ensure()
+        throw new PolicyError('unavailable')
+      }
       ensure()
       if(!allowed(d))throw new PolicyError('denied')
-      if (!candidate.text?.trim())throw new PolicyError('unavailable')
-      const selected={provider:d.id,text:candidate.text.trim(),confidence:candidate.confidence}
+      if (!selected.text)throw new PolicyError('unavailable')
       return {selected,choices:[selected]}
     } finally {
       active--
@@ -110,6 +126,7 @@ export async function recognize(policy:Policy,decoders:Decoder[],audio:Uint8Arra
     if(node.strategy==='cascade') {
       const rough=await run(sources[0])
       ensure()
+      if(!allowed(registry.get(rough.selected.provider)!))throw new PolicyError('denied')
       request.provisional?.(rough.selected.text)
       ensure()
       try {

@@ -1,6 +1,6 @@
 {
   "name": "dsh-plugin-weave",
-  "version": "0.2.0-dev.4",
+  "version": "0.2.0-dev.5",
   "private": false,
   "license": "Apache-2.0",
   "type": "module",

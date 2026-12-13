@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Weave HTTP API",
-    "version": "0.2.0-dev.4"
+    "version": "0.2.0-dev.5"
   },
   "servers": [
     {
