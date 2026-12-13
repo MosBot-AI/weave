@@ -10,6 +10,8 @@ const revision = z.int().nonnegative()
 const note = z.string().trim().min(1).max(2000)
 const prompt = z.strictObject({
   text: z.string().trim().min(1).max(8000), thread: id.optional(),
+  side:z.boolean().optional(),
+  quote:z.strictObject({id,role:z.enum(['user','assistant'])}).optional(),
   route: z.literal(MODEL), useMemory: z.boolean(),
 })
 const memory = z.strictObject({
@@ -66,6 +68,14 @@ export function assistantRoutes(store: Workspace, speech: LocalSenseVoice, lifet
         const trigger=path==='/routines/trigger' ? z.strictObject({
           id,revision,mode:z.enum(['weekly','event']),confirmed:z.literal(true),
         }).parse(body) : undefined
+        if (path==='/assistant/history') {
+          const {thread,before}=z.strictObject({thread:id,before:id.optional()}).parse(body)
+          return store.chat.threads.page(thread,before)
+        }
+        if (path==='/assistant/locate') {
+          const {turn}=z.strictObject({turn:id}).parse(body)
+          return store.chat.threads.locate(turn)
+        }
         const plan = path === '/routines' ? routine.parse(body) : null
         const op = path === '/routines/control' ? control.parse(body) : null
         const selected = op?.action === 'run'
@@ -113,7 +123,7 @@ export function assistantRoutes(store: Workspace, speech: LocalSenseVoice, lifet
           }
           if (path === '/assistant') {
             const request = prompt.parse(body)
-            return store.send(request.text, request.thread, request.useMemory, signal)
+            return store.send(request.text, request.thread, request.useMemory, signal, {side:request.side,quote:request.quote})
           }
           if (path === '/assistant/stop' || path === '/assistant/clear') {
             const { id: target } = z.strictObject({ id }).parse(body)

@@ -36,8 +36,8 @@ def read_plan(suffix, language, alternate):
     data = load(path)
     require(data["version"] == 1 and data["language"] == language
             and data["alternate"] == alternate, f"{path.name}: invalid metadata")
-    tasks = index(data["tasks"], "W", 21)
-    tests = index(data["tests"], "T", 23)
+    tasks = index(data["tasks"], "W", 22)
+    tests = index(data["tests"], "T", 24)
     rows = {}
     for key, task in tasks.items():
         gate = "human" if key in {"W08", "W14", "W21"} else "automated"

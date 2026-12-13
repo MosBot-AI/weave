@@ -94,11 +94,11 @@ html[lang="en"] .evt {grid-template-columns:64px 1fr}
 <tr><td data-label="范围">模型与费用</td><td data-label="风险">并行模型和重试可能同时使用同一笔剩余额度。</td><td data-label="决策与检查">记录各角色所用模型。每次调用前预留费用和 Token。限制并发、时长和重试次数。额度用尽时暂停，只导出脱敏诊断。</td></tr>
 <tr><td data-label="范围">集成与交付</td><td data-label="风险">工作区构建通过仍可能遗漏依赖包。</td><td data-label="决策与检查">先冻结契约，预留手机界面联调时间。脱离源码目录，用独立 <code>.tgz</code> 安装 <code>dsh-plugin-weave</code>，验证禁用、重载和卸载。</td></tr>
 </tbody></table></section>
-<section id="delivery"><div class="tag">07 / 交付计划</div><h2>用验收证据决定交付等级</h2><p class="lead">单 Agent 按依赖推进 21 个任务和 23 项验收。普通工单自动验收通过后可关闭，W08、W14 和 W21 需要人工确认。下表为原并行开发估算。</p><table><thead><tr><th scope="col">时间窗口</th><th scope="col">可交付内容</th><th scope="col">推进条件</th></tr></thead><tbody>
+<section id="delivery"><div class="tag">07 / 交付计划</div><h2>用验收证据决定交付等级</h2><p class="lead">单 Agent 按依赖推进 22 个任务和 24 项验收。普通工单自动验收通过后可关闭，W08、W14 和 W21 需要人工确认。下表为原并行开发估算。</p><table><thead><tr><th scope="col">时间窗口</th><th scope="col">可交付内容</th><th scope="col">推进条件</th></tr></thead><tbody>
 <tr><td data-label="时间窗口">0–2 h<small>工程骨架</small></td><td data-label="可交付内容">锁定宿主与工具链，七包能构建。交付共享契约、样例、可控时钟和能力探测结果。</td><td data-label="推进条件">W01–W02 用宿主适配层隔离差异，缺乏证据时标明未知。</td></tr>
 <tr><td data-label="时间窗口">2–8 h<small>文字演示</small></td><td data-label="可交付内容">手机尺寸网页提交文字，比较两份合成资料，展示带出处的差异卡。测试刷新、取消和重启。</td><td data-label="推进条件">W03–W07 目标在第 6 小时完成。预留 6–8 小时窗口供 W08 验收，标明模拟路径。</td></tr>
 <tr><td data-label="时间窗口">6–16 h<small>每周交办</small></td><td data-label="可交付内容">接入真实只读资料、本地语音、可编辑技能、每周唤醒、设置、配对和撤权。支持换设备继续工作。</td><td data-label="推进条件">与演示并行。W11 完成后 W12 接通客户端。识别受阻时保留文字功能并列明缺口。</td></tr>
-<tr><td data-label="时间窗口">16–24 h<small>M1 内测版</small></td><td data-label="可交付内容">W14 验证干净安装、周报送达本人私有收件箱、跳过与暂停、记忆、隐私、重启、恢复和卸载。</td><td data-label="推进条件">必须通过 T01–T06 和 T14–T23。缺前置条件时只交付明确标注缺口的预览包。</td></tr>
+<tr><td data-label="时间窗口">16–24 h<small>M1 内测版</small></td><td data-label="可交付内容">W14 验证干净安装、周报送达本人私有收件箱、跳过与暂停、记忆、隐私、重启、恢复和卸载。</td><td data-label="推进条件">必须通过 T01–T06 和 T14–T24。缺前置条件时只交付明确标注缺口的预览包。</td></tr>
 <tr><td data-label="时间窗口">16–38 h<small>M2 功能集成</small></td><td data-label="可交付内容">补齐四种语音编排、实时字幕、事件触发、交接、审批、活动、推送、设置、接口文档和可运行的 SDK 样例。</td><td data-label="推进条件">W17 和 W18 等待 W13。W15–W18 完成后，W19 在第 34–38 小时联调。</td></tr>
 <tr><td data-label="时间窗口">38–48 h<small>M2 候选版</small></td><td data-label="可交付内容">W20 复测 M1，增加 T07–T12 并演练回滚。W21 核验同一已测产物，交付双语说明。</td><td data-label="推进条件">T13 按实际设备和服务逐项记录。未验证的能力须禁用。重新打包要复验。</td></tr>
 <tr><td data-label="时间窗口">48–72 h<small>按需复验</small></td><td data-label="可交付内容">解决版本冲突、真实设备或服务差异、集成失败。重跑受影响用例和主流程。</td><td data-label="推进条件">无故障就不占用此窗口。保留失败证据和最新已验证版本。时间到不自动发布。</td></tr>

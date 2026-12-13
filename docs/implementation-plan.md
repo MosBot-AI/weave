@@ -4,6 +4,8 @@
 
 **2026-12-13 · Initial tasks started. Milestone acceptance is pending.** [MosBot-AI/weave](https://github.com/MosBot-AI/weave) is a single-user, self-hosted DeepSeek Harness (DSH) plugin. W01 pins the actual TypeScript, Node.js, pnpm and Cordis versions.
 
+**The main conversation is the entry point.** Home always opens the owner’s primary thread. Side chats persist and stop independently with separate context. A quote includes only the deliberately selected message. Preview or remove it, or place a side conclusion in the main draft for explicit submission. Preserve legacy chats without merging them into the main thread. History remains accessible subject to deletion. Model context is bounded by size and privacy. Comparison is a tool.
+
 **M1 succeeds when next week’s report follows the method the user approved this week.** The user submits a text or voice request, checks the sources, narrows the comparison to price and lead time, saves the method as a skill and requests Fridays at 20:00 (Asia/Shanghai). With the page closed, the resident host reads new material and delivers the next report to the owner’s private inbox. The user can continue on another device, skip once, pause and resume. M1 delivers results only to the owner’s private inbox. Model calls still require permission for the data destination.
 
 | Elapsed | Goal | Evidence |
@@ -37,7 +39,7 @@ Give each task one owner and an isolated checkout. A maintains shared types, bui
 
 ### 1.1 Work and dependencies
 
-Windows show target integration hours. Draft interfaces, UI prototypes and isolated tests can start earlier. W08 verifies the demo at 6–8 h. W14 builds M1 from verified W08–W12 commits and their prerequisites, excluding unfinished M2 work. W17 waits for W13 audio. W19 waits for W15–W18. Named tasks prepare cross-module tests. W14 and W20 determine integrated acceptance. See the guide and the manifest’s `scope` for paths and evidence.
+Windows show target integration hours. Draft interfaces, UI prototypes and isolated tests can start earlier. W08 verifies the demo at 6–8 h. W14 builds M1 from verified W08–W12 and W22 commits and their prerequisites, excluding unfinished M2 work. W17 waits for W13 audio. W19 waits for W15–W18. Named tasks prepare cross-module tests. W14 and W20 determine integrated acceptance. See the guide and the manifest’s `scope` for paths and evidence.
 
 W11 uses real batch speech from W06. While W09 and W10 are under development, W11 and W12 may use doubles based on W01 contracts. W14 replaces them with real implementations for end-to-end checks. W13 is outside the M1 decoding path. Q extends recovery and revocation tests from W02 onward.
 
@@ -56,7 +58,8 @@ W11 uses real batch speech from W06. While W09 and W10 are under development, W1
 | W11 | D | W05 W06 | 6–10 | Devices and access | Pair over trusted HTTPS, rotate sessions, revoke live access and scope resources. Expose real batch ASR, skills, routines, inbox and device controls. |
 | W12 | F | W05 W06 W07 W11 | 10–16 | M1 controls | Wire browser recording, batch upload and confirmation, task switching, skill and weekly editors, inbox, offline indicator, settings, pairing and revocation. |
 | W13 | E | W06 | 6–22 | Live input | Test live conversion, VAD, streaming and additional batch adapters, missing frames, backpressure, confirmation and cancellation. |
-| W14 | A | W08 W09 W10 W11 W12 | 16–24 | M1 integration | Verify weekly reports, recovery, privacy and uninstall from a standalone archive on clean DSH. Q must verify all M1 gates and applicable T13 environments before beta. |
+| W22 | F | W03 W05 W09 W12 | 16–20 | Persistent main conversation, side chats and quotes | Keep one main thread per owner. Support explicit side chats, message quotes, selected returns and navigation back to the primary conversation. |
+| W14 | A | W08 W09 W10 W11 W12 W22 | 20–24 | M1 integration | Verify weekly reports, recovery, privacy and uninstall from a standalone archive on clean DSH. Q must verify all M1 gates and applicable T13 environments before beta. |
 | W15 | B | W09 | 16–32 | Search and migration | Add full-text search, optional vector and external memory adapters, editable exports, conflict handling and restore tests. |
 | W16 | C | W10 | 16–32 | Advanced routines and handoffs | Add event baselines, skill rollback, preview vs live run, joined handoffs, approval, stop and unknown receipt reconciliation. |
 | W17 | D | W11 W13 | 22–34 | API and push | Integrate real audio, WS, push, approval and handoff endpoints. Produce OpenAPI, event docs and a buildable client. |
@@ -73,7 +76,7 @@ W11 uses real batch speech from W06. While W09 and W10 are under development, W1
 
 | Product | Reference capabilities | Weave design choice | Tasks |
 | --- | --- | --- | --- |
-| Meta Muse | Main conversation with follow-ups, Goals and Ideas, customizable Spaces, editable memory and persona | One assistant, pinnable goal pages, separate suggestions and assigned tasks, editable preferences | W07, W09, W19 |
+| Meta Muse | Main conversation with follow-ups, Goals and Ideas, customizable Spaces, editable memory and persona | One assistant, pinnable goal pages, separate suggestions and assigned tasks, editable preferences | W07, W09, W19, W22 |
 | OpenAI Dots | Cross-conversation follow-up, research on authorized sources, private notes, visible activity and pause | Show progress, last check, next run and pending decisions. Keep proactive findings as private suggestions by default | W03, W04, W10, W16 |
 | Grok Bot | Skills derived from work, scheduled and event-driven routines, speech, visible handoffs, approvals and takeover | Save editable methods, show one owner per step, require inputs and deliverables at handoff, support preview, stop and return | W10, W12, W16, W17, W19 |
 
@@ -427,8 +430,9 @@ Replay midnight, missed triggers, time zones, expiring grants and pause/resume w
 | T21 | M1 | W09 | Old backup | Revoke a device, forget memory and cancel an action after backup. Restore the backup. No stale access, recall or send. Quarantine if current revocations are unavailable. |
 | T22 | M1 | W14 | Offline privacy | Preload local assets. Disconnect and test local transcription, drafts and history. Observe zero unauthorized outbound attempts. Report missing local models as blocked. |
 | T23 | M1 | W14 | Standalone archive | Supply one main .tgz with SHA-256. Install on a clean host without checkout or workspace links. Load UI and migrations. Verify disable, reload, uninstall and data retention. |
+| T24 | M1 | W22 | Conversation continuity | Resume the same main thread after refresh, restart and device changes. Side chats stay isolated. Only explicit quotes cross threads. Locate originals and invalidate deleted sources. |
 
-- **M1 beta** requires all of T01–T06 and T14–T23. Use one archive for a clean host, real model, real read-only source, local transcription, actual wake-up with the UI closed and private delivery. T14 can replay multiple Fridays with a controlled clock. T03 requires an actual wake-up. Test microphone capture in a trusted browser context. A narrow desktop viewport proves only the web flow.
+- **M1 beta** requires all of T01–T06 and T14–T24. Use one archive for a clean host, real model, real read-only source, local transcription, actual wake-up with the UI closed and private delivery. T14 can replay multiple Fridays with a controlled clock. T03 requires an actual wake-up. Test microphone capture in a trusted browser context. A narrow desktop viewport proves only the web flow.
 - **M2 candidate** reruns M1 and passes T07–T12 on the same build. Protocol simulations, controlled receivers and substitute providers prove only the corresponding logic. Execute all four strategies and at least one real streaming path for live captions. Never promise an unverified provider integration.
 - **T13** starts with Q in W02. W14 checks each environment claimed in M1. W20 repeats the checks and adds M2 coverage. Mark paths without devices or credentials unverified and disable them. This cannot waive mandatory real checks for M1 or M2. Unauthorized sends, excessive access, duplicate actions, silent task loss or unrecoverable migrations block release.
 

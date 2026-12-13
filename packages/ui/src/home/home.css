@@ -170,3 +170,15 @@ dialog .solid { margin-top: 18px }
 .device { border-top: 1px solid var(--rule); margin-top: 15px; padding-top: 12px }
 .device strong { overflow-wrap: anywhere }
 .device .danger { color: #af422d; flex: none }
+#back-main { color: var(--accent); padding: 4px 9px; font-size: 13px; background: #f6ebe4 }
+#reference { display:flex;align-items:center;gap:4px;margin:0 0 12px;background:#f4f0eb;padding:6px 10px;border-left:3px solid var(--accent);border-radius:6px }
+#reference span { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;overflow-wrap:anywhere; flex:1;font-size:13px }
+#reference button {font-size:12px; padding:6px;flex:none}
+.message-actions {display:flex;flex-wrap:wrap;gap:6px;}
+.message-actions button {margin:6px 0 0; color:var(--quiet);padding:3px 7px;background:transparent;border:0;}
+.message-actions button:hover {background:#ece5e0;}
+.user .message-actions {justify-content:flex-end;}
+.message .quoted {display:block;max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere;text-align:left;margin:0 0 8px;font-size:13px;line-height:1.6;color:var(--plum);background:#ffffff99;border-left:3px solid #8d719b;padding:6px 10px}
+.earlier {margin:0 auto 20px}
+#heading {color:var(--plum)}
+@media(max-width:440px) { #back-main {padding:2px 4px;font-size:12px} .bar {gap:5px} #section-name{flex-shrink:0} }

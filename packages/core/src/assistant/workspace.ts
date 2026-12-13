@@ -9,6 +9,7 @@ import type { ProviderContext, TaskStop, ComparisonArtifact } from '../contracts
 import { Weekly, type HostTimer } from '../routines/index.js'
 import { Handoffs } from '../handoff/index.js'
 import { Approvals } from '../approvals/index.js'
+import type { ConversationOptions } from './threads.js'
 import { Chat, type Limits, type ModelCall } from './chat.js'
 
 export interface WorkspaceOptions {
@@ -132,16 +133,16 @@ export class Workspace extends TaskStore {
     const memory = this.memory.list(this.context('personal'))
     const persona = this.memory.list(this.context('persona'))[0]
     const glossary = this.memory.list(this.context('glossary'))[0]
-    return { ...this.weekly.state(), approvals:this.approvals.list(), handoffs:this.handoffs.list(), memory, persona, glossary, turns: this.chat.history(), model: this.chat.usage() }
+    return { ...this.weekly.state(), approvals:this.approvals.list(), handoffs:this.handoffs.list(), mainThread:this.chat.threads.main, threads:this.chat.threads.list(), memory, persona, glossary, turns: this.chat.history(), model: this.chat.usage() }
   }
 
-  send(text: string, thread: string | undefined, useMemory: boolean, signal: AbortSignal) {
+  send(text: string, thread: string | undefined, useMemory: boolean, signal: AbortSignal, options?:ConversationOptions) {
     const notes = useMemory ? this.memory.list(this.context('personal'))
       .filter(n => n.confirmed && n.kind !== 'hypothesis').map(n => n.text) : []
     const persona = useMemory ? this.memory.list(this.context('persona'))[0]?.text : undefined
     const context = notes.length || persona ? JSON.stringify({ persona, notes }) : ''
     if (context.length > 6000) throw new TaskStoreError(413, 'memory_too_large')
-    return this.chat.start(text, thread, context, signal)
+    return this.chat.start(text, thread, context, signal,options)
   }
 
   close() {

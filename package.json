@@ -10,7 +10,7 @@
     "typecheck": "tsc -b --force",
     "test": "pnpm build && node --test \"tests/**/*.test.mjs\"",
     "probe": "pnpm build && node scripts/probe.mjs",
-    "pack:plugin": "pnpm build && pnpm --filter dsh-plugin-weave pack --pack-destination out",
+    "pack:plugin": "pnpm build && node scripts/pack.mjs",
     "test:audio": "node tests/fixtures/check-audio.mjs"
   },
   "devDependencies": {
